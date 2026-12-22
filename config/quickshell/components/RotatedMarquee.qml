@@ -8,6 +8,7 @@ Item {
     property int angle: -90
     property int pixelSize: Design.compactConnectivityTextSize
     readonly property bool scrolling: overflow > 0 && Design.animationScale > 0 && !Design.reducedMotion && visible
+    readonly property real naturalLength: Math.ceil(metrics.width) + 2
     readonly property real overflow: Math.max(0, metrics.width - line.width)
     property real offset: 0
 

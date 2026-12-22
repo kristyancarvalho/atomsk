@@ -112,10 +112,11 @@ Item {
         }
 
         RotatedMarquee {
+            id: mediaText
             visible: mediaTitle.textRoom >= 48
             y: Design.compactItemHeight + bar.itemSpacing
             width: parent.width
-            height: Math.max(0, mediaTitle.textRoom)
+            height: Math.max(0, Math.min(mediaTitle.textRoom, naturalLength))
             angle: bar.controller.barEdge === "right" ? 90 : -90
             text: bar.controller.mediaArtist() + " — " + bar.controller.mediaTitle()
             color: bar.theme.colors.foreground
