@@ -34,7 +34,7 @@ Every personal preference lives in one JSON file, `~/.config/hyprism/user.json`.
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `appearance.mode` | `"dark"` | `dark` or `light` |
-| `appearance.palette` | `"wallpaper"` | `wallpaper` or a preset: `nord`, `tokyo-night`, `catppuccin`, `gruvbox`, `everforest`, `rose-pine`, `monochrome` |
+| `appearance.palette` | `"wallpaper"` | `wallpaper` or a preset: `nord`, `tokyo-night`, `catppuccin`, `gruvbox`, `everforest`, `rose-pine`, `solarized`, `dracula`, `one`, `kanagawa`, `oxocarbon`, `ayu`, `monochrome` |
 | `appearance.whiteTemperature` | `0` | Warmth of the light wallpaper theme, `0` (neutral) to `3` (amber) |
 | `appearance.schedule.enabled` | `false` | Switch between light and dark automatically |
 | `appearance.schedule.lightStart`, `darkStart` | `"07:00"`, `"18:00"` | Start of the light and dark intervals |

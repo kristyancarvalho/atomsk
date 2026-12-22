@@ -36,6 +36,12 @@ Settings → Theme chooses where the palette comes from. **Wallpaper** is the de
 | Gruvbox | Dark | Light |
 | Everforest | Dark (medium) | Light (medium) |
 | Rosé Pine | Moon | Dawn |
+| Solarized | Dark | Light |
+| Dracula | Dracula | Hyprism light variant built from the Dracula hues |
+| One | One Dark | One Light |
+| Kanagawa | Wave | Lotus |
+| Oxocarbon | Dark | Light |
+| Ayu | Mirage | Light |
 | Black & White | Black surfaces, grayscale accents | White surfaces, grayscale accents |
 
 Every output listed above follows the preset, including GTK through Colloid and the Hyprism-Papirus folder icons. White temperature applies to the Wallpaper theme only. Use `hyprism-shell theme palette set NAME` from a terminal.

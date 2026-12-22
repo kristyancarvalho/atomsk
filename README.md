@@ -39,7 +39,7 @@ It is opinionated: it manages a complete session rather than acting as a compone
 
 ### Theming
 
-- Wallpaper-derived dark and light semantic palettes, or a fixed preset: Nord, Tokyo Night, Catppuccin, Gruvbox, Everforest, Rosé Pine, or Black & White.
+- Wallpaper-derived dark and light semantic palettes, or a fixed preset: Nord, Tokyo Night, Catppuccin, Gruvbox, Everforest, Rosé Pine, Solarized, Dracula, One, Kanagawa, Oxocarbon, Ayu, or Black & White.
 - Four light-palette temperature levels and optional scheduled light/dark switching.
 - Coordinated output for Quickshell, Hyprland, Hyprlock, SDDM, GTK, Qt/Kvantum, Kitty, Foot, hyprtoolkit, Starship, tmux, Neovim, Fastfetch, and Zathura.
 - Live palette updates for the running shell and supported terminal/toolkit applications.

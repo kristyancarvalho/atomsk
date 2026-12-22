@@ -137,7 +137,7 @@ Temperature levels range from neutral (`0`) to amber (`3`) and affect only light
 
 `layout` selects the tiling layout of normal workspaces and is shared by `Super+Shift+Space` and the Layout selector in Settings. The choice is stored as `hyprland.layout` in `user.json`, applied to the running Hyprland session immediately, and restored on configuration reloads and new sessions. The `special:magic` workspace always uses scrolling regardless of this setting. A real layout change shows a brief on-screen indicator unless the Hub is open. In the scrolling layout, each column takes 95% of the usable workspace width so the neighboring column stays partly visible; a lone window still fills the workspace.
 
-`theme palette` selects `wallpaper` (Matugen, the default) or one of the presets `nord`, `tokyo-night`, `catppuccin`, `gruvbox`, `everforest`, `rose-pine`, and `monochrome`. The light or dark variant follows the appearance mode, and presets ignore wallpaper changes.
+`theme palette` selects `wallpaper` (Matugen, the default) or one of the presets `nord`, `tokyo-night`, `catppuccin`, `gruvbox`, `everforest`, `rose-pine`, `solarized`, `dracula`, `one`, `kanagawa`, `oxocarbon`, `ayu`, and `monochrome`. The light or dark variant follows the appearance mode, and presets ignore wallpaper changes.
 
 ## Shell actions
 

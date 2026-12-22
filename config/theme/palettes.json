@@ -1,5 +1,5 @@
 {
-  "order": ["wallpaper", "nord", "tokyo-night", "catppuccin", "gruvbox", "everforest", "rose-pine", "monochrome"],
+  "order": ["wallpaper", "nord", "tokyo-night", "catppuccin", "gruvbox", "everforest", "rose-pine", "solarized", "dracula", "one", "kanagawa", "oxocarbon", "ayu", "monochrome"],
   "palettes": {
     "nord": {
       "name": "Nord",
@@ -95,6 +95,102 @@
         "foreground": "#575279", "muted": "#797593", "outline": "#9893a5",
         "accent": "#907aa9", "secondary": "#d7827e", "tertiary": "#56949f",
         "error": "#b4637a", "warning": "#ea9d34", "success": "#286983"
+      }
+    },
+    "solarized": {
+      "name": "Solarized",
+      "source": "https://ethanschoonover.com/solarized (MIT): Dark and Light; text uses base1 and base01 for readable contrast",
+      "dark": {
+        "background": "#002b36", "surface": "#073642", "surfaceVariant": "#1e4650", "surfaceHigh": "#34555e",
+        "foreground": "#93a1a1", "muted": "#839496", "outline": "#586e75",
+        "accent": "#268bd2", "secondary": "#2aa198", "tertiary": "#6c71c4",
+        "error": "#dc322f", "warning": "#b58900", "success": "#859900"
+      },
+      "light": {
+        "background": "#fdf6e3", "surface": "#eee8d5", "surfaceVariant": "#d5d4c6", "surfaceHigh": "#c0c4bb",
+        "foreground": "#586e75", "muted": "#657b83", "outline": "#93a1a1",
+        "accent": "#268bd2", "secondary": "#2aa198", "tertiary": "#6c71c4",
+        "error": "#dc322f", "warning": "#cb4b16", "success": "#859900"
+      }
+    },
+    "dracula": {
+      "name": "Dracula",
+      "source": "https://github.com/dracula/dracula-theme (MIT): Dracula; light variant curated by Hyprism from the Dracula hues",
+      "dark": {
+        "background": "#282a36", "surface": "#333644", "surfaceVariant": "#44475a", "surfaceHigh": "#4e5674",
+        "foreground": "#f8f8f2", "muted": "#bcc2d9", "outline": "#6272a4",
+        "accent": "#bd93f9", "secondary": "#ff79c6", "tertiary": "#8be9fd",
+        "error": "#ff5555", "warning": "#ffb86c", "success": "#50fa7b"
+      },
+      "light": {
+        "background": "#f8f8f2", "surface": "#f3f0f3", "surfaceVariant": "#e3e5e7", "surfaceHigh": "#d1d5de",
+        "foreground": "#282a36", "muted": "#44475a", "outline": "#8a93b5",
+        "accent": "#5f29ae", "secondary": "#b81e77", "tertiary": "#0d87a0",
+        "error": "#c52020", "warning": "#ae5f09", "success": "#138630"
+      }
+    },
+    "one": {
+      "name": "One",
+      "source": "https://github.com/navarasu/onedark.nvim (MIT): One Dark and One Light",
+      "dark": {
+        "background": "#282c34", "surface": "#31353f", "surfaceVariant": "#393f4a", "surfaceHigh": "#474c59",
+        "foreground": "#abb2bf", "muted": "#848b98", "outline": "#5c6370",
+        "accent": "#61afef", "secondary": "#c678dd", "tertiary": "#56b6c2",
+        "error": "#e86671", "warning": "#e5c07b", "success": "#98c379"
+      },
+      "light": {
+        "background": "#fafafa", "surface": "#f0f0f0", "surfaceVariant": "#e6e6e6", "surfaceHigh": "#dcdcdc",
+        "foreground": "#383a42", "muted": "#818387", "outline": "#a0a1a7",
+        "accent": "#4078f2", "secondary": "#a626a4", "tertiary": "#0184bc",
+        "error": "#e45649", "warning": "#c18401", "success": "#50a14f"
+      }
+    },
+    "kanagawa": {
+      "name": "Kanagawa",
+      "source": "https://github.com/rebelot/kanagawa.nvim (MIT): Wave and Lotus",
+      "dark": {
+        "background": "#1f1f28", "surface": "#2a2a37", "surfaceVariant": "#363646", "surfaceHigh": "#54546d",
+        "foreground": "#dcd7ba", "muted": "#727169", "outline": "#54546d",
+        "accent": "#7e9cd8", "secondary": "#957fb8", "tertiary": "#7fb4ca",
+        "error": "#e46876", "warning": "#e6c384", "success": "#98bb6c"
+      },
+      "light": {
+        "background": "#f2ecbc", "surface": "#e5ddb0", "surfaceVariant": "#dcd5ac", "surfaceHigh": "#d5cea3",
+        "foreground": "#43436c", "muted": "#716e61", "outline": "#8a8980",
+        "accent": "#4d699b", "secondary": "#624c83", "tertiary": "#4e8ca2",
+        "error": "#c84053", "warning": "#cc6d00", "success": "#6f894e"
+      }
+    },
+    "oxocarbon": {
+      "name": "Oxocarbon",
+      "source": "https://github.com/tinted-theming/schemes (MIT): Oxocarbon Dark and Light by shaunsingh and the IBM Carbon palette",
+      "dark": {
+        "background": "#161616", "surface": "#262626", "surfaceVariant": "#393939", "surfaceHigh": "#525252",
+        "foreground": "#f2f4f8", "muted": "#a2a9b0", "outline": "#6f6f6f",
+        "accent": "#33b1ff", "secondary": "#be95ff", "tertiary": "#3ddbd9",
+        "error": "#ee5396", "warning": "#ff832b", "success": "#42be65"
+      },
+      "light": {
+        "background": "#f2f4f8", "surface": "#dde1e6", "surfaceVariant": "#c9cfd6", "surfaceHigh": "#bec6cf",
+        "foreground": "#272d35", "muted": "#525f70", "outline": "#68788d",
+        "accent": "#0f62fe", "secondary": "#8a3ffc", "tertiary": "#007d79",
+        "error": "#da1e28", "warning": "#b25800", "success": "#198038"
+      }
+    },
+    "ayu": {
+      "name": "Ayu",
+      "source": "https://github.com/dempfi/ayu (MIT): Ayu Mirage and Ayu Light, values from neovim-ayu",
+      "dark": {
+        "background": "#1f2430", "surface": "#262c38", "surfaceVariant": "#2d3340", "surfaceHigh": "#363c4a",
+        "foreground": "#cccac2", "muted": "#707a8c", "outline": "#565b66",
+        "accent": "#ffcc66", "secondary": "#73d0ff", "tertiary": "#dfbfff",
+        "error": "#ff6666", "warning": "#ffad66", "success": "#87d96c"
+      },
+      "light": {
+        "background": "#f8f9fa", "surface": "#f3f4f5", "surfaceVariant": "#e7eaed", "surfaceHigh": "#dee2e7",
+        "foreground": "#5c6166", "muted": "#8a9199", "outline": "#abadb1",
+        "accent": "#ffaa33", "secondary": "#399ee6", "tertiary": "#a37acc",
+        "error": "#e65050", "warning": "#fa8d3e", "success": "#6cbf43"
       }
     },
     "monochrome": {

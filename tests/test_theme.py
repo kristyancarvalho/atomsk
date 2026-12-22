@@ -50,6 +50,25 @@ class ThemeTests(unittest.TestCase):
         self.assertIn("choices=palette_names()", cli)
         self.assertNotRegex(cli, r"(?m)^PALETTES = ")
 
+    def test_every_preset_defines_the_full_palette_in_both_variants(self):
+        roles = {"background", "surface", "surfaceVariant", "surfaceHigh", "foreground", "muted", "outline", "accent", "secondary", "tertiary", "error", "warning", "success"}
+        for name, entry in THEME.preset_palettes().items():
+            with self.subTest(name=name):
+                self.assertTrue(entry["name"].strip())
+                self.assertTrue(entry["source"].strip())
+                for mode in ("dark", "light"):
+                    self.assertEqual(set(entry[mode]), roles, (name, mode))
+                    for role, value in entry[mode].items():
+                        self.assertRegex(value, r"^#[0-9a-f]{6}$", (name, mode, role))
+
+    def test_dark_variants_are_dark_and_light_variants_are_light(self):
+        for name, entry in THEME.preset_palettes().items():
+            if name == "monochrome":
+                continue
+            with self.subTest(name=name):
+                self.assertLess(THEME.luminance(entry["dark"]["background"]), .08)
+                self.assertGreater(THEME.luminance(entry["light"]["background"]), .5)
+
     def test_monochrome_preset_is_grayscale(self):
         for mode in ("dark", "light"):
             theme = THEME.preset_theme("monochrome", mode, "")

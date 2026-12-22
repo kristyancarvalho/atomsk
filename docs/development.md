@@ -74,7 +74,7 @@ Keep changes focused, preserve English and PT-BR coverage for user-facing text, 
 
 ## Credits and licenses
 
-Preset palettes are adapted from [Nord](https://www.nordtheme.com), [Tokyo Night](https://github.com/folke/tokyonight.nvim), [Catppuccin](https://github.com/catppuccin/palette), [Gruvbox](https://github.com/morhetz/gruvbox), [Everforest](https://github.com/sainnhe/everforest), and [Rosé Pine](https://rosepinetheme.com), all available under the MIT License.
+Preset palettes are adapted from [Nord](https://www.nordtheme.com), [Tokyo Night](https://github.com/folke/tokyonight.nvim), [Catppuccin](https://github.com/catppuccin/palette), [Gruvbox](https://github.com/morhetz/gruvbox), [Everforest](https://github.com/sainnhe/everforest), [Rosé Pine](https://rosepinetheme.com), [Solarized](https://ethanschoonover.com/solarized), [Dracula](https://github.com/dracula/dracula-theme), [One](https://github.com/navarasu/onedark.nvim), [Kanagawa](https://github.com/rebelot/kanagawa.nvim), [Oxocarbon](https://github.com/nyoom-engineering/oxocarbon.nvim), and [Ayu](https://github.com/dempfi/ayu), all available under the MIT License.
 
 Hyprism integrates projects including [Hyprland](https://hypr.land/), [Quickshell](https://quickshell.org/), [Matugen](https://github.com/InioX/matugen), [Colloid](https://github.com/vinceliuice/Colloid-gtk-theme), and [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme).
 
