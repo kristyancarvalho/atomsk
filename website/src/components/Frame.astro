@@ -1,0 +1,21 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  ratio?: string;
+  position?: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  size?: 'lg' | 'md';
+  class?: string;
+}
+
+const { src, alt, width, height, ratio, position, loading = 'lazy', fetchpriority, size = 'lg', class: className } = Astro.props;
+const style = `${ratio ? `aspect-ratio:${ratio};` : ''}${position ? `--frame-position:${position}` : ''}`;
+---
+<figure class:list={['ui-frame', `ui-frame--${size}`, className]}>
+  <div class="ui-frame-media" style={style}><slot name="overlay" /><img src={src} alt={alt} width={width} height={height} loading={loading} fetchpriority={fetchpriority} style="object-position: var(--frame-position, 50% 50%)" /></div>
+  <slot name="caption" />
+</figure>

@@ -45,7 +45,7 @@ flowchart LR
 ```mermaid
 sequenceDiagram
     participant User
-    participant CLI as hyprism-shell
+    participant CLI as atomsk-shell
     participant Config as user.json
     participant Shell as Quickshell
     User->>CLI: widgets toggle weather

@@ -10,7 +10,7 @@ Item {
         y: -shadow.extent
         width: Math.ceil(shadow.width) + 2 * shadow.extent
         height: Math.ceil(shadow.height) + 2 * shadow.extent
-        source: Qt.resolvedUrl("../data/surface-shadow.png")
+        source: Qt.resolvedUrl("../data/surface-shadow-" + Design.shadowLevel + ".png")
         border { left: Design.surfaceShadowSlice; top: Design.surfaceShadowSlice; right: Design.surfaceShadowSlice; bottom: Design.surfaceShadowSlice }
         smooth: false
         opacity: Design.surfaceShadowOpacity

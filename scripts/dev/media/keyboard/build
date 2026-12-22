@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+here=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)
+output=${1:-${ATOMSK_MEDIA_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/atomsk-media}/bin}
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+
+install -d "$output"
+wayland-scanner client-header "$here/virtual-keyboard-unstable-v1.xml" "$work/virtual-keyboard-unstable-v1-client-protocol.h"
+wayland-scanner private-code "$here/virtual-keyboard-unstable-v1.xml" "$work/protocol.c"
+gcc -O2 -Wall -I"$work" "$here/keyboard.c" "$work/protocol.c" -o "$output/atomsk-keyboard" -lwayland-client -lxkbcommon
+printf '%s\n' "$output/atomsk-keyboard"

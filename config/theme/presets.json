@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "defaults": {
     "appearance": {
       "mode": "dark",
@@ -10,28 +11,62 @@
         "darkStart": "18:00"
       }
     },
-    "surfaceOpacity": 2,
-    "cornerRadius": 1,
-    "blur": 2,
-    "layout": "dwindle"
+    "surfaceOpacity": 4,
+    "cornerRadius": 3,
+    "blur": 4,
+    "layout": "dwindle",
+    "gaps": 3,
+    "borders": 0,
+    "animationSpeed": 2,
+    "animationPack": "atomsk",
+    "windowAnimations": true,
+    "shadowSpread": 3,
+    "windowShadows": true,
+    "barShadow": true
   },
+  "legacy": {
+    "whiteTemperature": [0, 2, 4, 6],
+    "surfaceOpacity": [0, 2, 4, 6],
+    "cornerRadius": [1, 3, 4, 5],
+    "blur": [0, 2, 4, 5],
+    "gaps": [0, 2, 3, 5],
+    "borders": [0, 1, 2, 4]
+  },
+  "whiteTemperature": [
+    { "strength": 0 },
+    { "strength": 0.11 },
+    { "strength": 0.22 },
+    { "strength": 0.32 },
+    { "strength": 0.42 },
+    { "strength": 0.52 },
+    { "strength": 0.62 }
+  ],
   "surfaceOpacity": [
     { "shell": 1.0, "inactiveWindow": 1.0 },
+    { "shell": 0.98, "inactiveWindow": 0.99 },
     { "shell": 0.96, "inactiveWindow": 0.98 },
+    { "shell": 0.93, "inactiveWindow": 0.96 },
     { "shell": 0.9, "inactiveWindow": 0.94 },
+    { "shell": 0.84, "inactiveWindow": 0.92 },
     { "shell": 0.78, "inactiveWindow": 0.9 }
   ],
   "cornerRadius": [
+    { "scale": 0.25, "window": 0 },
     { "scale": 0.55, "window": 8 },
+    { "scale": 0.8, "window": 11 },
     { "scale": 1.0, "window": 14 },
     { "scale": 1.35, "window": 19 },
-    { "scale": 1.7, "window": 24 }
+    { "scale": 1.7, "window": 24 },
+    { "scale": 2.1, "window": 30 }
   ],
   "blur": [
     { "enabled": false, "size": 3, "passes": 1 },
+    { "enabled": true, "size": 2, "passes": 1 },
     { "enabled": true, "size": 3, "passes": 1 },
+    { "enabled": true, "size": 4, "passes": 2 },
     { "enabled": true, "size": 5, "passes": 2 },
-    { "enabled": true, "size": 8, "passes": 3 }
+    { "enabled": true, "size": 8, "passes": 3 },
+    { "enabled": true, "size": 12, "passes": 4 }
   ],
   "barLength": [
     { "length": 520 },
@@ -39,10 +74,171 @@
     { "length": 740 },
     { "length": 860 }
   ],
+  "gaps": [
+    { "inner": 0, "outer": 0 },
+    { "inner": 1, "outer": 2 },
+    { "inner": 2, "outer": 5 },
+    { "inner": 4, "outer": 10 },
+    { "inner": 6, "outer": 14 },
+    { "inner": 8, "outer": 20 },
+    { "inner": 12, "outer": 30 }
+  ],
+  "shadows": [
+    { "range": 6, "extent": 6 },
+    { "range": 14, "extent": 10 },
+    { "range": 22, "extent": 14 },
+    { "range": 30, "extent": 18 },
+    { "range": 40, "extent": 24 },
+    { "range": 52, "extent": 30 },
+    { "range": 66, "extent": 38 }
+  ],
+  "borders": [
+    { "size": 0 },
+    { "size": 1 },
+    { "size": 2 },
+    { "size": 3 },
+    { "size": 4 },
+    { "size": 6 },
+    { "size": 8 }
+  ],
+  "animationSpeed": [
+    { "scale": 0 },
+    { "scale": 0.6 },
+    { "scale": 1 },
+    { "scale": 1.6 }
+  ],
+  "barMargin": [
+    { "margin": 0 },
+    { "margin": 4 },
+    { "margin": 8 },
+    { "margin": 14 }
+  ],
   "barThickness": [
     { "thickness": 36 },
     { "thickness": 44 },
     { "thickness": 52 },
     { "thickness": 60 }
+  ],
+  "animationPacks": [
+    {
+      "id": "atomsk",
+      "curves": {
+        "atomsk": {"type": "bezier", "points": [[0.2, 0.8], [0.2, 1.0]]},
+        "atomskWindow": {"type": "spring", "mass": 1, "stiffness": 260, "dampening": 23},
+        "atomskWindowOut": {"type": "bezier", "points": [[0.32, 0.0], [0.67, 0.0]]}
+      },
+      "leaves": {
+        "windows": {"speed": 2.4, "curve": "atomsk"},
+        "windowsIn": {"speed": 1.3, "curve": "atomskWindow", "style": "popin 93%"},
+        "windowsOut": {"speed": 1.3, "curve": "atomskWindowOut", "style": "popin 90%"},
+        "windowsMove": {"speed": 2.2, "curve": "atomsk"},
+        "fade": {"speed": 1.4, "curve": "atomsk"},
+        "fadeIn": {"speed": 1.2, "curve": "atomsk"},
+        "fadeOut": {"speed": 1.3, "curve": "atomskWindowOut"},
+        "layers": {"speed": 1.8, "curve": "atomsk"},
+        "layersIn": {"speed": 1.4, "curve": "atomsk", "style": "fade"},
+        "layersOut": {"speed": 1.1, "curve": "atomsk", "style": "fade"},
+        "workspaces": {"speed": 2.2, "curve": "atomsk", "style": "slide"},
+        "workspacesIn": {"speed": 1.8, "curve": "atomsk", "style": "slide"},
+        "workspacesOut": {"speed": 1.8, "curve": "atomsk", "style": "slide"}
+      },
+      "shell": {"easing": {"enter": "OutQuart", "exit": "InCubic", "morph": "OutQuart", "move": "InOutCubic", "panel": "OutBack"}, "overshoot": 0.8, "cardOvershoot": 0.35, "durations": {"instant": 80, "fast": 110, "morph": 150}, "morphStyle": "geometry"}
+    },
+    {
+      "id": "snappy",
+      "curves": {
+        "snappy": {"type": "bezier", "points": [[0.16, 1.0], [0.3, 1.0]]},
+        "snappyWindow": {"type": "spring", "mass": 1, "stiffness": 420, "dampening": 34},
+        "snappyOut": {"type": "bezier", "points": [[0.7, 0.0], [0.84, 0.0]]}
+      },
+      "leaves": {
+        "windows": {"speed": 1.4, "curve": "snappy"},
+        "windowsIn": {"speed": 0.75, "curve": "snappyWindow", "style": "popin 96%"},
+        "windowsOut": {"speed": 0.7, "curve": "snappyOut", "style": "popin 96%"},
+        "windowsMove": {"speed": 1.2, "curve": "snappy"},
+        "fade": {"speed": 0.8, "curve": "snappy"},
+        "fadeIn": {"speed": 0.7, "curve": "snappy"},
+        "fadeOut": {"speed": 0.7, "curve": "snappyOut"},
+        "layers": {"speed": 1.0, "curve": "snappy"},
+        "layersIn": {"speed": 0.8, "curve": "snappy", "style": "fade"},
+        "layersOut": {"speed": 0.6, "curve": "snappy", "style": "fade"},
+        "workspaces": {"speed": 1.3, "curve": "snappy", "style": "slide"},
+        "workspacesIn": {"speed": 1.0, "curve": "snappy", "style": "slide"},
+        "workspacesOut": {"speed": 1.0, "curve": "snappy", "style": "slide"}
+      },
+      "shell": {"easing": {"enter": "OutQuart", "exit": "InQuad", "morph": "OutQuart", "move": "OutQuart", "panel": "OutQuart"}, "overshoot": 0, "cardOvershoot": 0, "durations": {"instant": 60, "fast": 80, "morph": 110}, "morphStyle": "geometry"}
+    },
+    {
+      "id": "playful",
+      "curves": {
+        "playful": {"type": "bezier", "points": [[0.34, 1.56], [0.64, 1.0]]},
+        "playfulSoft": {"type": "bezier", "points": [[0.2, 0.8], [0.2, 1.0]]},
+        "playfulWindow": {"type": "spring", "mass": 1, "stiffness": 170, "dampening": 12},
+        "playfulOut": {"type": "bezier", "points": [[0.36, 0.0], [0.66, -0.56]]}
+      },
+      "leaves": {
+        "windows": {"speed": 2.6, "curve": "playful"},
+        "windowsIn": {"speed": 1.6, "curve": "playfulWindow", "style": "popin 80%"},
+        "windowsOut": {"speed": 1.4, "curve": "playfulOut", "style": "popin 80%"},
+        "windowsMove": {"speed": 2.6, "curve": "playful"},
+        "fade": {"speed": 1.6, "curve": "playfulSoft"},
+        "fadeIn": {"speed": 1.4, "curve": "playfulSoft"},
+        "fadeOut": {"speed": 1.4, "curve": "playfulSoft"},
+        "layers": {"speed": 2.0, "curve": "playful"},
+        "layersIn": {"speed": 1.6, "curve": "playful", "style": "popin 85%"},
+        "layersOut": {"speed": 1.2, "curve": "playfulSoft", "style": "popin 85%"},
+        "workspaces": {"speed": 2.6, "curve": "playful", "style": "slide"},
+        "workspacesIn": {"speed": 2.2, "curve": "playful", "style": "slide"},
+        "workspacesOut": {"speed": 2.2, "curve": "playful", "style": "slide"}
+      },
+      "shell": {"easing": {"enter": "OutQuart", "exit": "InCubic", "morph": "OutQuart", "move": "InOutCubic", "panel": "OutBack"}, "overshoot": 2.2, "cardOvershoot": 0.9, "durations": {"instant": 80, "fast": 110, "morph": 190}, "morphStyle": "geometry"}
+    },
+    {
+      "id": "fluid",
+      "curves": {
+        "fluid": {"type": "bezier", "points": [[0.65, 0.0], [0.35, 1.0]]},
+        "fluidWindow": {"type": "spring", "mass": 1.2, "stiffness": 120, "dampening": 22},
+        "fluidOut": {"type": "bezier", "points": [[0.45, 0.0], [0.55, 1.0]]}
+      },
+      "leaves": {
+        "windows": {"speed": 4.0, "curve": "fluid"},
+        "windowsIn": {"speed": 3.0, "curve": "fluidWindow", "style": "popin 85%"},
+        "windowsOut": {"speed": 3.0, "curve": "fluidOut", "style": "popin 85%"},
+        "windowsMove": {"speed": 4.2, "curve": "fluid"},
+        "fade": {"speed": 3.4, "curve": "fluid"},
+        "fadeIn": {"speed": 3.2, "curve": "fluid"},
+        "fadeOut": {"speed": 3.2, "curve": "fluidOut"},
+        "layers": {"speed": 3.4, "curve": "fluid"},
+        "layersIn": {"speed": 3.0, "curve": "fluid", "style": "slide"},
+        "layersOut": {"speed": 2.6, "curve": "fluidOut", "style": "slide"},
+        "workspaces": {"speed": 4.4, "curve": "fluid", "style": "slidefade 20%"},
+        "workspacesIn": {"speed": 3.8, "curve": "fluid", "style": "slidefade 20%"},
+        "workspacesOut": {"speed": 3.8, "curve": "fluid", "style": "slidefade 20%"}
+      },
+      "shell": {"easing": {"enter": "OutCubic", "exit": "InOutCubic", "morph": "InOutCubic", "move": "InOutCubic", "panel": "OutCubic"}, "overshoot": 0, "cardOvershoot": 0, "durations": {"instant": 110, "fast": 150, "morph": 240}, "morphStyle": "geometry"}
+    },
+    {
+      "id": "minimal",
+      "curves": {
+        "minimal": {"type": "bezier", "points": [[0.25, 0.1], [0.25, 1.0]]},
+        "minimalOut": {"type": "bezier", "points": [[0.42, 0.0], [1.0, 1.0]]}
+      },
+      "leaves": {
+        "windows": {"speed": 1.6, "curve": "minimal"},
+        "windowsIn": {"speed": 1.4, "curve": "minimal", "style": "popin 100%"},
+        "windowsOut": {"speed": 1.2, "curve": "minimalOut", "style": "popin 100%"},
+        "windowsMove": {"speed": 1.0, "curve": "minimal", "enabled": false},
+        "fade": {"speed": 1.4, "curve": "minimal"},
+        "fadeIn": {"speed": 1.4, "curve": "minimal"},
+        "fadeOut": {"speed": 1.2, "curve": "minimalOut"},
+        "layers": {"speed": 1.2, "curve": "minimal", "style": "fade"},
+        "layersIn": {"speed": 1.2, "curve": "minimal", "style": "fade"},
+        "layersOut": {"speed": 1.0, "curve": "minimalOut", "style": "fade"},
+        "workspaces": {"speed": 1.6, "curve": "minimal", "style": "fade"},
+        "workspacesIn": {"speed": 1.4, "curve": "minimal", "style": "fade"},
+        "workspacesOut": {"speed": 1.4, "curve": "minimal", "style": "fade"}
+      },
+      "shell": {"easing": {"enter": "OutQuad", "exit": "InQuad", "morph": "OutQuad", "move": "OutQuad", "panel": "OutQuad"}, "overshoot": 0, "cardOvershoot": 0, "durations": {"instant": 60, "fast": 90, "morph": 110}, "morphStyle": "fade"}
+    }
   ]
 }

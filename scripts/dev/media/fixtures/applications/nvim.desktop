@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Editor
+Comment=Edit text files
+Exec=kitty --class demo-code bat src/main.py
+Icon=nvim
+Categories=Utility;TextEditor;
+Terminal=false
+StartupWMClass=demo-code

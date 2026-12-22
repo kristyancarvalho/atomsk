@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Calculator
+Comment=Perform calculations
+Exec=kitty python3 -q
+Icon=accessories-calculator
+Categories=Utility;Calculator;
+Terminal=false

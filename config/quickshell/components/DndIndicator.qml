@@ -6,9 +6,10 @@ Item {
     required property var theme
     required property var notifications
     readonly property bool active: notifications.doNotDisturb
+    readonly property bool shown: active || opacity > 0
     implicitWidth: active ? Design.iconXs : 0
     implicitHeight: Design.compactItemHeight
-    visible: active || opacity > 0
+    visible: shown
     opacity: active ? 1 : 0
     scale: active ? 1 : .82
 

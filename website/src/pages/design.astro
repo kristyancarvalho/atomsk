@@ -1,0 +1,121 @@
+---
+import { ArrowRight, Info, Layers2, Palette, Sparkles, Type } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import Callout from '../components/Callout.astro';
+import Card from '../components/Card.astro';
+import Chip from '../components/Chip.astro';
+import IconTile from '../components/IconTile.astro';
+import Section from '../components/Section.astro';
+
+const tokens = [
+  { name: '--bg', role: 'Page background' },
+  { name: '--surface-1', role: 'Cards, code, footer' },
+  { name: '--surface-2', role: 'Raised cards, chips' },
+  { name: '--surface-3', role: 'Hover, active, tiles' },
+  { name: '--fg', role: 'Text and icons' },
+  { name: '--fg-muted', role: 'Secondary text' },
+  { name: '--fg-subtle', role: 'Decorative text' },
+  { name: '--accent', role: 'Primary actions' },
+];
+const radii = [
+  { name: '--r-xs', value: '6 px', note: 'Inline code, keys' },
+  { name: '--r-sm', value: '10 px', note: 'Controls, tiles' },
+  { name: '--r-md', value: '16 px', note: 'Code, callouts, island' },
+  { name: '--r-lg', value: '24 px', note: 'Cards and frames' },
+  { name: '--r-pill', value: 'Full', note: 'Buttons and chips' },
+];
+const scale = [
+  { name: 'Display', className: 'sample-display', text: 'Themes pop out' },
+  { name: 'Heading 1', className: 'sample-h1', text: 'A session with working parts' },
+  { name: 'Heading 2', className: 'sample-h2', text: 'Color begins with the wallpaper' },
+  { name: 'Heading 3', className: 'sample-h3', text: 'Native session lock' },
+  { name: 'Lede', className: 'sample-lede', text: 'A compact island expands into workspaces, window context, and controls.' },
+  { name: 'Body', className: 'sample-body', text: 'Matugen derives a palette from your wallpaper, and every supported target follows it.' },
+  { name: 'Small', className: 'sample-small', text: 'Optional cards cover time, weather, performance, network, and storage.' },
+  { name: 'Caption', className: 'sample-caption', text: 'Captured on the current release' },
+];
+---
+<Base title="Design system" description="The colors, type, shapes, and components behind the Atomsk Shell website.">
+  <div class="design-page">
+    <header class="ui-container design-hero">
+      <Chip><Layers2 slot="icon" size={14} aria-hidden="true" />Design system</Chip>
+      <h1>Black, white, and gray, shaped like the shell.</h1>
+      <p class="ui-lede">Tone separates surfaces instead of lines, corners follow the shell’s tiles, and one typeface carries everything. Every component here is what the website uses.</p>
+      <div class="design-principles">
+        <Card raised><IconTile><Palette size={20} /></IconTile><h3>Tone, not lines</h3><p>Four surface layers and a text color. Outlines exist only on fields and focus rings.</p></Card>
+        <Card raised><IconTile><Type size={20} /></IconTile><h3>One typeface</h3><p>Google Sans Flex, the shell’s own font. Monospace appears only inside code blocks.</p></Card>
+        <Card raised><IconTile><Sparkles size={20} /></IconTile><h3>Short motion</h3><p>110 and 150 ms with the shell’s curves, and none at all when reduced motion is on.</p></Card>
+      </div>
+    </header>
+
+    <Section id="color" title="Color" lede="Neutral values only. The screenshots are the single source of color on the page.">
+      <div class="swatch-grid">
+        {tokens.map((token) => <div class="swatch"><span class="swatch-chip" style={`background:var(${token.name})`}></span><strong>{token.name}</strong><small>{token.role}</small><code class="swatch-value" data-token={token.name}></code></div>)}
+      </div>
+    </Section>
+
+    <Section id="type" title="Typography" lede="Weight 600 with tight tracking for headings, 400 for reading text.">
+      <div class="type-list">
+        {scale.map((row) => <div class="type-row"><span>{row.name}</span><p class={row.className}>{row.text}</p></div>)}
+      </div>
+    </Section>
+
+    <Section id="shape" title="Shape" lede="Corners scale with the thing they hold, the same way the shell’s radius presets do.">
+      <div class="radius-grid">
+        {radii.map((radius) => <div class="radius-item"><span class="radius-box" style={`border-radius:var(${radius.name})`}></span><strong>{radius.name}</strong><small>{radius.value} · {radius.note}</small></div>)}
+      </div>
+    </Section>
+
+    <Section id="actions" title="Actions and labels">
+      <div class="design-stack">
+        <div class="design-row"><Button variant="primary" size="lg">Primary<ArrowRight slot="trailing" size={16} aria-hidden="true" /></Button><Button variant="tonal" size="lg">Tonal</Button><Button variant="ghost" size="lg">Ghost</Button></div>
+        <div class="design-row"><Button>Primary</Button><Button variant="tonal">Tonal</Button><Button variant="ghost">Ghost</Button></div>
+        <div class="design-row"><Chip>Label</Chip><Chip solid>Selected</Chip><Chip as="button" aria-pressed="false">Filter <small>12</small></Chip><Chip as="button" aria-pressed="true">Active <small>3</small></Chip><kbd>/</kbd><kbd>Esc</kbd></div>
+      </div>
+    </Section>
+
+    <Section id="surfaces" title="Cards and callouts">
+      <div class="design-cards">
+        <Card><IconTile><Palette size={20} /></IconTile><h3>Surface</h3><p>The default card sits on the page background.</p></Card>
+        <Card raised><IconTile><Layers2 size={20} /></IconTile><h3>Raised</h3><p>Use it when the card sits on another card.</p></Card>
+        <Card href="/docs/" interactive><IconTile><ArrowRight size={20} /></IconTile><h3>Link card</h3><p>Lifts two pixels and brightens its tone on hover.</p></Card>
+      </div>
+      <Callout class="design-callout"><Info slot="icon" size={18} aria-hidden="true" /><strong>Callouts</strong> replace blockquotes and notes. They are tonal, not outlined.</Callout>
+    </Section>
+
+    <Section id="code" title="Code and data" lede="Code is the one place that uses monospace, inside a tonal block without a border.">
+      <div class="prose design-prose">
+        <p>Inline code like <code>atomsk-shell widgets toggle weather</code> stays in the interface font.</p>
+        <pre class="astro-code"><code>atomsk-shell theme set gruvbox-dark
+atomsk-shell widgets toggle weather</code></pre>
+        <table>
+          <thead><tr><th>Token</th><th>Dark</th><th>Light</th></tr></thead>
+          <tbody>
+            <tr><td><code>--bg</code></td><td>Near black</td><td>Paper</td></tr>
+            <tr><td><code>--surface-1</code></td><td>One step up</td><td>One step down</td></tr>
+            <tr><td><code>--accent</code></td><td>Paper</td><td>Ink</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </Section>
+  </div>
+  <script>
+    const toHex = (value: string) => {
+      const match = value.match(/\d+(\.\d+)?/g);
+      if (!match) return value;
+      return `#${match.slice(0, 3).map((channel) => Math.round(Number(channel)).toString(16).padStart(2, '0')).join('')}`;
+    };
+    const paint = () => {
+      document.querySelectorAll<HTMLElement>('[data-token]').forEach((element) => {
+        const probe = document.createElement('span');
+        probe.style.color = `var(${element.dataset.token})`;
+        document.body.append(probe);
+        element.textContent = toHex(getComputedStyle(probe).color);
+        probe.remove();
+      });
+    };
+    paint();
+    new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  </script>
+</Base>

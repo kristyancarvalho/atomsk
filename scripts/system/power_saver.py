@@ -41,7 +41,7 @@ def read_text(path):
 
 
 def power_source():
-    supplies = Path(os.environ.get("HYPRISM_POWER_SUPPLY_DIR", "/sys/class/power_supply"))
+    supplies = Path(os.environ.get("ATOMSK_POWER_SUPPLY_DIR", "/sys/class/power_supply"))
     statuses = []
     mains_online = False
     for supply in supplies.glob("*"):

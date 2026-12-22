@@ -25,7 +25,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     mask: Region { width: 0; height: 0 }
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "hyprism-shadow"
+    WlrLayershell.namespace: "atomsk-shadow"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     SurfaceShadow {
@@ -33,7 +33,7 @@ PanelWindow {
         y: overlay.surfaceItem.y
         width: overlay.morphWidthRounded
         height: overlay.morphHeightRounded
-        opacity: overlay.localMode === "compact" ? 0 : 1
+        opacity: overlay.localMode === "compact" || !overlay.controller.barShadow ? 0 : 1
 
         Behavior on opacity {
             NumberAnimation { duration: Design.surfaceShadowTransition; easing.type: Design.easingMorph }

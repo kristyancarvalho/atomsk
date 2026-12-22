@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-root_dir="${HYPRISM_ROOT:-$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../.." && pwd)}"
+root_dir="${ATOMSK_ROOT:-$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../.." && pwd)}"
 notify() { command -v qs >/dev/null && "$root_dir/scripts/system/shell-ipc" osd "$1" "${2:-}" >/dev/null 2>&1 || true; }
 volume() {
   wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ "$1"
@@ -13,7 +13,7 @@ brightness() {
   brightnessctl -c backlight set "$1" >/dev/null
   local value state_dir state_file state_candidate
   value=$(brightnessctl -c backlight -m 2>/dev/null | awk -F, '{gsub("%", "", $4); print $4}')
-  state_dir="${XDG_CACHE_HOME:-$HOME/.cache}/hyprism/state"
+  state_dir="${XDG_CACHE_HOME:-$HOME/.cache}/atomsk/state"
   state_file="$state_dir/brightness-target"
   mkdir -p -m 0700 "$state_dir"
   state_candidate=$(mktemp "$state_dir/.brightness-target.XXXXXX")
@@ -28,9 +28,9 @@ clipboard_watch() {
   command -v wl-paste >/dev/null || { printf 'wl-paste is not installed.\n' >&2; return 1; }
   command -v cliphist >/dev/null || { printf 'cliphist is not installed.\n' >&2; return 1; }
   local runtime_dir lock_file event_file action_path text_pid image_pid
-  runtime_dir="${HYPRISM_CLIPBOARD_RUNTIME_DIR:-${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}/hyprism-runtime-$UID}/hyprism}"
+  runtime_dir="${ATOMSK_CLIPBOARD_RUNTIME_DIR:-${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}/atomsk-runtime-$UID}/atomsk}"
   lock_file="$runtime_dir/clipboard-watch.lock"
-  event_file="${XDG_CACHE_HOME:-$HOME/.cache}/hyprism/state/clipboard-event"
+  event_file="${XDG_CACHE_HOME:-$HOME/.cache}/atomsk/state/clipboard-event"
   action_path=$(readlink -f "$0")
   export CLIPHIST_MAX_STORE_SIZE="${CLIPHIST_MAX_STORE_SIZE:-20MiB}"
   mkdir -p -m 0700 "$runtime_dir" "$(dirname "$event_file")"
@@ -48,7 +48,7 @@ clipboard_watch() {
 }
 clipboard_publish_event() {
   local state_dir event_file event_candidate
-  state_dir="${XDG_CACHE_HOME:-$HOME/.cache}/hyprism/state"
+  state_dir="${XDG_CACHE_HOME:-$HOME/.cache}/atomsk/state"
   event_file="$state_dir/clipboard-event"
   mkdir -p -m 0700 "$state_dir"
   event_candidate=$(mktemp "$state_dir/.clipboard-event.XXXXXX")
@@ -94,9 +94,9 @@ case "${1:-}" in
   clipboard-clear) clipboard_clear ;;
   night-mode)
     mode=${2:-toggle}
-    if [[ $mode == toggle ]]; then systemctl --user is-active --quiet hyprism-hyprsunset.service && mode=off || mode=on; fi
-    if [[ $mode == on ]]; then systemctl --user start hyprism-hyprsunset.service && notify night enabled
-    else systemctl --user stop hyprism-hyprsunset.service && notify night disabled
+    if [[ $mode == toggle ]]; then systemctl --user is-active --quiet atomsk-hyprsunset.service && mode=off || mode=on; fi
+    if [[ $mode == on ]]; then systemctl --user start atomsk-hyprsunset.service && notify night enabled
+    else systemctl --user stop atomsk-hyprsunset.service && notify night disabled
     fi
     ;;
   *) printf 'Usage: %s {volume-up|volume-down|volume-mute|mic-mute|brightness-up|brightness-down|brightness-set|color-picker|clipboard-watch|clipboard-store|clipboard-restore|clipboard-delete|clipboard-clear|night-mode}\n' "$0" >&2; exit 2 ;;

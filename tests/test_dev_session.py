@@ -1,3 +1,4 @@
+import isolation
 import os
 from pathlib import Path
 import subprocess
@@ -45,8 +46,8 @@ class DevSessionTests(unittest.TestCase):
     def test_session_is_source_first_and_isolated(self):
         text = SESSION.read_text(encoding="utf-8")
         for required in (
-            "HYPRISM_ROOT=$root_dir",
-            "HYPRISM_CONFIG=$dev_base/config/hyprism/user.json",
+            "ATOMSK_ROOT=$root_dir",
+            "ATOMSK_CONFIG=$dev_base/config/atomsk/user.json",
             "XDG_CONFIG_HOME=$dev_base/config",
             "dbus-run-session",
             "-u HYPRLAND_INSTANCE_SIGNATURE",

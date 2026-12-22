@@ -1,6 +1,6 @@
-//@ pragma ShellId hyprism-lock
+//@ pragma ShellId atomsk-lock
 //@ pragma DefaultEnv QT_QUICK_BACKEND = software
-//@ pragma IconTheme Hyprism-Papirus
+//@ pragma IconTheme Atomsk-Papirus
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -14,8 +14,8 @@ ShellRoot {
     id: root
     settings.watchFiles: false
 
-    readonly property string stateFilePath: Quickshell.env("HYPRISM_LOCK_STATE") || (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/hyprism/lockscreen.state"
-    readonly property string background: Quickshell.env("HYPRISM_LOCK_BACKGROUND") || ""
+    readonly property string stateFilePath: Quickshell.env("ATOMSK_LOCK_STATE") || (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/atomsk/lockscreen.state"
+    readonly property string background: Quickshell.env("ATOMSK_LOCK_BACKGROUND") || ""
     readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"
     readonly property string phase: !lock.locked ? "released" : lock.secure ? "secure" : surfaceCount >= Quickshell.screens.length && surfaceCount > 0 ? "confirming" : "covering"
     property int surfaceCount: 0
@@ -42,6 +42,7 @@ ShellRoot {
         if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("the root must be a JSON object")
         I18n.locale = I18n.supportedLocales.indexOf(parsed.language) >= 0 ? parsed.language : "en"
         const incoming = parsed.shell || {}
+        if (parsed.presetVersion !== Design.presetVersion) return
         const defaults = controller.defaultShellConfig()
         const opacity = Number(incoming.surfaceOpacity)
         const radius = incoming.cornerRadiusPreset
@@ -50,13 +51,16 @@ ShellRoot {
         controller.config = Object.assign({}, controller.config, {
             shell: Object.assign({}, defaults, incoming, {
                 surfaceOpacity: Number.isFinite(opacity) && opacity >= .5 && opacity <= 1 ? opacity : defaults.surfaceOpacity,
-                cornerRadiusPreset: Number.isInteger(radius) && radius >= 0 && radius <= 3 ? radius : defaults.cornerRadiusPreset,
+                cornerRadiusPreset: Design.finePreset(radius, defaults.cornerRadiusPreset),
                 bar: controller.barFromShell(incoming),
+                animationPreset: Design.barPreset(incoming.animationPreset, 2),
+                animationPack: Design.safeText(incoming.animationPack, "atomsk"),
                 widgets: controller.mergedWidgetConfig(incoming.widgets || {})
             })
         })
         Design.shellSurfaceOpacity = controller.config.shell.surfaceOpacity
         Design.cornerRadiusPreset = controller.config.shell.cornerRadiusPreset
+        controller.syncAnimation()
     }
 
     function applyTheme(raw: string): void {
@@ -71,13 +75,9 @@ ShellRoot {
         const parsed = JSON.parse(raw)
         if (!parsed || !Array.isArray(parsed.cornerRadius)) throw new Error("invalid theme presets")
         Design.radiusScales = parsed.cornerRadius.map(preset => preset.scale)
-        const barLengths = Array.isArray(parsed.barLength) ? parsed.barLength.map(preset => Number(preset.length)) : []
-        const barThicknesses = Array.isArray(parsed.barThickness) ? parsed.barThickness.map(preset => Number(preset.thickness)) : []
-        const validBarSizes = values => values.length === Design.barPresetLevels && values.every(value => Number.isFinite(value) && value > 0)
-        if (validBarSizes(barLengths) && validBarSizes(barThicknesses)) {
-            Design.barLengths = barLengths
-            Design.barThicknesses = barThicknesses
-        }
+        controller.applyBarPresets(parsed)
+        controller.themePresets = Object.assign({}, controller.themePresets, { animationSpeed: Array.isArray(parsed.animationSpeed) ? parsed.animationSpeed : [], animationPacks: Array.isArray(parsed.animationPacks) ? parsed.animationPacks : [] })
+        controller.syncAnimation()
     }
 
     function applyCatalog(raw: string): void {
@@ -192,7 +192,7 @@ ShellRoot {
 
     FileView {
         id: catalogFile
-        path: (Quickshell.env("HYPRISM_ROOT") || Quickshell.shellDir + "/../..") + "/config/lockscreen/widgets.json"
+        path: (Quickshell.env("ATOMSK_ROOT") || Quickshell.shellDir + "/../..") + "/config/lockscreen/widgets.json"
         blockLoading: true
         preload: true
         printErrors: false
@@ -201,7 +201,7 @@ ShellRoot {
 
     FileView {
         id: presetFile
-        path: (Quickshell.env("HYPRISM_ROOT") || Quickshell.shellDir + "/../..") + "/config/theme/presets.json"
+        path: (Quickshell.env("ATOMSK_ROOT") || Quickshell.shellDir + "/../..") + "/config/theme/presets.json"
         blockLoading: true
         preload: true
         printErrors: false
@@ -210,7 +210,7 @@ ShellRoot {
 
     FileView {
         id: configFile
-        path: root.configHome + "/hyprism/user.json"
+        path: root.configHome + "/atomsk/user.json"
         blockLoading: true
         preload: true
         printErrors: false

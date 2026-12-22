@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=System Monitor
+Comment=Watch processes and resources
+Exec=kitty htop
+Icon=utilities-system-monitor
+Categories=System;Monitor;
+Terminal=false
+StartupWMClass=demo-monitor

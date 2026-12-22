@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+interface=$(awk -F: 'NR > 2 && $1 !~ /lo/ { gsub(/ /, "", $1); print $1; exit }' /proc/net/dev)
+interface=${interface:-wlan0}
+arguments=" $* "
+
+networks=("Atomsk Lab|88|WPA2|*|11111111-1111-4111-8111-111111111111"
+          "Studio 5G|71|WPA2| |22222222-2222-4222-8222-222222222222"
+          "Cafe Guest|54|--| |"
+          "Lighthouse|39|WPA3| |33333333-3333-4333-8333-333333333333"
+          "Neighbor 2.4|27|WPA2| |")
+
+case $arguments in
+  *" connection show --active "*) printf 'wifi:Atomsk Lab:%s\n' "$interface" ;;
+  *" device status "*) printf '%s:wifi\nlo:loopback\n' "$interface" ;;
+  *" -f WIFI general "*) printf 'enabled\n' ;;
+  *" IN-USE,SIGNAL,SSID device wifi list "*)
+    for row in "${networks[@]}"; do IFS='|' read -r ssid signal security inuse uuid <<<"$row"; printf '%s:%s:%s\n' "${inuse// /}" "$signal" "$ssid"; done ;;
+  *" IN-USE,SSID,SIGNAL,SECURITY device wifi list "*)
+    for row in "${networks[@]}"; do IFS='|' read -r ssid signal security inuse uuid <<<"$row"; printf 'IN-USE:%s\nSSID:%s\nSIGNAL:%s\nSECURITY:%s\n' "$inuse" "$ssid" "$signal" "$security"; done ;;
+  *" UUID,TYPE,TIMESTAMP connection show "*)
+    for row in "${networks[@]}"; do IFS='|' read -r ssid signal security inuse uuid <<<"$row"; [[ -n $uuid ]] && printf 'UUID:%s\nTYPE:802-11-wireless\nTIMESTAMP:1766000000\n' "$uuid"; done ;;
+  *" --get-values 802-11-wireless.ssid connection show uuid "*)
+    wanted=${arguments##* uuid }; wanted=${wanted// /}
+    for row in "${networks[@]}"; do IFS='|' read -r ssid signal security inuse uuid <<<"$row"; [[ $uuid == "$wanted" ]] && printf '%s\n' "$ssid"; done ;;
+esac
+exit 0

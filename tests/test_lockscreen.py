@@ -1,3 +1,4 @@
+import isolation
 import json
 import os
 from pathlib import Path
@@ -10,7 +11,7 @@ from PIL import Image, ImageDraw, ImageStat
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = ROOT / "scripts/hyprism-shell"
+CLI = ROOT / "scripts/atomsk-shell"
 LOCKSCREEN = ROOT / "scripts/system/lockscreen"
 BACKGROUND = ROOT / "scripts/system/lock-background.py"
 QML = ROOT / "config/quickshell"
@@ -21,7 +22,7 @@ class LockscreenWidgetTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.config = Path(self.temporary.name) / "user.json"
         self.config.write_text((ROOT / "config/user.json").read_text(encoding="utf-8"), encoding="utf-8")
-        self.environment = dict(os.environ, HYPRISM_ROOT=str(ROOT), HYPRISM_CONFIG=str(self.config))
+        self.environment = dict(os.environ, ATOMSK_ROOT=str(ROOT), ATOMSK_CONFIG=str(self.config))
 
     def tearDown(self):
         self.temporary.cleanup()
@@ -121,7 +122,7 @@ class LockscreenLauncherTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.runtime = Path(self.temporary.name) / "run"
         self.runtime.mkdir(mode=0o700)
-        self.environment = dict(os.environ, XDG_RUNTIME_DIR=str(self.runtime), HYPRISM_ROOT=str(ROOT))
+        self.environment = dict(os.environ, XDG_RUNTIME_DIR=str(self.runtime), ATOMSK_ROOT=str(ROOT))
 
     def tearDown(self):
         self.temporary.cleanup()
@@ -135,7 +136,7 @@ class LockscreenLauncherTests(unittest.TestCase):
         self.assertEqual(self.status(), "unlocked")
 
     def test_recorded_lock_without_a_process_is_reported_as_orphaned(self):
-        state = self.runtime / "hyprism"
+        state = self.runtime / "atomsk"
         state.mkdir()
         (state / "lockscreen.state").write_text("locked\n", encoding="utf-8")
         self.assertEqual(self.status(), "orphaned")
@@ -148,7 +149,7 @@ class LockscreenLauncherTests(unittest.TestCase):
         environment = {key: value for key, value in self.environment.items() if key != "WAYLAND_DISPLAY"}
         result = subprocess.run([str(LOCKSCREEN), "lock"], env=environment, text=True, capture_output=True, check=False)
         self.assertEqual(result.returncode, 1)
-        self.assertFalse((self.runtime / "hyprism").exists())
+        self.assertFalse((self.runtime / "atomsk").exists())
 
     def test_lock_dispatcher_selects_hyprlock_only_on_request(self):
         runtime = Path(self.temporary.name) / "root"
@@ -161,7 +162,7 @@ class LockscreenLauncherTests(unittest.TestCase):
                 target = f"#!/usr/bin/env bash\nprintf '{name} %s\\n' \"$*\"\n"
             (scripts / name).write_text(target, encoding="utf-8")
             (scripts / name).chmod(0o755)
-        environment = dict(self.environment, HYPRISM_ROOT=str(runtime))
+        environment = dict(self.environment, ATOMSK_ROOT=str(runtime))
         default = subprocess.run([str(scripts / "lock")], env=environment, text=True, capture_output=True, check=False)
         fallback = subprocess.run([str(scripts / "lock"), "--hyprlock"], env=environment, text=True, capture_output=True, check=False)
         self.assertEqual(default.stdout, "lockscreen lock\n")
@@ -179,7 +180,7 @@ class LockBackgroundTests(unittest.TestCase):
         for x in range(0, 800, 20):
             draw.line([(x, 0), (x, 500)], fill="white", width=2)
         image.save(self.wallpaper)
-        self.environment = dict(os.environ, HYPRISM_CACHE_DIR=str(self.cache))
+        self.environment = dict(os.environ, ATOMSK_CACHE_DIR=str(self.cache))
 
     def tearDown(self):
         self.temporary.cleanup()
@@ -395,7 +396,7 @@ class LockscreenSecurityContractTests(unittest.TestCase):
             self.assertNotRegex(source, r"console\.(log|warn|error|info|debug)\([^)]*(secret|pendingResponse|response)", name)
             self.assertNotIn("Quickshell.execDetached", source, name)
             self.assertNotIn("Process {", source, name)
-        self.assertIn('config: "hyprism-lock"', self.session)
+        self.assertIn('config: "atomsk-lock"', self.session)
         self.assertNotIn("user:", self.session)
 
 

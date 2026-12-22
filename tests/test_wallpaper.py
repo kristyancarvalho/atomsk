@@ -1,3 +1,4 @@
+import isolation
 import os
 from pathlib import Path
 import shutil
@@ -30,9 +31,9 @@ class WallpaperTests(unittest.TestCase):
             "#!/usr/bin/env bash\n"
             "set -eu\n"
             "name=$(basename \"$1\")\n"
-            "printf 'start %s\\n' \"$name\" >>\"$HYPRISM_TEST_LOG\"\n"
+            "printf 'start %s\\n' \"$name\" >>\"$ATOMSK_TEST_LOG\"\n"
             "[[ $name != first.png ]] || sleep .4\n"
-            "printf '%s\\n' \"$name\" >\"$HYPRISM_TEST_OUTPUT\"\n",
+            "printf '%s\\n' \"$name\" >\"$ATOMSK_TEST_OUTPUT\"\n",
             encoding="utf-8",
         )
         generator.chmod(0o755)
@@ -50,10 +51,10 @@ class WallpaperTests(unittest.TestCase):
         self.environment = dict(
             os.environ,
             HOME=str(self.base / "home"),
-            HYPRISM_CACHE_DIR=str(self.cache),
-            HYPRISM_WALLPAPER_DIR=str(self.wallpapers),
-            HYPRISM_TEST_LOG=str(self.log),
-            HYPRISM_TEST_OUTPUT=str(self.output),
+            ATOMSK_CACHE_DIR=str(self.cache),
+            ATOMSK_WALLPAPER_DIR=str(self.wallpapers),
+            ATOMSK_TEST_LOG=str(self.log),
+            ATOMSK_TEST_OUTPUT=str(self.output),
             PATH=str(self.bin) + os.pathsep + "/usr/bin",
             WAYLAND_DISPLAY="",
             XDG_RUNTIME_DIR=str(self.base / "runtime-dir"),

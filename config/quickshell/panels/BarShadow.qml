@@ -19,7 +19,7 @@ PanelWindow {
     readonly property int screenLength: vertical ? shellScreen.height : shellScreen.width
     readonly property int barLength: Design.barLength(controller.config.shell, screenLength)
     readonly property real alongPosition: align === "start" ? edgeMargin : align === "end" ? screenLength - barLength - edgeMargin : (screenLength - barLength) / 2
-    property real shadowOpacity: controller.barVisible && !fullscreenActive && !controller.barFill && localMode === "compact" ? 1 : 0
+    property real shadowOpacity: controller.barVisible && !fullscreenActive && !controller.barFill && controller.barShadow && localMode === "compact" ? 1 : 0
 
     screen: shellScreen
     visible: shellScreen !== null
@@ -38,7 +38,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     mask: Region { width: 0; height: 0 }
     WlrLayershell.layer: WlrLayer.Bottom
-    WlrLayershell.namespace: "hyprism-shadow"
+    WlrLayershell.namespace: "atomsk-shadow"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     Behavior on shadowOpacity {

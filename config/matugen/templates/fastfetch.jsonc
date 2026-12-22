@@ -15,10 +15,10 @@
   "display": {
     "separator": "  ",
     "color": {
-      "keys": "{{hyprism.accent}}",
-      "title": "{{hyprism.accent}}",
-      "output": "{{hyprism.foreground}}",
-      "separator": "{{hyprism.outline}}"
+      "keys": "{{atomsk.accent}}",
+      "title": "{{atomsk.accent}}",
+      "output": "{{atomsk.foreground}}",
+      "separator": "{{atomsk.outline}}"
     },
     "key": {
       "width": 13
@@ -38,7 +38,7 @@
     "break",
     {
       "type": "title",
-      "format": "{#{{hyprism.accent}}}{user-name}{#{{hyprism.mutedForeground}}}@{#{{hyprism.secondary}}}{host-name}{#}"
+      "format": "{#{{atomsk.accent}}}{user-name}{#{{atomsk.mutedForeground}}}@{#{{atomsk.secondary}}}{host-name}{#}"
     },
     {
       "type": "separator",
@@ -81,13 +81,13 @@
     {
       "type": "memory",
       "key": "󰍛 Memory",
-      "format": "{used} / {total} {#{{hyprism.mutedForeground}}}({percentage}){#}"
+      "format": "{used} / {total} {#{{atomsk.mutedForeground}}}({percentage}){#}"
     },
     {
       "type": "disk",
       "key": "󰋊 Storage",
       "folders": "/",
-      "format": "{size-used} / {size-total} {#{{hyprism.mutedForeground}}}({size-percentage}){#}"
+      "format": "{size-used} / {size-total} {#{{atomsk.mutedForeground}}}({size-percentage}){#}"
     },
     {
       "type": "theme",
@@ -102,7 +102,7 @@
     "break",
     {
       "type": "custom",
-      "format": "{#{{hyprism.accent}}}●{#} {#{{hyprism.secondary}}}●{#} {#{{hyprism.success}}}●{#} {#{{hyprism.foreground}}}●{#} {#{{hyprism.mutedForeground}}}●{#} {#{{hyprism.outline}}}●{#} {#{{hyprism.warning}}}●{#} {#{{hyprism.error}}}●{#}"
+      "format": "{#{{atomsk.accent}}}●{#} {#{{atomsk.secondary}}}●{#} {#{{atomsk.success}}}●{#} {#{{atomsk.foreground}}}●{#} {#{{atomsk.mutedForeground}}}●{#} {#{{atomsk.outline}}}●{#} {#{{atomsk.warning}}}●{#} {#{{atomsk.error}}}●{#}"
     },
     "break"
   ]

@@ -34,7 +34,7 @@ def run(arguments):
 
 
 def hyprctl(*arguments):
-    executable = os.environ.get("HYPRISM_HYPRCTL", "hyprctl")
+    executable = os.environ.get("ATOMSK_HYPRCTL", "hyprctl")
     result = run([executable, *arguments])
     if result.returncode != 0:
         detail = result.stderr.strip() or result.stdout.strip()
@@ -162,7 +162,7 @@ def discover_devices(include_auxiliary=False):
 
 
 def xkb_rules_path():
-    configured = os.environ.get("HYPRISM_XKB_RULES")
+    configured = os.environ.get("ATOMSK_XKB_RULES")
     if configured:
         return Path(configured)
     for candidate in (Path("/usr/share/X11/xkb/rules/evdev.xml"), Path("/usr/share/X11/xkb/rules/base.xml")):
@@ -256,7 +256,7 @@ def lua_string(value):
 
 def state_path():
     cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
-    return cache / "hyprism/state/keyboard.lua"
+    return cache / "atomsk/state/keyboard.lua"
 
 
 def render_config(config, destination=None):

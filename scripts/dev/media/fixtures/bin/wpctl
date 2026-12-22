@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+case "$1 $2" in
+  "get-volume @DEFAULT_AUDIO_SINK@") printf 'Volume: 0.62\n' ;;
+  "get-volume @DEFAULT_AUDIO_SOURCE@") printf 'Volume: 0.40\n' ;;
+esac
+exit 0

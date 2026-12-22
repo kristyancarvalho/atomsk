@@ -1,6 +1,6 @@
 ---
 title: Gallery
-description: "Screenshots and video tour of Hyprism shell surfaces, widgets, and appearance."
+description: "Screenshots and video tour of Atomsk Shell shell surfaces, widgets, and appearance."
 category: Project
 order: 21
 icon: images
@@ -8,80 +8,138 @@ icon: images
 
 ## Current source
 
-Captured from the latest source in the nested [development session](development.md#development-session), with the Ember wallpaper and the Gruvbox palette.
+Captured from the latest source in an isolated capture session with demonstration data (network, Bluetooth, weather, notifications and media), using the bundled wallpapers. `scripts/dev/media/` regenerates every image and the tour; see [Development](development.md#capturing-the-gallery).
 
-![Hyprism desktop with the compact bar and desktop widgets, Gruvbox palette](../assets/screenshots/gruvbox-desktop.webp)
+### Gruvbox palette
 
-![Hyprism Hub with quick controls and notifications](../assets/screenshots/gruvbox-hub.webp)
+![Atomsk Shell desktop with the compact bar and desktop widgets on the amber Ember wallpaper with the Gruvbox palette](../assets/screenshots/gruvbox-desktop.webp)
 
-![Hyprism App Launcher](../assets/screenshots/gruvbox-launcher.webp)
+![Atomsk Shell Hub open over the desktop with network, Bluetooth, night mode, power, Do Not Disturb, theme, volume, microphone and brightness controls](../assets/screenshots/gruvbox-hub.webp)
 
-![Hyprism lock screen with clock, date, weather, and battery](../assets/screenshots/gruvbox-lockscreen.webp)
+![Atomsk Shell App Launcher listing applications](../assets/screenshots/gruvbox-launcher.webp)
 
-## Earlier releases
+![Atomsk Shell lock screen with clock, date, weather and battery over a blurred wallpaper](../assets/screenshots/gruvbox-lockscreen.webp)
 
-The images below show dark and light appearance from an earlier release.
+### Dark and light appearance
 
-# Gallery
+Each image shows the same interface in dark appearance on the left and light appearance on the right, with colors derived from the wallpaper.
 
-Dark and light comparisons of the same interface with wallpaper-derived colors.
+#### Desktop and compact bar
 
-## Dark and light Hyprism desktop with the compact island
+![Dark and light Atomsk Shell desktop with the compact bar, terminal windows and the new wallpaper](../assets/screenshots/desktop.webp)
 
-![Dark and light Hyprism desktop with the compact island](../assets/screenshots/desktop.webp)
+The compact bar with workspaces, media, clock, weather, network, Bluetooth and battery, in dark and light appearance.
 
-## Dark and light expanded Hyprism island
+#### Expanded bar
 
-![Dark and light expanded Hyprism island](../assets/screenshots/island-expanded.webp)
+![Dark and light expanded Atomsk Shell bar with media controls](../assets/screenshots/island-expanded.webp)
 
-## Dark and light desktop widget dashboard
+Hovering the bar reveals media controls and more of the current session.
+
+#### Desktop widgets
 
 ![Dark and light desktop widget dashboard](../assets/screenshots/desktop-widgets.webp)
 
-## Dark and light App Launcher
+Clock, weather, performance, network, storage, system, sensors, services, processes and media cards.
+
+#### Vertical bar
+
+![Dark and light vertical bar on the left edge, expanded with media, clock, weather and connectivity](../assets/screenshots/bar-vertical.webp)
+
+The bar can sit on any edge, and the side layout expands into a detail column.
+
+#### App Launcher
 
 ![Dark and light App Launcher](../assets/screenshots/launcher.webp)
 
-## Dark and light Hyprism Hub
+Search and open applications.
 
-![Dark and light Hyprism Hub](../assets/screenshots/control-center.webp)
+#### The Hub
 
-## Dark and light notification history
+![Dark and light Atomsk Shell Hub with notifications](../assets/screenshots/control-center.webp)
 
-![Dark and light notification history](../assets/screenshots/notifications.webp)
+Quick controls, volume, brightness and saved notifications.
 
-## Dark and light NetworkManager panel
+#### Notifications
 
-![Dark and light NetworkManager panel](../assets/screenshots/network.webp)
+![Dark and light notification popups stacked under the bar](../assets/screenshots/notifications.webp)
 
-## Dark and light Bluetooth panel
+Popups stack under the bar and keep a history in the Hub.
 
-![Dark and light Bluetooth panel](../assets/screenshots/bluetooth.webp)
+#### Window switcher
 
-## Dark and light Clipboard panel
+![Dark and light window switcher listing three open windows](../assets/screenshots/window-switcher.webp)
 
-![Dark and light Clipboard panel](../assets/screenshots/clipboard.webp)
+Cycle through open windows with a keyboard shortcut.
 
-## Dark and light Emoji Picker
+#### Network panel
+
+![Dark and light NetworkManager panel listing Wi-Fi networks](../assets/screenshots/network.webp)
+
+Connect to Wi-Fi networks without leaving the shell.
+
+#### Bluetooth panel
+
+![Dark and light Bluetooth panel listing paired devices](../assets/screenshots/bluetooth.webp)
+
+Connect and disconnect paired devices.
+
+#### Clipboard
+
+![Dark and light clipboard history panel](../assets/screenshots/clipboard.webp)
+
+Search and paste from the clipboard history.
+
+#### Emoji Picker
 
 ![Dark and light Emoji Picker](../assets/screenshots/emoji-picker.webp)
 
-## Dark and light Power Menu
+Search and copy emoji.
 
-![Dark and light Power Menu](../assets/screenshots/power-menu.webp)
+#### Power Menu
 
-## Dark and light screen recording selector
+![Dark and light session power menu](../assets/screenshots/power-menu.webp)
+
+Lock, suspend, log out, restart or shut down.
+
+#### Screen recording
 
 ![Dark and light screen recording selector](../assets/screenshots/recording.webp)
 
-## Dark and light Wallpaper Picker
+Record a region or the full screen.
 
-![Dark and light Wallpaper Picker](../assets/screenshots/wallpaper-picker.webp)
+#### Wallpaper Picker
 
-## Settings: dark and light theme scheduling and temperature options
+![Dark and light Wallpaper Picker with the bundled wallpapers](../assets/screenshots/wallpaper-picker.webp)
 
-![Settings with dark and light theme scheduling and temperature options](../assets/screenshots/theme-options.webp)
+Pick a wallpaper and the whole desktop theme follows its colors.
+
+#### Theme settings
+
+![Dark and light Settings panel with the appearance mode and the palette picker](../assets/screenshots/theme-options.webp)
+
+Appearance mode, wallpaper or preset palettes, and white temperature.
+
+#### Style and windows
+
+![Dark and light Settings panel with surface opacity, corner radius, blur and window options](../assets/screenshots/settings-style.webp)
+
+Surface opacity, corner radius, blur, window borders and gaps in seven steps.
+
+#### Shadows and animations
+
+![Dark and light Settings panel with window shadows, bar shadow, shadow spread and animation styles](../assets/screenshots/settings-shadows.webp)
+
+Toggle window and bar shadows, set how far they spread, and choose an animation style.
+
+#### Bar and widget order
+
+![Dark and light Settings panel with the bar position, size and the draggable item zones](../assets/screenshots/settings-bar.webp)
+
+Place the bar, then drag items between the start, center and end zones, and widgets between columns.
 
 ## Feature tour
 
-[Animated tour](../assets/demo/hyprism-tour.mp4)
+[Animated tour](../assets/demo/atomsk-tour.mp4)
+
+The tour walks through the bar, the panels, the wallpaper-driven themes and palettes, the animation packs, shadows, and the bar and widget settings.

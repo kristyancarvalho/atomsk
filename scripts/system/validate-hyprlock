@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 fallback=${1:?Hyprlock configuration is required}
-cache_dir=${HYPRISM_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/hyprism}
+cache_dir=${ATOMSK_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/atomsk}
 colors="$cache_dir/theme/hyprlock-colors.conf"
 generated="$cache_dir/theme/hyprlock.conf"
 wallpaper="$cache_dir/state/lock-wallpaper"
@@ -10,8 +10,8 @@ wallpaper="$cache_dir/state/lock-wallpaper"
 [[ -s $colors ]] || { printf 'Hyprlock palette is missing: %s\n' "$colors" >&2; exit 1; }
 [[ -s $generated ]] || { printf 'Dynamic Hyprlock configuration is missing: %s\n' "$generated" >&2; exit 1; }
 [[ -e $wallpaper && -r $wallpaper ]] || { printf 'Hyprlock wallpaper is missing: %s\n' "$wallpaper" >&2; exit 1; }
-[[ $(grep -Ec '^\$hyprism_(background|surface|surface_active|foreground|muted|accent|secondary|error) = rgb\([0-9a-fA-F]{6}\)$' "$colors") -eq 8 ]] || { printf 'Invalid Hyprlock palette.\n' >&2; exit 1; }
-[[ $(grep -Ec '^\$hyprism_(background|surface|surface_active|foreground|muted|accent|secondary|error) = rgb\([0-9a-fA-F]{6}\)$' "$generated") -eq 8 ]] || { printf 'Invalid colors in the dynamic Hyprlock configuration.\n' >&2; exit 1; }
+[[ $(grep -Ec '^\$atomsk_(background|surface|surface_active|foreground|muted|accent|secondary|error) = rgb\([0-9a-fA-F]{6}\)$' "$colors") -eq 8 ]] || { printf 'Invalid Hyprlock palette.\n' >&2; exit 1; }
+[[ $(grep -Ec '^\$atomsk_(background|surface|surface_active|foreground|muted|accent|secondary|error) = rgb\([0-9a-fA-F]{6}\)$' "$generated") -eq 8 ]] || { printf 'Invalid colors in the dynamic Hyprlock configuration.\n' >&2; exit 1; }
 grep -Eiq 'undefined|null|nan|\{\{' "$fallback" "$colors" "$generated" && { printf 'Unresolved value in the Hyprlock configuration.\n' >&2; exit 1; }
 grep -Fqx "    path = $wallpaper" "$generated" || { printf 'The dynamic Hyprlock wallpaper does not match the installed state.\n' >&2; exit 1; }
 grep -Eq '^    path =$' "$fallback" || { printf 'The Hyprlock fallback depends on a dynamic image.\n' >&2; exit 1; }
@@ -22,7 +22,7 @@ for candidate in "$fallback" "$generated"; do
     grep -A7 '^animations {' "$candidate" | grep -Eq "^    animation = $animation, 1," || { printf 'Hyprlock animation %s is missing.\n' "$animation" >&2; exit 1; }
   done
   awk 'BEGIN { depth = 0 } /\{/ { depth++ } /\}/ { depth-- } depth < 0 { exit 1 } END { exit depth != 0 }' "$candidate" || { printf 'Unbalanced blocks in the Hyprlock configuration.\n' >&2; exit 1; }
-  output=$(hyprlock --verbose --display "hyprism-validacao-inexistente-$$" --config "$candidate" 2>&1 || true)
+  output=$(hyprlock --verbose --display "atomsk-validacao-inexistente-$$" --config "$candidate" 2>&1 || true)
   grep -Eq 'Config has errors|Config threw|Config path error|Invalid argument' <<<"$output" && { printf 'The Hyprlock parser rejected the configuration:\n%s\n' "$output" >&2; exit 1; }
   grep -Eq "Couldn't connect to a wayland compositor" <<<"$output" || { printf 'Safe Hyprlock validation ended unexpectedly.\n%s\n' "$output" >&2; exit 1; }
 done

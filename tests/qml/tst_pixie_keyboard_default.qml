@@ -53,7 +53,7 @@ Item {
     Loader {
         id: loader
         anchors.fill: parent
-        source: Qt.resolvedUrl("../../themes/hyprism-pixie/Main.qml")
+        source: Qt.resolvedUrl("../../themes/atomsk-pixie/Main.qml")
     }
 
     function find(item, predicate) {

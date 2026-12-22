@@ -1,0 +1,15 @@
+---
+interface Props {
+  href?: string;
+  as?: 'span' | 'button' | 'a';
+  solid?: boolean;
+  size?: 'md' | 'lg';
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { href, as, solid = false, size = 'md', class: className, ...rest } = Astro.props;
+const Tag = (as ?? (href ? 'a' : 'span')) as 'a';
+const attributes: Record<string, string | undefined> = Tag === 'a' ? { href } : (as === 'button' ? { type: 'button' } : {});
+---
+<Tag class:list={['ui-chip', { 'ui-chip--solid': solid, 'ui-chip--lg': size === 'lg' }, className]} {...attributes} {...rest}><slot name="icon" /><slot /></Tag>

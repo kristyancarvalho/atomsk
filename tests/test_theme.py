@@ -1,4 +1,6 @@
+import isolation
 import importlib.util
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -6,7 +8,7 @@ from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location("hyprism_theme", ROOT / "scripts/theme/generate-theme.py")
+SPEC = importlib.util.spec_from_file_location("atomsk_theme", ROOT / "scripts/theme/generate-theme.py")
 THEME = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(THEME)
 
@@ -25,7 +27,10 @@ class ThemeTests(unittest.TestCase):
 
     def test_presets_keep_identity_and_readable_contrast_in_both_modes(self):
         palettes = THEME.preset_palettes()
-        self.assertEqual(set(palettes), {"nord", "tokyo-night", "catppuccin", "gruvbox", "everforest", "rose-pine", "monochrome"})
+        order = json.loads((ROOT / "config/theme/palettes.json").read_text(encoding="utf-8"))["order"]
+        self.assertEqual(order[0], "wallpaper")
+        self.assertEqual(order[1:], list(palettes))
+        self.assertEqual(len(set(order)), len(order))
         for name in palettes:
             for mode in ("dark", "light"):
                 with self.subTest(name=name, mode=mode):
@@ -36,6 +41,34 @@ class ThemeTests(unittest.TestCase):
                     self.assertGreaterEqual(THEME.contrast(theme["mutedForeground"], theme["background"]), 4.5)
                     self.assertGreaterEqual(THEME.contrast(theme["accent"], theme["background"]), 3.0)
                     self.assertGreaterEqual(THEME.contrast(theme["accentForeground"], theme["accent"]), 3.0)
+
+    def test_shell_reads_the_theme_list_from_the_catalog(self):
+        controller = (ROOT / "config/quickshell/ShellController.qml").read_text(encoding="utf-8")
+        shell = (ROOT / "config/quickshell/shell.qml").read_text(encoding="utf-8")
+        self.assertIn("property var themePalettes:", controller)
+        self.assertIn("shellController.themePalettes = order", shell)
+        cli = (ROOT / "scripts/atomsk-shell").read_text(encoding="utf-8")
+        self.assertIn("choices=palette_names()", cli)
+        self.assertNotRegex(cli, r"(?m)^PALETTES = ")
+
+    def test_every_preset_defines_the_full_palette_in_both_variants(self):
+        roles = {"background", "surface", "surfaceVariant", "surfaceHigh", "foreground", "muted", "outline", "accent", "secondary", "tertiary", "error", "warning", "success"}
+        for name, entry in THEME.preset_palettes().items():
+            with self.subTest(name=name):
+                self.assertTrue(entry["name"].strip())
+                self.assertTrue(entry["source"].strip())
+                for mode in ("dark", "light"):
+                    self.assertEqual(set(entry[mode]), roles, (name, mode))
+                    for role, value in entry[mode].items():
+                        self.assertRegex(value, r"^#[0-9a-f]{6}$", (name, mode, role))
+
+    def test_dark_variants_are_dark_and_light_variants_are_light(self):
+        for name, entry in THEME.preset_palettes().items():
+            if name == "monochrome":
+                continue
+            with self.subTest(name=name):
+                self.assertLess(THEME.luminance(entry["dark"]["background"]), .08)
+                self.assertGreater(THEME.luminance(entry["light"]["background"]), .5)
 
     def test_monochrome_preset_is_grayscale(self):
         for mode in ("dark", "light"):
@@ -51,10 +84,10 @@ class ThemeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             config = Path(directory) / "user.json"
             config.write_text('{"appearance": {"mode": "light", "palette": "catppuccin"}}', encoding="utf-8")
-            with mock.patch.dict(THEME.os.environ, {"HYPRISM_CONFIG": str(config)}):
+            with mock.patch.dict(THEME.os.environ, {"ATOMSK_CONFIG": str(config)}):
                 self.assertEqual(THEME.appearance_settings(), ("light", 0, "catppuccin"))
             config.write_text('{"appearance": {"palette": "unknown"}}', encoding="utf-8")
-            with mock.patch.dict(THEME.os.environ, {"HYPRISM_CONFIG": str(config)}):
+            with mock.patch.dict(THEME.os.environ, {"ATOMSK_CONFIG": str(config)}):
                 self.assertEqual(THEME.appearance_settings()[2], "wallpaper")
 
     def test_light_theme_has_semantic_surface_hierarchy_and_contrast(self):
@@ -72,7 +105,7 @@ class ThemeTests(unittest.TestCase):
         THEME.validate_hyprtoolkit(toolkit)
         self.assertIn("background = rgba(fff8f6ff)", toolkit)
         self.assertIn("gtk-application-prefer-dark-theme=0", THEME.render_gtk_settings(theme))
-        self.assertIn("Colloid-Hyprism-Light-Matugen", THEME.render_gtk_settings(theme))
+        self.assertIn("Colloid-Atomsk-Light-Matugen", THEME.render_gtk_settings(theme))
 
     def test_white_temperature_changes_shared_light_surfaces_in_steps(self):
         raw = self.light_raw()
@@ -112,8 +145,8 @@ class ThemeTests(unittest.TestCase):
         for role in ("muted", "accent", "secondary", "error"):
             self.assertGreaterEqual(THEME.contrast(palette[role], palette["surface"]), 4.5)
         rendered = THEME.render_hyprlock_config(theme)
-        self.assertIn(f'$hyprism_surface = rgb({palette["surface"][1:]})', rendered)
-        self.assertIn(f'$hyprism_foreground = rgb({palette["foreground"][1:]})', rendered)
+        self.assertIn(f'$atomsk_surface = rgb({palette["surface"][1:]})', rendered)
+        self.assertIn(f'$atomsk_foreground = rgb({palette["foreground"][1:]})', rendered)
 
     def test_hyprlock_messages_follow_interface_language(self):
         theme = THEME.theme_from(THEME.fallback_palette("dark"), "/tmp/wallpaper.png", "dark")
@@ -133,9 +166,9 @@ class ThemeTests(unittest.TestCase):
             with self.subTest(mode=mode):
                 theme = THEME.theme_from(raw, "/tmp/wallpaper.png", mode)
                 rendered = THEME.render_hyprlock_config(theme, "pt-BR")
-                self.assertIn("text = cmd[update:2500] hyprism-media-lock-indicator", rendered)
-                self.assertIn("color = $hyprism_muted", rendered)
-                self.assertIn("reload_cmd = hyprism-media-lock-indicator --cover", rendered)
+                self.assertIn("text = cmd[update:2500] atomsk-media-lock-indicator", rendered)
+                self.assertIn("color = $atomsk_muted", rendered)
+                self.assertIn("reload_cmd = atomsk-media-lock-indicator --cover", rendered)
                 image_block = rendered.split("\nimage {\n", 1)[1].split("\n}\n", 1)[0]
                 self.assertIn("\n    path =\n", image_block)
 
@@ -162,7 +195,7 @@ class ThemeTests(unittest.TestCase):
                 self.assertIn(f'surfaceColor={theme["surface"]}\n', rendered)
                 self.assertIn(f'textColor={theme["foreground"]}\n', rendered)
                 self.assertIn(f'errorColor={theme["error"]}\n', rendered)
-                self.assertIn("background=file:///var/lib/hyprism/sddm/current-wallpaper.jpg\n", rendered)
+                self.assertIn("background=file:///var/lib/atomsk/sddm/current-wallpaper.jpg\n", rendered)
                 self.assertIn("language=en\n", rendered)
                 self.assertIn("language=pt-BR\n", THEME.render_sddm(theme, "pt-BR"))
                 self.assertIn("language=en\n", THEME.render_sddm(theme, "fr"))

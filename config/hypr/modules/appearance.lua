@@ -1,6 +1,6 @@
 local home = assert(os.getenv("HOME"), "HOME is required")
 local cache_home = os.getenv("XDG_CACHE_HOME") or home .. "/.cache"
-local appearance_cache = os.getenv("HYPRISM_CACHE_DIR") or cache_home .. "/hyprism"
+local appearance_cache = os.getenv("ATOMSK_CACHE_DIR") or cache_home .. "/atomsk"
 local palette = {
     active_border = "rgb(355b6e)",
     inactive_border = "rgb(293943)",
@@ -32,9 +32,24 @@ if appearance_loader then
         appearance = generated
     end
 end
+appearance.gaps_in = type(appearance.gaps_in) == "number" and appearance.gaps_in or 4
+appearance.gaps_out = type(appearance.gaps_out) == "number" and appearance.gaps_out or 10
+appearance.border_size = type(appearance.border_size) == "number" and appearance.border_size or 0
+appearance.animations = appearance.animations ~= false
+local generated_shadow = type(appearance.shadow) == "table" and appearance.shadow or {}
+appearance.shadow = {
+    enabled = generated_shadow.enabled ~= false,
+    range = type(generated_shadow.range) == "number" and generated_shadow.range or 30,
+}
 
 hl.config({
+    animations = {
+        enabled = appearance.animations,
+    },
     general = {
+        gaps_in = appearance.gaps_in,
+        gaps_out = appearance.gaps_out,
+        border_size = appearance.border_size,
         col = {
             active_border = palette.active_border,
             inactive_border = palette.inactive_border,
@@ -46,8 +61,8 @@ hl.config({
         active_opacity = 1.0,
         inactive_opacity = appearance.inactive_opacity,
         shadow = {
-            enabled = true,
-            range = 30,
+            enabled = appearance.shadow.enabled,
+            range = appearance.shadow.range,
             render_power = 2,
             color = palette.shadow,
             color_inactive = palette.shadow_inactive,

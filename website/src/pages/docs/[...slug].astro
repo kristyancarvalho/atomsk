@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Chip from '../../components/Chip.astro';
 import { getCollection, render } from 'astro:content';
-import { BookOpen, ChevronLeft, ChevronRight, House, List } from '@lucide/astro';
+import { ArrowLeft, ArrowRight, BookOpen, House, List } from '@lucide/astro';
 
 export async function getStaticPaths() {
   const docs = await getCollection('docs');
@@ -16,18 +17,45 @@ const previous = docs[currentIndex - 1];
 const next = docs[currentIndex + 1];
 const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 ---
-<Base title={doc.data.title ?? doc.id} active={doc.id} docsPage description={doc.data.description ?? 'Hyprism documentation.'}>
+<Base title={doc.data.title ?? doc.id} active={doc.id} docsPage description={doc.data.description ?? 'Atomsk Shell documentation.'}>
   <div class="doc-page page-enter">
     <div class="doc-content-column">
-      <div class="breadcrumbs"><a href="/"><House size={13} aria-hidden="true" />Home</a><span>/</span><a href="/docs/"><BookOpen size={13} aria-hidden="true" />Documentation</a><span>/</span><span>{doc.data.title ?? doc.id}</span></div>
-      <div class="doc-title-row"><div><p class="eyebrow">{doc.data.category ?? 'Guide'}</p><h1>{doc.data.title ?? doc.id}</h1><p class="doc-description">{doc.data.description}</p></div><button class="docs-menu-button" type="button" aria-expanded="false" aria-controls="docs-sidebar" aria-label="Open documentation navigation"><List size={16} aria-hidden="true" />Contents</button></div>
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/"><House size={14} aria-hidden="true" />Home</a><span aria-hidden="true">/</span><a href="/docs/"><BookOpen size={14} aria-hidden="true" />Documentation</a></nav>
+      <header class="doc-title-row">
+        <div>
+          <Chip>{doc.data.category ?? 'Guide'}</Chip>
+          <h1>{doc.data.title ?? doc.id}</h1>
+          {doc.data.description && <p class="doc-description">{doc.data.description}</p>}
+        </div>
+        <button class="docs-menu-button ui-chip ui-chip--lg" type="button" aria-expanded="false" aria-controls="docs-sidebar"><List size={16} aria-hidden="true" />Contents</button>
+      </header>
       <article class="prose"><Content /></article>
       <nav class="doc-pagination" aria-label="Documentation pages">
-        {previous ? <a class="pagination-link pagination-previous" href={`/docs/${previous.id}/`}><span><ChevronLeft size={13} aria-hidden="true" />Previous</span><strong>{previous.data.title ?? previous.id}</strong></a> : <span></span>}
-        {next ? <a class="pagination-link pagination-next" href={`/docs/${next.id}/`}><span>Next<ChevronRight size={13} aria-hidden="true" /></span><strong>{next.data.title ?? next.id}</strong></a> : <span></span>}
+        {previous ? <a class="ui-card pagination-link" href={`/docs/${previous.id}/`}><span><ArrowLeft size={14} aria-hidden="true" />Previous</span><strong>{previous.data.title ?? previous.id}</strong></a> : <span></span>}
+        {next ? <a class="ui-card pagination-link pagination-next" href={`/docs/${next.id}/`}><span>Next<ArrowRight size={14} aria-hidden="true" /></span><strong>{next.data.title ?? next.id}</strong></a> : <span></span>}
       </nav>
     </div>
     {toc.length > 2 && <aside class="toc"><p>On this page</p><nav aria-label="Table of contents">{toc.map((heading) => <a class:list={{ 'toc-sub': heading.depth === 3 }} href={`#${heading.slug}`}>{heading.text}</a>)}</nav></aside>}
   </div>
-  <script>import '../../lib/mermaid-client.ts';</script>
+  <script>
+    import '../../lib/mermaid-client.ts';
+
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc nav a'));
+    const targets = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1)))).filter((element): element is HTMLElement => element !== null);
+    if (links.length && targets.length && 'IntersectionObserver' in window) {
+      const mark = (id: string) => links.forEach((link) => {
+        const current = decodeURIComponent(link.hash.slice(1)) === id;
+        link.classList.toggle('active', current);
+        if (current) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current');
+      });
+      const visible = new Set<string>();
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => { if (entry.isIntersecting) visible.add(entry.target.id); else visible.delete(entry.target.id); });
+        const first = targets.find((target) => visible.has(target.id));
+        if (first) mark(first.id);
+      }, { rootMargin: '-90px 0px -65% 0px' });
+      targets.forEach((target) => observer.observe(target));
+      mark(targets[0].id);
+    }
+  </script>
 </Base>

@@ -64,8 +64,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: Validate PKGBUILD templates
         run: |
-          bash -n packaging/aur/hyprism-shell-git/PKGBUILD
-          sed -e 's/@PKGVER@/0.0.0/g' -e 's/@PKGREL@/1/g' -e 's/@SHA256@/SKIP/g' packaging/aur/hyprism-shell/PKGBUILD.in >"$RUNNER_TEMP/PKGBUILD"
+          bash -n packaging/aur/atomsk-shell-git/PKGBUILD
+          sed -e 's/@PKGVER@/0.0.0/g' -e 's/@PKGREL@/1/g' -e 's/@SHA256@/SKIP/g' packaging/aur/atomsk-shell/PKGBUILD.in >"$RUNNER_TEMP/PKGBUILD"
           bash -n "$RUNNER_TEMP/PKGBUILD"
 
   website:
@@ -89,6 +89,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Validate website Compose configuration
-        run: docker compose --project-name hyprism-docs --file website/compose.yaml config --quiet
+        run: docker compose --project-name atomsk-docs --file website/compose.yaml config --quiet
       - name: Build website development image
-        run: docker compose --project-name hyprism-docs --file website/compose.yaml build website
+        run: docker compose --project-name atomsk-docs --file website/compose.yaml build website

@@ -1,0 +1,5 @@
+---
+interface Props { class?: string }
+const { class: className } = Astro.props;
+---
+<aside class:list={['ui-callout', className]}><slot name="icon" /><div><slot /></div></aside>

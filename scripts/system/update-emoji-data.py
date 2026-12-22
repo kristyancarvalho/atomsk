@@ -26,7 +26,7 @@ ENTRY = re.compile(
 def read_source(source):
     parsed = urllib.parse.urlparse(source)
     if parsed.scheme in {"http", "https"}:
-        request = urllib.request.Request(source, headers={"User-Agent": "Hyprism emoji updater"})
+        request = urllib.request.Request(source, headers={"User-Agent": "Atomsk Shell emoji updater"})
         with urllib.request.urlopen(request, timeout=30) as response:
             return response.read()
     path = pathlib.Path(parsed.path if parsed.scheme == "file" else source).expanduser()

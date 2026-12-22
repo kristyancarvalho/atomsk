@@ -1,84 +1,134 @@
 ---
-import { ArrowRight, ArrowUpRight, AppWindow, BookOpen, Layers2, LockKeyhole, Monitor, MonitorCog, PackageCheck, Palette, PanelsTopLeft, Tags, Terminal } from '@lucide/astro';
+import { ArrowRight, ArrowUpRight, LockKeyhole, PackageCheck, PanelsTopLeft, Layers2, SlidersHorizontal, Sparkles, Terminal, BookOpen } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import Card from '../components/Card.astro';
+import Chip from '../components/Chip.astro';
+import Frame from '../components/Frame.astro';
+import IconTile from '../components/IconTile.astro';
+import Section from '../components/Section.astro';
 import gallery from '../data/gallery.json';
 import releases from '../data/releases.json';
 
 const recent = releases.slice(0, 3);
+const latest = releases[0];
 const tour = gallery.videos[0];
 const shortDate = (value: string) => new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(value));
+const shot = (name: string) => gallery.screenshots.find((item) => item.src.endsWith(`/${name}`))!;
 
-const desk = gallery.screenshots.find((item) => item.src.endsWith('/gruvbox-desktop.webp'))!;
-const widgets = gallery.screenshots.find((item) => item.src.endsWith('/desktop-widgets.webp'))!;
-const launcher = gallery.screenshots.find((item) => item.src.endsWith('/gruvbox-launcher.webp'))!;
+const desk = shot('gruvbox-desktop.webp');
+const hub = shot('gruvbox-hub.webp');
+const lock = shot('gruvbox-lockscreen.webp');
+const launcher = shot('gruvbox-launcher.webp');
+const widgets = shot('desktop-widgets.webp');
 ---
-<Base title="Hyprism" active="home" description="Hyprism is a cohesive, wallpaper-driven Hyprland desktop built with Quickshell, with a morphing shell, practical widgets, coordinated themes, and a native session lock.">
-  <section class="home-hero">
-    <div class="home-intro">
-      <h1>Hyprism</h1>
-      <p class="home-summary">A cohesive, wallpaper-driven desktop built around the Hyprland ecosystem.</p>
-      <div class="hero-actions"><a class="button button-primary" href="/docs/installation/"><PackageCheck size={17} aria-hidden="true" />Installation guide<ArrowRight size={15} aria-hidden="true" /></a><a class="button button-secondary" href="/docs/"><BookOpen size={16} aria-hidden="true" />Read the docs</a></div>
-      <dl class="project-facts"><div><dt>Shell</dt><dd><img src="/logos/quickshell.svg" alt="" width="20" height="20" />Quickshell</dd></div><div><dt>Compositor</dt><dd><img src="/logos/hyprland.svg" alt="" width="20" height="20" />Hyprland</dd></div><div><dt>Platform</dt><dd><img src="/logos/archlinux.svg" alt="" width="20" height="20" />Arch Linux</dd></div></dl>
+<Base title="Atomsk Shell" active="home" description="Atomsk Shell is a cohesive, wallpaper-driven Hyprland desktop built with Quickshell, with a morphing shell, practical widgets, coordinated themes, and a native session lock.">
+  <section class="home-hero ui-container">
+    <div class="home-copy">
+      <Chip href={`/releases/${latest.tag}/`}><Sparkles slot="icon" size={14} aria-hidden="true" />Latest release {latest.version}</Chip>
+      <h1 class="home-title">Atomsk Shell</h1>
+      <p class="home-tagline">Themes pop out of your wallpaper. Please don’t ask how.</p>
+      <p class="ui-lede">A cohesive, wallpaper-driven desktop built around the Hyprland ecosystem.</p>
+      <div class="home-actions">
+        <Button href="/docs/installation/" size="lg"><PackageCheck slot="icon" size={18} aria-hidden="true" />Installation guide<ArrowRight slot="trailing" size={16} aria-hidden="true" /></Button>
+        <Button href="/docs/" variant="tonal" size="lg"><BookOpen slot="icon" size={18} aria-hidden="true" />Read the docs</Button>
+      </div>
+      <ul class="home-stack" aria-label="Built with">
+        <li><Chip><img slot="icon" src="/logos/quickshell.svg" alt="" width="16" height="16" />Quickshell</Chip></li>
+        <li><Chip><img slot="icon" src="/logos/hyprland.svg" alt="" width="16" height="16" />Hyprland</Chip></li>
+        <li><Chip><img slot="icon" src="/logos/archlinux.svg" alt="" width="16" height="16" />Arch Linux</Chip></li>
+      </ul>
     </div>
-    <figure class="hero-capture" data-reveal>
-      <img src={desk.src} alt={desk.alt} fetchpriority="high" />
-    </figure>
+    <Frame class="home-stage" src={desk.src} alt={desk.alt} width={1920} height={1080} ratio="16 / 9" loading="eager" fetchpriority="high">
+    </Frame>
   </section>
 
-  <section class="desktop-map section-wrap" aria-labelledby="desktop-map-title">
-    <header class="section-heading"><h2 id="desktop-map-title">A session with<br />working parts.</h2></header>
-    <div class="capability-list">
-      <a class="capability-row" href="/docs/architecture/" data-reveal><span class="capability-number">01</span><span class="capability-icon"><PanelsTopLeft size={20} aria-hidden="true" /></span><span class="capability-copy"><strong>Shell and controls</strong><small>A compact island expands into workspaces, window context, Hub controls, launcher, notifications, and media.</small></span><ArrowUpRight size={17} aria-hidden="true" /></a>
-      <a class="capability-row" href="/docs/desktop-widgets/" data-reveal><span class="capability-number">02</span><span class="capability-icon"><Layers2 size={20} aria-hidden="true" /></span><span class="capability-copy"><strong>Desktop widgets</strong><small>Eleven optional cards cover time, weather, performance, network, storage, services, tasks, and media.</small></span><ArrowUpRight size={17} aria-hidden="true" /></a>
-      <a class="capability-row" href="/docs/theming/" data-reveal><span class="capability-number">03</span><span class="capability-icon"><Palette size={20} aria-hidden="true" /></span><span class="capability-copy"><strong>Appearance and color</strong><small>Matugen derives a palette from your wallpaper; named presets, light temperature, and optional scheduling are available.</small></span><ArrowUpRight size={17} aria-hidden="true" /></a>
-      <a class="capability-row" href="/docs/lockscreen/" data-reveal><span class="capability-number">04</span><span class="capability-icon"><LockKeyhole size={20} aria-hidden="true" /></span><span class="capability-copy"><strong>Native session lock</strong><small>A Wayland session lock waits for compositor-confirmed coverage and uses PAM authentication.</small></span><ArrowUpRight size={17} aria-hidden="true" /></a>
-      <a class="capability-row" href="/docs/cli/" data-reveal><span class="capability-number">05</span><span class="capability-icon"><Terminal size={20} aria-hidden="true" /></span><span class="capability-copy"><strong>Configuration and CLI</strong><small>Manage themes, widgets, language, keyboard preferences, and common shell actions with hyprism-shell.</small></span><ArrowUpRight size={17} aria-hidden="true" /></a>
+  <Section id="parts" title="A session with working parts." lede="Everything you reach for is part of the same shell, so it all looks, moves, and themes together.">
+    <div class="bento">
+      <Card class="bento-shell" href="/docs/architecture/" interactive>
+        <div class="bento-copy">
+          <IconTile><PanelsTopLeft size={22} /></IconTile>
+          <h3>Shell and controls</h3>
+          <p>A compact island expands into workspaces, window context, Hub controls, launcher, notifications, and media.</p>
+          <span class="bento-link">How it fits together <ArrowUpRight size={15} aria-hidden="true" /></span>
+        </div>
+        <Frame class="bento-media" size="md" src={hub.src} alt={hub.alt} width={1920} height={1080} ratio="4 / 3" position="50% 0%" />
+      </Card>
+      <Card class="bento-lock" href="/docs/lockscreen/" interactive>
+        <IconTile><LockKeyhole size={22} /></IconTile>
+        <h3>Native session lock</h3>
+        <p>A Wayland session lock waits for compositor-confirmed coverage and uses PAM.</p>
+        <Frame class="bento-media" size="md" src={lock.src} alt={lock.alt} width={1920} height={1080} ratio="16 / 10" />
+      </Card>
+      <Card class="bento-widgets" href="/docs/desktop-widgets/" interactive>
+        <Frame class="bento-media theme-half" size="md" src={widgets.src} alt={widgets.alt} width={3840} height={1080} ratio="16 / 10" />
+        <IconTile><Layers2 size={22} /></IconTile>
+        <h3>Desktop widgets</h3>
+        <p>Eleven optional cards for time, weather, performance, network, storage, services, tasks, and media.</p>
+      </Card>
+      <Card class="bento-tune" href="/docs/theming/" interactive>
+        <IconTile><SlidersHorizontal size={22} /></IconTile>
+        <h3>Tune every surface</h3>
+        <p>Seven steps each for corner radius, blur, opacity, and light temperature, applied to the shell and your windows.</p>
+        <div class="bento-chips"><Chip>Radius</Chip><Chip>Blur</Chip><Chip>Opacity</Chip><Chip>Temperature</Chip></div>
+      </Card>
+      <Card class="bento-cli" href="/docs/cli/" interactive>
+        <IconTile><Terminal size={22} /></IconTile>
+        <h3>Configuration and CLI</h3>
+        <p>Themes, widgets, language, and keyboards from one command.</p>
+        <div class="ui-code"><pre><code>atomsk-shell theme palette set wallpaper
+atomsk-shell theme radius set 4
+atomsk-shell widgets toggle weather</code></pre></div>
+      </Card>
     </div>
-  </section>
+  </Section>
 
-  <section class="workspace-story section-wrap">
-    <figure class="story-capture" data-reveal><img src={widgets.src} alt={widgets.alt} loading="lazy" /><figcaption><span><MonitorCog size={14} aria-hidden="true" /> Widget dashboard</span><span>02 / 03</span></figcaption></figure>
-    <div class="story-copy"><h2>Useful information,<br />kept close.</h2><p>Place the clock, weather, media, and system cards on the desktop. Toggle each one independently, or use the CLI to manage the complete widget set.</p><a class="text-link" href="/docs/desktop-widgets/">Explore the widget catalog <ArrowRight size={15} aria-hidden="true" /></a></div>
-  </section>
-
-  <section class="palette-story section-wrap">
-    <div class="palette-copy"><h2>Color begins<br />with the wallpaper.</h2><p>Wallpaper-derived semantic colors flow into Quickshell and supported desktop targets. Choose a fixed preset when you want the palette to stay put.</p><a class="text-link" href="/docs/theming/">How theming works <ArrowRight size={15} aria-hidden="true" /></a><div class="palette-index" aria-label="Gruvbox-inspired color swatches"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
-    <figure class="story-capture launcher-capture" data-reveal><img src={launcher.src} alt={launcher.alt} loading="lazy" /><figcaption><span><AppWindow size={14} aria-hidden="true" /> App Launcher</span><span>03 / 03</span></figcaption></figure>
-  </section>
+  <Section class="home-color">
+    <div class="color-band" data-reveal>
+      <div class="color-copy">
+        <h2>Color begins with the wallpaper.</h2>
+        <p class="ui-lede">Wallpaper-derived semantic colors flow into Quickshell and supported desktop targets. Choose a fixed preset when you want the palette to stay put.</p>
+        <Button href="/docs/theming/" variant="tonal">How theming works<ArrowRight slot="trailing" size={16} aria-hidden="true" /></Button>
+        <div class="color-dots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+      <Frame class="color-media" size="md" src={launcher.src} alt={launcher.alt} width={1920} height={1080} ratio="16 / 10" />
+    </div>
+  </Section>
 
   {tour && (
-    <section class="tour-reel section-wrap" aria-labelledby="tour-title">
-      <header class="section-heading"><h2 id="tour-title">The real desktop,<br />recorded.</h2></header>
-      <figure class="tour-capture" data-reveal><video src={tour.src} poster={tour.poster} controls muted loop playsinline preload="none" aria-label={tour.alt}></video><figcaption><span><Monitor size={14} aria-hidden="true" /> {tour.caption}</span><a href="/gallery/">Full gallery <ArrowRight size={13} aria-hidden="true" /></a></figcaption></figure>
-    </section>
+    <Section id="tour" title="The real desktop, recorded.">
+      <figure class="tour" data-reveal>
+        <div class="ui-frame-media tour-media"><video src={tour.src} poster={tour.poster} controls muted loop playsinline preload="none" aria-label={tour.alt}></video></div>
+        <figcaption class="ui-frame-caption"><span>{tour.caption}</span><a class="ui-chip" href="/gallery/">Full gallery <ArrowRight size={13} aria-hidden="true" /></a></figcaption>
+      </figure>
+    </Section>
   )}
 
-  <section class="release-news section-wrap" aria-labelledby="news-title">
-    <header class="news-heading"><h2 id="news-title">What changed recently.</h2><a class="text-link" href="/releases/"><Tags size={15} aria-hidden="true" />All {releases.length} releases <ArrowRight size={15} aria-hidden="true" /></a></header>
-    <ol class="news-list">
+  <Section id="news" title="What changed recently.">
+    <div class="news-grid">
       {recent.map((release) => (
-        <li data-reveal><a href={`/releases/${release.tag}/`}><time datetime={release.publishedAt}>{shortDate(release.publishedAt)}</time><strong>{release.title}</strong><span>{release.body.split('\n').find((line) => line.startsWith('- '))?.slice(2)}</span><ArrowUpRight size={17} aria-hidden="true" /></a></li>
+        <Card href={`/releases/${release.tag}/`} interactive data-reveal>
+          <Chip>{shortDate(release.publishedAt)}</Chip>
+          <h3>{release.title}</h3>
+          <p>{release.body.split('\n').find((line) => line.startsWith('- '))?.slice(2).replaceAll('`', '')}</p>
+        </Card>
       ))}
-    </ol>
-  </section>
+    </div>
+    <p class="news-more"><Button href="/releases/" variant="ghost">All {releases.length} releases<ArrowRight slot="trailing" size={16} aria-hidden="true" /></Button></p>
+  </Section>
 
-  <section class="closing-line">
-    <div><p class="eyebrow">For your Hyprland session</p><h2>Start with the installation guide.</h2></div>
-    <div class="closing-actions"><a class="button button-primary" href="/docs/installation/"><PackageCheck size={17} aria-hidden="true" />Get started<ArrowRight size={15} aria-hidden="true" /></a><a class="text-link" href="https://github.com/kristyancarvalho/hyprism" target="_blank" rel="noreferrer">View the source <ArrowUpRight size={14} aria-hidden="true" /></a></div>
+  <section class="ui-container cta-wrap">
+    <div class="cta-band" data-reveal>
+      <div class="cta-texture ui-halftone" aria-hidden="true"></div>
+      <div class="cta-copy">
+        <h2>Start with the installation guide.</h2>
+        <p class="ui-lede">Install from the AUR, then initialize your configuration.</p>
+        <div class="ui-code ui-code--inline"><pre><code>paru -S atomsk-shell &amp;&amp; atomsk-shell init</code></pre></div>
+        <div class="home-actions">
+          <Button href="/docs/installation/" size="lg"><PackageCheck slot="icon" size={18} aria-hidden="true" />Get started<ArrowRight slot="trailing" size={16} aria-hidden="true" /></Button>
+          <Button href="https://github.com/kristyancarvalho/atomsk" variant="tonal" size="lg" external>View the source<ArrowUpRight slot="trailing" size={16} aria-hidden="true" /></Button>
+        </div>
+      </div>
+    </div>
   </section>
-  <script>
-    if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        });
-      }, { threshold: 0.1 });
-      document.querySelectorAll('[data-reveal]').forEach((element) => {
-        element.classList.add('will-reveal');
-        observer.observe(element);
-      });
-    }
-  </script>
 </Base>

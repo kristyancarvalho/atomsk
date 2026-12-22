@@ -1,4 +1,5 @@
 {
+  "presetVersion": 2,
   "language": "en",
   "appearance": {
     "mode": "dark",
@@ -16,7 +17,10 @@
     "recordings": "~/Videos/Recordings"
   },
   "hyprland": {
-    "layout": "dwindle"
+    "layout": "dwindle",
+    "gapsPreset": 3,
+    "borderPreset": 0,
+    "windowAnimations": true
   },
   "keyboard": {
     "default": null,
@@ -27,18 +31,18 @@
     "islandWidth": 620,
     "compactHeight": 44,
     "topMargin": 8,
-    "reserveGap": 4,
     "surfaceOpacity": 0.9,
-    "cornerRadiusPreset": 1,
-    "blurPreset": 2,
-    "animationFast": 110,
-    "animationNormal": 150,
+    "cornerRadiusPreset": 3,
+    "blurPreset": 4,
+    "animationPreset": 2,
+    "animationPack": "atomsk",
     "bar": {
       "edge": "top",
       "align": "center",
       "fill": false,
       "lengthPreset": 1,
       "thicknessPreset": 1,
+      "marginPreset": 2,
       "items": {
         "workspaces": true,
         "media": true,
@@ -47,9 +51,21 @@
         "network": true,
         "bluetooth": true,
         "battery": true
+      },
+      "layout": {
+        "start": ["workspaces", "media"],
+        "center": ["clock", "weather"],
+        "end": ["network", "bluetooth", "battery"]
       }
     },
-    "widgetLayout": { "position": "center", "side": "right" },
+    "widgetLayout": {
+      "position": "center",
+      "side": "right",
+      "columns": [
+        ["clock", "weather", "system", "network", "storage"],
+        ["uptime", "sensors", "services", "tasks", "processes", "media"]
+      ]
+    },
     "widgets": {
       "clock": { "enabled": true },
       "weather": { "enabled": true },

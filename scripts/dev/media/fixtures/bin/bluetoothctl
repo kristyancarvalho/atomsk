@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+paired=$'Device 4C:1D:96:00:00:01 Studio Headphones\nDevice 4C:1D:96:00:00:02 Travel Mouse\nDevice 4C:1D:96:00:00:03 Portable Speaker'
+case "$*" in
+  show) printf 'Controller 00:1A:7D:00:00:01 (public)\n\tName: atomsk\n\tPowered: yes\n\tDiscoverable: no\n' ;;
+  "devices Connected") printf 'Device 4C:1D:96:00:00:01 Studio Headphones\n' ;;
+  "devices Paired") printf '%s\n' "$paired" ;;
+esac
+exit 0

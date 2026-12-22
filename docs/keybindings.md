@@ -1,6 +1,6 @@
 ---
 title: Keybindings
-description: "Reference the default Hyprland shortcuts provided by Hyprism."
+description: "Reference the default Hyprland shortcuts provided by Atomsk Shell."
 category: Guides
 order: 7
 icon: keyboard

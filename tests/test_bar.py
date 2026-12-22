@@ -1,3 +1,4 @@
+import isolation
 import json
 import os
 from pathlib import Path
@@ -7,7 +8,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = ROOT / "scripts/hyprism-shell"
+CLI = ROOT / "scripts/atomsk-shell"
 ITEMS = ("workspaces", "media", "clock", "weather", "network", "bluetooth", "battery")
 
 
@@ -18,7 +19,7 @@ class BarConfigurationTests(unittest.TestCase):
         self.config = Path(temporary.name) / "user.json"
         self.cache = Path(temporary.name) / "cache"
         self.write(json.loads((ROOT / "config/user.json").read_text(encoding="utf-8")))
-        self.environment = dict(os.environ, HYPRISM_ROOT=str(ROOT), HYPRISM_CONFIG=str(self.config), HYPRISM_CACHE_DIR=str(self.cache))
+        self.environment = dict(os.environ, ATOMSK_ROOT=str(ROOT), ATOMSK_CONFIG=str(self.config), ATOMSK_CACHE_DIR=str(self.cache))
 
     def write(self, value):
         self.config.write_text(json.dumps(value), encoding="utf-8")
@@ -64,6 +65,8 @@ class BarConfigurationTests(unittest.TestCase):
             (("fill", "set", "off"), "fill", False),
             (("length", "set", "3"), "lengthPreset", 3),
             (("thickness", "set", "0"), "thicknessPreset", 0),
+            (("margin", "set", "0"), "marginPreset", 0),
+            (("margin", "set", "3"), "marginPreset", 3),
         )
         for arguments, key, expected in cases:
             with self.subTest(arguments=arguments):
@@ -99,6 +102,7 @@ class BarConfigurationTests(unittest.TestCase):
             ("length", "set", "4"),
             ("length", "set", "-1"),
             ("thickness", "set", "x"),
+            ("margin", "set", "4"),
             ("item", "set", "clock", "dim"),
             ("item", "set", "tray", "on"),
         ):

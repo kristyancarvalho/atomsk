@@ -1,0 +1,59 @@
+.prose { color: var(--fg); font-size: var(--text-body); line-height: 1.78; overflow-wrap: break-word; }
+.prose > :first-child { margin-top: 0; }
+.prose h1 { display: none; }
+.prose h2 { margin: var(--s-7) 0 var(--s-3); font-size: 28px; }
+.prose h3 { margin: var(--s-6) 0 var(--s-2); font-size: 20px; letter-spacing: -.015em; }
+.prose h4 { margin: var(--s-5) 0 var(--s-2); font-size: var(--text-body); }
+.prose p { margin: 0 0 var(--s-4); }
+.prose a { text-decoration: underline; text-decoration-color: var(--fg-subtle); text-decoration-thickness: 1.5px; text-underline-offset: 4px; transition: text-decoration-color var(--t-base) var(--ease-out); }
+.prose a:hover { text-decoration-color: var(--fg); }
+.prose ul, .prose ol { padding-left: 22px; margin: 0 0 var(--s-4); }
+.prose li { padding-left: 4px; margin: 6px 0; }
+.prose li::marker { color: var(--fg-subtle); }
+.prose strong { font-weight: 650; }
+.prose em { font-style: italic; }
+
+.prose code:not(pre code) { padding: 2px 6px; border-radius: var(--r-xs); background: var(--surface-2); font-size: .92em; font-weight: 600; overflow-wrap: break-word; }
+.prose pre {
+  position: relative;
+  overflow: auto;
+  margin: var(--s-4) 0 var(--s-5);
+  padding: var(--s-4) var(--s-5);
+  border-radius: var(--r-md);
+  background: var(--code-bg) !important;
+  color: var(--fg);
+  font: 13px/1.75 var(--font-code);
+  tab-size: 2;
+}
+.prose pre code { padding: 0; background: none; font: inherit; font-weight: inherit; white-space: pre; }
+.prose pre.astro-code, .prose pre.astro-code span { color: var(--shiki-dark) !important; font-style: var(--shiki-dark-font-style, inherit); font-weight: var(--shiki-dark-font-weight, inherit); }
+:root[data-theme='light'] .prose pre.astro-code, :root[data-theme='light'] .prose pre.astro-code span { color: var(--shiki-light) !important; font-style: var(--shiki-light-font-style, inherit); font-weight: var(--shiki-light-font-weight, inherit); }
+
+.prose blockquote { padding: var(--s-4) var(--s-5); margin: var(--s-5) 0; border-radius: var(--r-md); background: var(--surface-1); color: var(--fg-muted); }
+.prose blockquote > :last-child { margin-bottom: 0; }
+.prose blockquote p { color: inherit; }
+
+.prose table { width: 100%; margin: var(--s-5) 0 var(--s-6); border-collapse: separate; border-spacing: 0; font-size: var(--text-sm); line-height: 1.55; }
+.prose th, .prose td { padding: 11px var(--s-4); text-align: left; vertical-align: top; }
+.prose th { color: var(--fg-muted); background: var(--surface-2); font-size: var(--text-xs); font-weight: 600; }
+.prose th:first-child { border-top-left-radius: var(--r-sm); border-bottom-left-radius: var(--r-sm); }
+.prose th:last-child { border-top-right-radius: var(--r-sm); border-bottom-right-radius: var(--r-sm); }
+.prose tbody tr:nth-child(even) td { background: var(--surface-1); }
+.prose tbody tr:nth-child(even) td:first-child { border-top-left-radius: var(--r-sm); border-bottom-left-radius: var(--r-sm); }
+.prose tbody tr:nth-child(even) td:last-child { border-top-right-radius: var(--r-sm); border-bottom-right-radius: var(--r-sm); }
+.prose img { width: auto; max-width: 100%; max-height: 540px; height: auto; margin: var(--s-5) auto; border-radius: var(--r-md); background: var(--surface-1); }
+.prose hr { width: 72px; height: 8px; margin: var(--s-6) 0; border: 0; background: radial-gradient(circle, var(--surface-3) 0 3px, transparent 3.5px) left center / 24px 8px repeat-x; }
+
+.mermaid-diagram { margin: var(--s-5) 0; padding: var(--s-5); overflow-x: auto; border-radius: var(--r-md); background: var(--surface-1); }
+.mermaid-diagram .mermaid-source { margin: 0; padding: 0; background: none !important; }
+.mermaid-diagram.is-rendered .mermaid-source { display: none; }
+.mermaid-diagram .mermaid-output { display: flex; justify-content: center; min-width: min-content; }
+.mermaid-diagram .mermaid-output svg { max-width: 100%; height: auto; }
+.mermaid-diagram.has-error::before { content: 'This diagram could not be rendered. Its source is shown below.'; display: block; margin-bottom: var(--s-2); color: var(--fg-muted); font-size: var(--text-sm); }
+
+@media (min-width: 701px) {
+  .prose td:first-child code { white-space: nowrap; }
+}
+@media (max-width: 700px) {
+  .prose table { display: block; overflow-x: auto; }
+}

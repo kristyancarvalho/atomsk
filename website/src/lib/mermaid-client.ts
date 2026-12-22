@@ -1,6 +1,6 @@
 const palettes = {
-  light: { background: '#fbf1c7', primaryColor: '#f2e5bc', primaryTextColor: '#282828', primaryBorderColor: '#b57614', lineColor: '#665c54', secondaryColor: '#ebdbb2', tertiaryColor: '#fbf1c7', noteBkgColor: '#ebdbb2', noteTextColor: '#282828', actorBkg: '#f2e5bc', actorBorder: '#b57614', signalColor: '#3c3836', signalTextColor: '#282828', labelBoxBkgColor: '#f2e5bc', textColor: '#282828', mainBkg: '#f2e5bc', nodeBorder: '#b57614', clusterBkg: '#fbf1c7', clusterBorder: '#d5c4a1', edgeLabelBackground: '#fbf1c7' },
-  dark: { background: '#1d2021', primaryColor: '#3c3836', primaryTextColor: '#ebdbb2', primaryBorderColor: '#d79921', lineColor: '#a89984', secondaryColor: '#282828', tertiaryColor: '#1d2021', noteBkgColor: '#504945', noteTextColor: '#ebdbb2', actorBkg: '#3c3836', actorBorder: '#d79921', signalColor: '#ebdbb2', signalTextColor: '#ebdbb2', labelBoxBkgColor: '#3c3836', textColor: '#ebdbb2', mainBkg: '#3c3836', nodeBorder: '#d79921', clusterBkg: '#282828', clusterBorder: '#504945', edgeLabelBackground: '#282828' },
+  light: { background: '#ecece9', primaryColor: '#d9d9d6', primaryTextColor: '#0b0b0b', primaryBorderColor: '#c4c4c1', lineColor: '#53534f', secondaryColor: '#e3e3e0', tertiaryColor: '#ecece9', noteBkgColor: '#e3e3e0', noteTextColor: '#0b0b0b', actorBkg: '#d9d9d6', actorBorder: '#c4c4c1', signalColor: '#0b0b0b', signalTextColor: '#0b0b0b', labelBoxBkgColor: '#e3e3e0', textColor: '#0b0b0b', mainBkg: '#d9d9d6', nodeBorder: '#c4c4c1', clusterBkg: '#e3e3e0', clusterBorder: '#d9d9d6', edgeLabelBackground: '#ecece9' },
+  dark: { background: '#161616', primaryColor: '#242423', primaryTextColor: '#f4f4f2', primaryBorderColor: '#3a3a39', lineColor: '#a3a3a0', secondaryColor: '#1c1c1b', tertiaryColor: '#161616', noteBkgColor: '#242423', noteTextColor: '#f4f4f2', actorBkg: '#242423', actorBorder: '#3a3a39', signalColor: '#f4f4f2', signalTextColor: '#f4f4f2', labelBoxBkgColor: '#1c1c1b', textColor: '#f4f4f2', mainBkg: '#242423', nodeBorder: '#3a3a39', clusterBkg: '#1c1c1b', clusterBorder: '#242423', edgeLabelBackground: '#161616' },
 };
 
 let counter = 0;
@@ -9,8 +9,8 @@ async function render() {
   const figures = document.querySelectorAll<HTMLElement>('figure.mermaid-diagram');
   if (!figures.length) return;
   const { default: mermaid } = await import('mermaid');
-  const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'base', themeVariables: { ...palettes[theme], fontFamily: 'IBM Plex Sans Variable, sans-serif' } });
+  const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'base', themeVariables: { ...palettes[theme], fontFamily: 'Google Sans Flex Variable, sans-serif' } });
   for (const figure of figures) {
     if (figure.dataset.renderedTheme === theme) continue;
     const source = figure.dataset.source ?? '';

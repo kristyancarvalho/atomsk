@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+dry_run=0
+quiet=0
+while (($#)); do
+  case "$1" in
+    --dry-run) dry_run=1; shift ;;
+    --quiet) quiet=1; shift ;;
+    -h|--help) printf 'Usage: %s [--dry-run] [--quiet]\n' "$0"; exit 0 ;;
+    *) printf 'Unknown argument: %s\n' "$1" >&2; exit 2 ;;
+  esac
+done
+
+former=hypr
+former+=ism
+current=atomsk
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
+cache_home="${XDG_CACHE_HOME:-$HOME/.cache}"
+state_home="${XDG_STATE_HOME:-$HOME/.local/state}"
+status=0
+
+say() { ((quiet)) || printf '%s\n' "$*"; }
+act() {
+  if ((dry_run)); then say "[dry-run] $*"; return 0; fi
+  "$@"
+}
+
+merge_directory() {
+  local old=$1 new=$2 entry name leftover=0
+  shopt -s dotglob nullglob
+  for entry in "$old"/*; do
+    name=$(basename -- "$entry")
+    if [[ ! -e $new/$name && ! -L $new/$name ]]; then
+      if act mv -- "$entry" "$new/$name"; then
+        say "Moved $entry -> $new/$name"
+      else
+        printf 'Could not move %s.\n' "$entry" >&2
+        leftover=1
+      fi
+    elif [[ -d $entry && ! -L $entry && -d $new/$name && ! -L $new/$name ]]; then
+      merge_directory "$entry" "$new/$name" || leftover=1
+    else
+      printf 'Both %s and %s exist; the former was kept untouched.\n' "$entry" "$new/$name" >&2
+      leftover=1
+    fi
+  done
+  shopt -u dotglob nullglob
+  ((leftover == 0)) || return 1
+  act rmdir -- "$old"
+}
+
+migrate_directory() {
+  local old=$1 new=$2 compat=$3 critical=$4
+  [[ -L $old ]] && return 0
+  [[ -d $old ]] || return 0
+  if [[ -e $new || -L $new ]]; then
+    if [[ -d $new && ! -L $new ]] && merge_directory "$old" "$new"; then
+      say "Merged $old into $new"
+    else
+      printf 'Entries were left in %s because %s already has them.\n' "$old" "$new" >&2
+      return 0
+    fi
+  elif act mv -- "$old" "$new"; then
+    say "Moved $old -> $new"
+  else
+    printf 'Could not move %s to %s.\n' "$old" "$new" >&2
+    ((critical == 0)) || status=1
+    return 0
+  fi
+  if ((compat)); then
+    act ln -s -- "$(basename -- "$new")" "$old"
+    say "Linked $old -> $(basename -- "$new") for one release"
+  fi
+}
+
+rewrite_shell_line() {
+  local file=$1 old_text="/.config/$former/starship." new_text="/.config/$current/starship." resolved content backup
+  [[ -f $file ]] || return 0
+  grep -Fq -- "$old_text" "$file" || return 0
+  resolved=$(readlink -f -- "$file")
+  backup="$resolved.pre-$current.bak"
+  if ((dry_run)); then say "[dry-run] rewrite the Starship line in $file"; return 0; fi
+  [[ -e $backup ]] || cp -p -- "$resolved" "$backup"
+  content=$(sed "s|$old_text|$new_text|g" "$resolved"; printf x)
+  printf '%s' "${content%x}" >"$resolved"
+  say "Updated the Starship source line in $file (backup: $backup)"
+}
+
+migrate_directory "$data_home/$former" "$data_home/$current" 1 1
+migrate_directory "$config_home/$former" "$config_home/$current" 1 1
+migrate_directory "$cache_home/$former" "$cache_home/$current" 1 1
+migrate_directory "$state_home/$former" "$state_home/$current" 0 0
+
+rewrite_shell_line "$HOME/.zshrc"
+rewrite_shell_line "$HOME/.bashrc"
+rewrite_shell_line "$config_home/fish/config.fish"
+
+exit "$status"

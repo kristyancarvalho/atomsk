@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+case " $* " in
+  *" -m "*) printf 'intel_backlight,backlight,11800,70%%,16800\n' ;;
+esac
+exit 0

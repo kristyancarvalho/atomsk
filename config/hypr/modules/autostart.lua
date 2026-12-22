@@ -1,4 +1,4 @@
-local paths = require("hyprism.programs")
+local paths = require("atomsk.programs")
 
 local function shell_quote(value)
     return "'" .. value:gsub("'", "'\\''") .. "'"

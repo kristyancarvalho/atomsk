@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Screenshots
+Comment=Capture the screen
+Exec=atomsk-shell screenshot monitor
+Icon=applets-screenshooter
+Categories=Utility;
+Terminal=false

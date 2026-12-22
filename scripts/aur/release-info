@@ -11,9 +11,9 @@ import urllib.request
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-API = "https://api.github.com/repos/kristyancarvalho/hyprism/releases/latest"
+API = "https://api.github.com/repos/kristyancarvalho/atomsk/releases/latest"
 UPSTREAM = re.compile(
-    r"^(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)kristyancarvalho/hyprism(?:\.git)?/?$"
+    r"^(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)kristyancarvalho/atomsk(?:\.git)?/?$"
 )
 
 
@@ -52,7 +52,7 @@ try:
 except subprocess.CalledProcessError as error:
     raise SystemExit("Expected upstream Git remote 'origin' is unavailable") from error
 if not UPSTREAM.fullmatch(origin):
-    raise SystemExit(f"Git remote 'origin' is not the expected Hyprism upstream: {origin}")
+    raise SystemExit(f"Git remote 'origin' is not the expected Atomsk Shell upstream: {origin}")
 
 remote_tag = run_git("ls-remote", "--exit-code", "--refs", "origin", f"refs/tags/{tag}")
 if remote_tag.returncode == 2 or not remote_tag.stdout.strip():
@@ -101,5 +101,5 @@ print(json.dumps({
     "version": match.group(1),
     "tag_commit": tag_commit,
     "head": head,
-    "archive": f"https://github.com/kristyancarvalho/hyprism/archive/refs/tags/{tag}.tar.gz",
+    "archive": f"https://github.com/kristyancarvalho/atomsk/archive/refs/tags/{tag}.tar.gz",
 }, separators=(",", ":")))

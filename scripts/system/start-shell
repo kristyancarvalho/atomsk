@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-root_dir="${HYPRISM_ROOT:-$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../.." && pwd)}"
+root_dir="${ATOMSK_ROOT:-$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../.." && pwd)}"
 config_name="${QS_CONFIG_NAME:-default}"
-config_path="${HYPRISM_QS_PATH:-}"
+config_path="${ATOMSK_QS_PATH:-}"
 development=0
 if [[ ${1:-} == --development ]]; then
   development=1
@@ -16,7 +16,7 @@ if [[ -n $config_path ]]; then
   unset QS_CONFIG_NAME
   [[ -d $config_path ]] && entrypoint="$config_path/shell.qml" || entrypoint="$config_path"
 fi
-log_dir="${XDG_CACHE_HOME:-$HOME/.cache}/hyprism"
+log_dir="${XDG_CACHE_HOME:-$HOME/.cache}/atomsk"
 log_file="$log_dir/quickshell-startup.log"
 
 command -v qs >/dev/null 2>&1 || {
@@ -30,10 +30,14 @@ command -v qs >/dev/null 2>&1 || {
 
 mkdir -p "$log_dir"
 if [[ -n ${XDG_RUNTIME_DIR:-} && -d $XDG_RUNTIME_DIR ]]; then
-  install -d -m 0700 "$XDG_RUNTIME_DIR/hyprism"
-  [[ -f $XDG_RUNTIME_DIR/hyprism/lockscreen.state ]] || printf 'unlocked\n' >"$XDG_RUNTIME_DIR/hyprism/lockscreen.state"
+  install -d -m 0700 "$XDG_RUNTIME_DIR/atomsk"
+  [[ -f $XDG_RUNTIME_DIR/atomsk/lockscreen.state ]] || printf 'unlocked\n' >"$XDG_RUNTIME_DIR/atomsk/lockscreen.state"
 fi
-export HYPRISM_ROOT="$root_dir"
+export ATOMSK_ROOT="$root_dir"
+if [[ $root_dir == /usr/* && -x $root_dir/scripts/system/migrate-legacy ]]; then
+  "$root_dir/scripts/system/migrate-legacy" --quiet || true
+fi
+"$root_dir/scripts/atomsk-shell" settings migrate >/dev/null 2>&1 || true
 if [[ $(locale charmap 2>/dev/null || true) != UTF-8 ]]; then
   utf8_locale="$(locale -a 2>/dev/null | awk 'BEGIN { IGNORECASE=1 } /^C\.UTF-?8$|^C\.utf8$|^en_US\.UTF-?8$/ { print; exit }')"
   [[ -n $utf8_locale ]] || {
@@ -43,8 +47,8 @@ if [[ $(locale charmap 2>/dev/null || true) != UTF-8 ]]; then
   export LC_ALL="$utf8_locale"
 fi
 if ((development)); then
-  export HYPRISM_QS_PATH="$config_path"
-  export HYPRISM_DEVELOPMENT=1
+  export ATOMSK_QS_PATH="$config_path"
+  export ATOMSK_DEVELOPMENT=1
   exec qs "${selector[@]}" --no-duplicate
 fi
 exec qs "${selector[@]}" --no-duplicate >>"$log_file" 2>&1

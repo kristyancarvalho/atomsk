@@ -1,3 +1,4 @@
+import isolation
 import importlib.util
 import os
 import pathlib
@@ -97,7 +98,7 @@ class DesktopIndexTest(unittest.TestCase):
             self.write_entry(root, "nodisplay", ["Type=Application", "Name=No display", "Exec=true", "NoDisplay=true"])
             self.write_entry(root, "only-gnome", ["Type=Application", "Name=GNOME", "Exec=true", "OnlyShowIn=GNOME;"])
             self.write_entry(root, "not-hyprland", ["Type=Application", "Name=Excluded", "Exec=true", "NotShowIn=Hyprland;"])
-            self.write_entry(root, "missing", ["Type=Application", "Name=Missing", "Exec=true", "TryExec=hyprism-command-that-does-not-exist"])
+            self.write_entry(root, "missing", ["Type=Application", "Name=Missing", "Exec=true", "TryExec=atomsk-command-that-does-not-exist"])
             with mock.patch.dict(os.environ, {"XDG_CURRENT_DESKTOP": "Hyprland"}, clear=False):
                 entries = self.entries([root])
             self.assertEqual([entry["id"] for entry in entries], ["visible"])

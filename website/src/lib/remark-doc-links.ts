@@ -23,9 +23,9 @@ export function remarkDocLinks() {
           const slug = resolved.replace(/^docs\//, '').replace(/\.md$/, '');
           node.url = `/docs/${slug}/${hash ? `#${hash}` : ''}`;
         } else if (resolved === 'LICENSE') {
-          node.url = `https://github.com/kristyancarvalho/hyprism/blob/main/LICENSE${hash ? `#${hash}` : ''}`;
+          node.url = `https://github.com/kristyancarvalho/atomsk/blob/main/LICENSE${hash ? `#${hash}` : ''}`;
         } else if (/^(?:\.\.\/|\.\/)/.test(pathname) && resolved) {
-          node.url = `https://github.com/kristyancarvalho/hyprism/blob/main/${resolved}${hash ? `#${hash}` : ''}`;
+          node.url = `https://github.com/kristyancarvalho/atomsk/blob/main/${resolved}${hash ? `#${hash}` : ''}`;
         }
       }
       node.children?.forEach(rewrite);

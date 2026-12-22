@@ -130,7 +130,7 @@ def scope(path):
 
 
 def battery():
-    supplies = pathlib.Path(os.environ.get("HYPRISM_POWER_SUPPLY_DIR", "/sys/class/power_supply"))
+    supplies = pathlib.Path(os.environ.get("ATOMSK_POWER_SUPPLY_DIR", "/sys/class/power_supply"))
     for path in sorted(supplies.glob("*")):
         try:
             if (path / "type").read_text().strip() != "Battery":
@@ -155,7 +155,7 @@ def brightness():
 
 def night_mode():
     available = bool(shutil.which("hyprsunset") and shutil.which("systemctl") and os.environ.get("XDG_RUNTIME_DIR"))
-    enabled = available and command_succeeds(["systemctl", "--user", "is-active", "--quiet", "hyprism-hyprsunset.service"])
+    enabled = available and command_succeeds(["systemctl", "--user", "is-active", "--quiet", "atomsk-hyprsunset.service"])
     return {"available": available, "enabled": enabled}
 
 

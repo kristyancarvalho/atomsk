@@ -1,5 +1,5 @@
 name: Installation or update issue
-description: Report a problem installing, updating, or uninstalling Hyprism
+description: Report a problem installing, updating, or uninstalling Atomsk Shell
 title: "[Install]: "
 labels:
   - installation
@@ -43,9 +43,9 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: Include the Hyprism release or commit and, when available, Hyprland and Quickshell versions.
+      description: Include the Atomsk Shell release or commit and, when available, Hyprland and Quickshell versions.
       placeholder: |
-        Hyprism: v0.1.0
+        Atomsk Shell: v0.1.0
         Hyprland: 0.x.x
         Quickshell: 0.x.x
     validations:

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Atomsk Shell Screenshot Editor
+Name[pt_BR]=Editor de capturas do Atomsk Shell
+Comment=Capture a region and annotate it before saving or copying
+Comment[pt_BR]=Capture uma região e faça anotações antes de salvar ou copiar
+Exec=atomsk-shell screenshot region
+TryExec=atomsk-shell
+Icon=satty
+Terminal=false
+Categories=Graphics;2DGraphics;
+Keywords=screenshot;capture;annotation;drawing;hyprland;
+Keywords[pt_BR]=captura;tela;anotação;desenho;hyprland;

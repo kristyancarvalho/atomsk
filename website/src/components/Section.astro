@@ -1,0 +1,14 @@
+---
+interface Props {
+  title?: string;
+  lede?: string;
+  id?: string;
+  class?: string;
+}
+
+const { title, lede, id, class: className } = Astro.props;
+---
+<section id={id} class:list={['ui-section', 'ui-container', className]} aria-labelledby={title && id ? `${id}-title` : undefined}>
+  {title && <header class="ui-section-head"><h2 id={id ? `${id}-title` : undefined}>{title}</h2>{lede && <p>{lede}</p>}</header>}
+  <slot />
+</section>

@@ -1,5 +1,5 @@
 hl.layer_rule({
-    name = "hyprism-shell-blur",
+    name = "atomsk-shell-blur",
     match = { namespace = "^quickshell$" },
     blur = true,
     ignore_alpha = 0.08,
@@ -20,8 +20,8 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    name = "hyprism-keyboard-setup",
-    match = { class = "^hyprism-keyboard-setup$" },
+    name = "atomsk-keyboard-setup",
+    match = { class = "^atomsk-keyboard-setup$" },
     float = true,
     size = { "monitor_w * 0.42", "monitor_h * 0.58" },
     center = true,

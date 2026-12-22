@@ -23,7 +23,7 @@ QtObject {
     readonly property int spacingLg: 18
     readonly property int shellTopMargin: 8
     readonly property int compactBarHeight: 44
-    readonly property int compactBottomGap: 4
+    property int windowOuterGap: 10
     readonly property int compactWidthMin: 580
     readonly property int compactWidthMax: 680
     readonly property int compactItemHeight: 30
@@ -43,11 +43,21 @@ QtObject {
     property var radiusScales: []
     property var barLengths: [520, 620, 740, 860]
     property var barThicknesses: [36, 44, 52, 60]
+    property var barMargins: [0, 4, 8, 14]
     readonly property var barEdges: ["top", "bottom", "left", "right"]
     readonly property var barAlignments: ["start", "center", "end"]
     readonly property var barItemNames: ["workspaces", "media", "clock", "weather", "network", "bluetooth", "battery"]
+    readonly property var barZoneNames: ["start", "center", "end"]
+    readonly property var defaultBarLayout: ({
+        start: ["workspaces", "media"],
+        center: ["clock", "weather"],
+        end: ["network", "bluetooth", "battery"]
+    })
     readonly property int barExpandedThickness: 240
     readonly property int barPresetLevels: 4
+    readonly property int fineLevels: 7
+    readonly property int presetVersion: 2
+    readonly property int barMediaCardHeight: 112
     readonly property real radiusScale: radiusScales[cornerRadiusPreset] || 1
     readonly property int radiusSmall: Math.max(2, Math.round(6 * radiusScale))
     readonly property int radiusDefault: Math.max(3, Math.round(9 * radiusScale))
@@ -64,15 +74,61 @@ QtObject {
     readonly property int radiusIslandExpanded: radiusLarge
     readonly property int compactRadius: radiusDefault
     property bool reducedMotion: false
-    readonly property int animationInstant: reducedMotion ? 0 : 80
-    readonly property int animationFast: reducedMotion ? 0 : 110
-    readonly property int animationMorph: reducedMotion ? 0 : 150
-    readonly property int easingEnter: Easing.OutQuart
-    readonly property int easingExit: Easing.InCubic
-    readonly property int easingMorph: Easing.OutQuart
-    readonly property int easingPanelMorph: Easing.OutBack
-    readonly property int easingMove: Easing.InOutCubic
-    readonly property real panelMorphOvershoot: .8
+    property real animationScale: 1
+    property int animationInstantBase: 80
+    property int animationFastBase: 110
+    property int animationMorphBase: 150
+    readonly property int animationInstant: reducedMotion ? 0 : Math.round(animationInstantBase * animationScale)
+    readonly property int animationFast: reducedMotion ? 0 : Math.round(animationFastBase * animationScale)
+    readonly property int animationMorph: reducedMotion ? 0 : Math.round(animationMorphBase * animationScale)
+    property int easingEnter: Easing.OutQuart
+    property int easingExit: Easing.InCubic
+    property int easingMorph: Easing.OutQuart
+    property int easingPanelMorph: Easing.OutBack
+    property int easingMove: Easing.InOutCubic
+    property real panelMorphOvershoot: .8
+    property real cardOvershoot: .35
+    property string morphStyle: "geometry"
+    readonly property var easingTypes: ({
+        Linear: Easing.Linear,
+        InQuad: Easing.InQuad,
+        OutQuad: Easing.OutQuad,
+        InOutQuad: Easing.InOutQuad,
+        InCubic: Easing.InCubic,
+        OutCubic: Easing.OutCubic,
+        InOutCubic: Easing.InOutCubic,
+        OutQuart: Easing.OutQuart,
+        InOutQuart: Easing.InOutQuart,
+        OutQuint: Easing.OutQuint,
+        InOutQuint: Easing.InOutQuint,
+        OutExpo: Easing.OutExpo,
+        OutBack: Easing.OutBack
+    })
+    function easingType(name, fallback) {
+        return typeof name === "string" && easingTypes[name] !== undefined ? easingTypes[name] : fallback
+    }
+    function durationValue(value, fallback) {
+        return Number.isInteger(value) && value > 0 ? value : fallback
+    }
+    function overshootValue(value, fallback) {
+        return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : fallback
+    }
+    function applyAnimationPack(pack) {
+        const shell = pack && typeof pack.shell === "object" && pack.shell ? pack.shell : {}
+        const easing = shell.easing && typeof shell.easing === "object" ? shell.easing : {}
+        const durations = shell.durations && typeof shell.durations === "object" ? shell.durations : {}
+        easingEnter = easingType(easing.enter, Easing.OutQuart)
+        easingExit = easingType(easing.exit, Easing.InCubic)
+        easingMorph = easingType(easing.morph, Easing.OutQuart)
+        easingMove = easingType(easing.move, Easing.InOutCubic)
+        easingPanelMorph = easingType(easing.panel, Easing.OutBack)
+        panelMorphOvershoot = overshootValue(shell.overshoot, .8)
+        cardOvershoot = overshootValue(shell.cardOvershoot, .35)
+        animationInstantBase = durationValue(durations.instant, 80)
+        animationFastBase = durationValue(durations.fast, 110)
+        animationMorphBase = durationValue(durations.morph, 150)
+        morphStyle = shell.morphStyle === "fade" ? "fade" : "geometry"
+    }
     readonly property int recordingDotCompactSize: 8
     readonly property int workspaceCellSize: 24
     readonly property int workspaceCellSpacing: 4
@@ -106,8 +162,11 @@ QtObject {
     readonly property int separatorHeight: compactSeparatorHeight
     readonly property int separatorWidth: compactSeparatorWidth
     readonly property int outlineWidth: 1
-    readonly property int surfaceShadowExtent: 18
-    readonly property int surfaceShadowSlice: 30
+    readonly property int surfaceShadowRadius: 12
+    property var shadowExtents: [6, 10, 14, 18, 24, 30, 38]
+    property int shadowLevel: 3
+    readonly property int surfaceShadowExtent: shadowExtents[Math.max(0, Math.min(shadowExtents.length - 1, shadowLevel))]
+    readonly property int surfaceShadowSlice: surfaceShadowExtent + surfaceShadowRadius
     readonly property real surfaceShadowOpacity: .28
     readonly property int surfaceShadowTransition: animationFast
     readonly property int historyLimit: 60
@@ -205,7 +264,13 @@ QtObject {
         opacity: "󰗌",
         blur: "󰂵",
         roundedCorner: "󰘇",
-        tune: "󰘮"
+        tune: "󰘮",
+        grid: "󰋁",
+        margin: "󰍓",
+        speedometer: "󰓅",
+        animation: "󰗘",
+        borderOutside: "󰃎",
+        shadow: "󰘷"
     })
 
     function icon(name) {
@@ -260,8 +325,140 @@ QtObject {
         return value === 1 ? I18n.tr("notifications.savedOne") : I18n.tr("notifications.savedMany", { count: value })
     }
 
+    function finePreset(value, fallback) {
+        return Number.isInteger(value) && value >= 0 && value < fineLevels ? value : fallback
+    }
+
     function barPreset(value, fallback) {
         return Number.isInteger(value) && value >= 0 && value < barPresetLevels ? value : fallback
+    }
+
+    function normalizeBarLayout(stored) {
+        const source = stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {}
+        const layout = { start: [], center: [], end: [] }
+        const seen = {}
+        for (const zone of barZoneNames) {
+            const names = Array.isArray(source[zone]) ? source[zone] : []
+            for (const name of names) {
+                if (typeof name !== "string" || barItemNames.indexOf(name) < 0 || seen[name] || (name === "media" && zone === "center")) continue
+                seen[name] = true
+                layout[zone].push(name)
+            }
+        }
+        for (const zone of barZoneNames) {
+            for (const name of defaultBarLayout[zone]) {
+                if (seen[name]) continue
+                seen[name] = true
+                layout[zone].push(name)
+            }
+        }
+        return layout
+    }
+
+    function moveInBarLayout(layout, name, zone, index) {
+        if (barZoneNames.indexOf(zone) < 0 || barItemNames.indexOf(name) < 0 || (name === "media" && zone === "center")) return normalizeBarLayout(layout)
+        const moved = normalizeBarLayout(layout)
+        for (const key of barZoneNames) moved[key] = moved[key].filter(entry => entry !== name)
+        const target = moved[zone]
+        const position = Number.isInteger(index) ? Math.max(0, Math.min(index, target.length)) : target.length
+        target.splice(position, 0, name)
+        return moved
+    }
+
+    readonly property var defaultWidgetColumns: [
+        ["clock", "weather", "system", "network", "storage"],
+        ["uptime", "sensors", "services", "tasks", "processes", "media"]
+    ]
+    readonly property var widgetNames: ["clock", "weather", "media", "system", "network", "storage", "sensors", "uptime", "services", "tasks", "processes"]
+
+    function normalizeWidgetColumns(stored) {
+        const source = Array.isArray(stored) ? stored : []
+        const columns = [[], []]
+        const seen = {}
+        for (let index = 0; index < 2; index++) {
+            const names = Array.isArray(source[index]) ? source[index] : []
+            for (const name of names) {
+                if (typeof name !== "string" || widgetNames.indexOf(name) < 0 || seen[name]) continue
+                seen[name] = true
+                columns[index].push(name)
+            }
+        }
+        for (let index = 0; index < 2; index++) {
+            for (const name of defaultWidgetColumns[index]) {
+                if (seen[name]) continue
+                seen[name] = true
+                columns[index].push(name)
+            }
+        }
+        return columns
+    }
+
+    function moveInWidgetColumns(columns, name, column, index) {
+        if (widgetNames.indexOf(name) < 0 || (column !== 0 && column !== 1)) return normalizeWidgetColumns(columns)
+        const moved = normalizeWidgetColumns(columns).map(names => names.filter(entry => entry !== name))
+        const target = moved[column]
+        const position = Number.isInteger(index) ? Math.max(0, Math.min(index, target.length)) : target.length
+        target.splice(position, 0, name)
+        return moved
+    }
+
+    function widgetColumnSlots(names) {
+        const slots = []
+        for (let index = 0; index < names.length; index++) {
+            const name = names[index]
+            const next = names[index + 1]
+            if ((name === "clock" && next === "weather") || (name === "weather" && next === "clock")) {
+                slots.push({ key: "time", clock: true, weather: true })
+                index++
+            } else if (name === "clock" || name === "weather") {
+                slots.push({ key: "time", clock: name === "clock", weather: name === "weather" })
+            } else {
+                slots.push({ key: name })
+            }
+        }
+        return slots
+    }
+
+    function barDetailSlots(names) {
+        const slots = []
+        for (let index = 0; index < names.length; index++) {
+            const name = names[index]
+            const next = names[index + 1]
+            if ((name === "clock" && next === "weather") || (name === "weather" && next === "clock")) {
+                slots.push({ key: "time", clock: true, weather: true })
+                index++
+            } else if (name === "clock" || name === "weather") {
+                slots.push({ key: "time", clock: name === "clock", weather: name === "weather" })
+            } else {
+                slots.push({ key: name })
+            }
+        }
+        return slots
+    }
+
+    function barDetailRows(layout, shown, recording, doNotDisturb) {
+        const rows = []
+        let previous = false
+        for (const zone of barZoneNames) {
+            const zoneRows = []
+            if (zone === "center") {
+                if (recording) zoneRows.push(compactItemHeight)
+                if (doNotDisturb) zoneRows.push(compactItemHeight)
+            }
+            for (const slot of barDetailSlots(layout[zone])) {
+                if (slot.key === "time") {
+                    const clock = slot.clock && shown.clock
+                    if (clock || slot.weather && shown.weather) zoneRows.push(clock ? 40 : compactItemHeight)
+                } else if (shown[slot.key]) {
+                    zoneRows.push(slot.key === "workspaces" ? workspaceCellSize : slot.key === "media" ? barMediaCardHeight : compactItemHeight)
+                }
+            }
+            if (!zoneRows.length) continue
+            if (previous) rows.push(1)
+            for (const height of zoneRows) rows.push(height)
+            previous = true
+        }
+        return rows
     }
 
     function barConfig(shellConfig) {
@@ -275,7 +472,9 @@ QtObject {
             fill: stored.fill === true,
             lengthPreset: barPreset(stored.lengthPreset, 1),
             thicknessPreset: barPreset(stored.thicknessPreset, 1),
-            items: items
+            marginPreset: barPreset(stored.marginPreset, 2),
+            items: items,
+            layout: normalizeBarLayout(stored.layout)
         }
     }
 
@@ -291,7 +490,9 @@ QtObject {
         const source = shellConfig || {}
         const width = Number(source.islandWidth)
         const height = Number(source.compactHeight)
+        const margin = Number(source.topMargin)
         return {
+            marginPreset: Number.isFinite(margin) ? nearestPreset(barMargins, Math.max(0, margin)) : 2,
             lengthPreset: Number.isFinite(width) ? nearestPreset(barLengths, clamp(width, compactWidthMin, compactWidthMax)) : 1,
             thicknessPreset: Number.isFinite(height) ? nearestPreset(barThicknesses, Math.max(compactBarHeight, height)) : 1
         }
@@ -313,7 +514,11 @@ QtObject {
     }
 
     function barMargin(shellConfig) {
-        return barConfig(shellConfig).fill ? 0 : compactTopMargin(shellConfig)
+        return barConfig(shellConfig).fill ? 0 : barEdgeMargin(shellConfig)
+    }
+
+    function barEdgeMargin(shellConfig) {
+        return barMargins[barConfig(shellConfig).marginPreset]
     }
 
     function barReserved(shellConfig) {
@@ -339,26 +544,8 @@ QtObject {
         return Math.min(compactItemHeight, Math.max(20, safeNumber(thickness, compactBarHeight) - 10))
     }
 
-    function compactTopMargin(shellConfig) {
-        return Math.max(0, Math.round(safeNumber(shellConfig ? shellConfig.topMargin : shellTopMargin, shellTopMargin)))
-    }
-
-    function compactHeight(shellConfig) {
-        return Math.max(compactBarHeight, Math.round(safeNumber(shellConfig ? shellConfig.compactHeight : compactBarHeight, compactBarHeight)))
-    }
-
     function compactGap(shellConfig) {
-        return Math.max(0, Math.round(safeNumber(shellConfig ? shellConfig.reserveGap : compactBottomGap, compactBottomGap)))
-    }
-
-    function compactRadiusFor(shellConfig) {
-        return radiusDefault
-    }
-
-    function compactWidth(shellConfig, availableWidth) {
-        const maximum = Math.max(320, safeNumber(availableWidth, compactWidthMax) - 32)
-        const requested = safeNumber(shellConfig ? shellConfig.islandWidth : compactWidthMin, compactWidthMin)
-        return Math.min(maximum, Math.max(compactWidthMin, Math.min(compactWidthMax, requested)))
+        return Math.max(0, barMargin(shellConfig) - Math.max(0, Math.round(safeNumber(windowOuterGap, 0))))
     }
 
     function launcherHeight(resultCount) {

@@ -1,0 +1,10 @@
+[
+  {
+    "id": "atomsk-rename",
+    "level": "important",
+    "message": "hyprism is now atomsk!",
+    "href": "/docs/installation/#upgrading-from-hyprism",
+    "action": "How to upgrade",
+    "date": "2026-12-22"
+  }
+]

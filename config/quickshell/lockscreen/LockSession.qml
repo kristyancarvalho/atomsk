@@ -135,7 +135,7 @@ Item {
 
     PamContext {
         id: pam
-        config: "hyprism-lock"
+        config: "atomsk-lock"
         configDirectory: "/etc/pam.d"
 
         onPamMessage: session.conversation()

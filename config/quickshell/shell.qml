@@ -1,6 +1,6 @@
-//@ pragma ShellId hyprism
+//@ pragma ShellId atomsk
 //@ pragma DefaultEnv QT_QUICK_BACKEND = software
-//@ pragma IconTheme Hyprism-Papirus
+//@ pragma IconTheme Atomsk-Papirus
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -23,7 +23,7 @@ ShellRoot {
     property string themeError: ""
     property string presetError: ""
     readonly property bool hyprlandAvailable: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
-    readonly property bool developmentMode: Quickshell.env("HYPRISM_DEVELOPMENT") === "1"
+    readonly property bool developmentMode: Quickshell.env("ATOMSK_DEVELOPMENT") === "1"
     property string notificationScreenName: ""
     property var notificationHistory: []
     property int popupOverflowCount: 0
@@ -205,7 +205,7 @@ ShellRoot {
             tracked: true,
             lastGeneration: true,
             expireTimeout: 10000,
-            appName: index % 2 === 0 ? "Hyprism" : I18n.tr("development.testApplication"),
+            appName: index % 2 === 0 ? "Atomsk Shell" : I18n.tr("development.testApplication"),
             appIcon: "",
             desktopEntry: "",
             summary: summary,
@@ -280,6 +280,10 @@ ShellRoot {
         const incomingHyprland = parsed.hyprland || {}
         const incomingSchedule = incomingAppearance.schedule || {}
         const incomingTemperature = incomingAppearance.whiteTemperature
+        if (parsed.presetVersion !== Design.presetVersion && !shellController.presetMigrationRequested) {
+            shellController.migratePresets()
+            return
+        }
         const defaultShell = shellController.defaultShellConfig()
         const incomingOpacity = Number(incomingShell.surfaceOpacity)
         const incomingRadius = incomingShell.cornerRadiusPreset
@@ -289,7 +293,7 @@ ShellRoot {
             appearance: {
                 mode: incomingAppearance.mode === "light" ? "light" : "dark",
                 palette: shellController.themePalettes.indexOf(incomingAppearance.palette) >= 0 ? incomingAppearance.palette : "wallpaper",
-                whiteTemperature: Number.isInteger(incomingTemperature) && incomingTemperature >= 0 && incomingTemperature <= 3 ? incomingTemperature : incomingAppearance.warmWhite === true ? 2 : 0,
+                whiteTemperature: Design.finePreset(incomingTemperature, incomingAppearance.warmWhite === true ? 4 : 0),
                 schedule: {
                     enabled: incomingSchedule.enabled === true,
                     lightStart: Design.safeText(incomingSchedule.lightStart, "07:00"),
@@ -297,19 +301,28 @@ ShellRoot {
                 }
             },
             hyprland: {
-                layout: incomingHyprland.layout === "scrolling" ? "scrolling" : "dwindle"
+                layout: incomingHyprland.layout === "scrolling" ? "scrolling" : "dwindle",
+                gapsPreset: Design.finePreset(incomingHyprland.gapsPreset, 3),
+                borderPreset: Design.finePreset(incomingHyprland.borderPreset, 0),
+                windowAnimations: incomingHyprland.windowAnimations !== false,
+                windowShadows: incomingHyprland.windowShadows !== false
             },
             shell: Object.assign({}, defaultShell, incomingShell, {
                 surfaceOpacity: Number.isFinite(incomingOpacity) && incomingOpacity >= .5 && incomingOpacity <= 1 ? incomingOpacity : defaultShell.surfaceOpacity,
-                cornerRadiusPreset: Number.isInteger(incomingRadius) && incomingRadius >= 0 && incomingRadius <= 3 ? incomingRadius : defaultShell.cornerRadiusPreset,
-                blurPreset: Number.isInteger(incomingBlur) && incomingBlur >= 0 && incomingBlur <= 3 ? incomingBlur : defaultShell.blurPreset,
+                cornerRadiusPreset: Design.finePreset(incomingRadius, defaultShell.cornerRadiusPreset),
+                blurPreset: Design.finePreset(incomingBlur, defaultShell.blurPreset),
                 bar: shellController.barFromShell(incomingShell),
+                shadowPreset: Design.finePreset(incomingShell.shadowPreset, 3),
+                barShadow: incomingShell.barShadow !== false,
+                animationPreset: Design.barPreset(incomingShell.animationPreset, 2),
+                animationPack: Design.safeText(incomingShell.animationPack, "atomsk"),
                 widgetLayout: Object.assign({}, defaultShell.widgetLayout, incomingShell.widgetLayout || {}),
                 widgets: shellController.mergedWidgetConfig(incomingShell.widgets || {})
             })
         }
         Design.shellSurfaceOpacity = shellController.config.shell.surfaceOpacity
         Design.cornerRadiusPreset = shellController.config.shell.cornerRadiusPreset
+        shellController.syncAnimation()
         shellController.configurationRevision += 1
         updateThemeSchedule()
         shellController.syncPowerSaver()
@@ -317,15 +330,13 @@ ShellRoot {
     }
     function applyPresets(raw: string): void {
         const parsed = JSON.parse(raw)
-        if (!parsed || !Array.isArray(parsed.surfaceOpacity) || !Array.isArray(parsed.cornerRadius) || !Array.isArray(parsed.blur) || parsed.surfaceOpacity.length !== 4 || parsed.cornerRadius.length !== 4 || parsed.blur.length !== 4) throw new Error("invalid theme presets")
-        const barLengths = Array.isArray(parsed.barLength) ? parsed.barLength.map(preset => Number(preset.length)) : []
-        const barThicknesses = Array.isArray(parsed.barThickness) ? parsed.barThickness.map(preset => Number(preset.thickness)) : []
-        const validBarSizes = values => values.length === Design.barPresetLevels && values.every(value => Number.isFinite(value) && value > 0)
-        if (!validBarSizes(barLengths) || !validBarSizes(barThicknesses)) throw new Error("invalid bar presets")
+        if (!parsed || !Array.isArray(parsed.surfaceOpacity) || !Array.isArray(parsed.cornerRadius) || !Array.isArray(parsed.blur) || parsed.version !== Design.presetVersion || ["surfaceOpacity", "cornerRadius", "blur", "gaps", "borders", "whiteTemperature", "shadows"].some(name => !Array.isArray(parsed[name]) || parsed[name].length !== Design.fineLevels)) throw new Error("invalid theme presets")
+        if (!shellController.applyBarPresets(parsed) || !shellController.validPresetValues(shellController.presetValues(parsed.animationSpeed, "scale"), 0)) throw new Error("invalid bar or animation presets")
+        if (!Array.isArray(parsed.animationPacks) || !parsed.animationPacks.length) throw new Error("invalid animation packs")
         shellController.themePresets = parsed
         Design.radiusScales = parsed.cornerRadius.map(preset => preset.scale)
-        Design.barLengths = barLengths
-        Design.barThicknesses = barThicknesses
+        Design.shadowExtents = parsed.shadows.map(preset => preset.extent)
+        shellController.syncAnimation()
         presetError = ""
     }
     function applyTheme(raw: string): void {
@@ -345,7 +356,7 @@ ShellRoot {
         try { applyConfig(configFile.text()) }
         catch (error) {
             const message = String(error)
-            if (message !== configError) console.warn("invalid Hyprism configuration; retaining the last valid state:", message)
+            if (message !== configError) console.warn("invalid Atomsk Shell configuration; retaining the last valid state:", message)
             configError = message
         }
     }
@@ -353,7 +364,7 @@ ShellRoot {
         try { applyTheme(themeFile.text()) }
         catch (error) {
             const message = String(error)
-            if (message !== themeError) console.warn("invalid Hyprism theme; retaining the last valid state:", message)
+            if (message !== themeError) console.warn("invalid Atomsk Shell theme; retaining the last valid state:", message)
             themeError = message
         }
     }
@@ -363,9 +374,15 @@ ShellRoot {
         try {
             const parsed = JSON.parse(source)
             if (!parsed || typeof parsed.palettes !== "object") throw new Error("invalid theme palettes")
+            const order = Array.isArray(parsed.order) && parsed.order.indexOf("wallpaper") >= 0 ? parsed.order.filter(name => name === "wallpaper" || parsed.palettes[name]) : null
+            const changed = order && JSON.stringify(order) !== JSON.stringify(shellController.themePalettes)
             shellController.paletteCatalog = parsed.palettes
+            if (changed) {
+                shellController.themePalettes = order
+                reloadConfig()
+            }
         } catch (error) {
-            console.warn("invalid Hyprism theme palettes; retaining the last valid state:", String(error))
+            console.warn("invalid Atomsk Shell theme palettes; retaining the last valid state:", String(error))
         }
     }
     function reloadPresets(): void {
@@ -374,7 +391,7 @@ ShellRoot {
         try { applyPresets(source) }
         catch (error) {
             const message = String(error)
-            if (message !== presetError) console.warn("invalid Hyprism theme presets; retaining the last valid state:", message)
+            if (message !== presetError) console.warn("invalid Atomsk Shell theme presets; retaining the last valid state:", message)
             presetError = message
         }
     }
@@ -591,7 +608,7 @@ ShellRoot {
         }
         function mockTask(): void {
             if (!root.developmentMode) return
-            shellController.upsertTask(JSON.stringify({ id: "development", title: I18n.tr("development.preparingTheme"), subtitle: I18n.tr("development.applyingPalette"), progress: 64, status: "running", eta: 45, source: "Hyprism" }))
+            shellController.upsertTask(JSON.stringify({ id: "development", title: I18n.tr("development.preparingTheme"), subtitle: I18n.tr("development.applyingPalette"), progress: 64, status: "running", eta: 45, source: "Atomsk Shell" }))
         }
         function openRecordingSelector(): void {
             if (!root.developmentMode) return
@@ -635,7 +652,7 @@ ShellRoot {
     }
     FileView {
         id: configFile
-        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/hyprism/user.json"
+        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/atomsk/user.json"
         blockLoading: true
         preload: true
         watchChanges: true
@@ -678,7 +695,7 @@ ShellRoot {
     }
     FileView {
         id: dndStateFile
-        path: (Quickshell.env("HYPRISM_CACHE_DIR") || (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/hyprism") + "/state/shell.json"
+        path: (Quickshell.env("ATOMSK_CACHE_DIR") || (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/atomsk") + "/state/shell.json"
         blockLoading: true
         preload: true
         printErrors: false
@@ -697,12 +714,12 @@ ShellRoot {
     Timer { id: themeRetry; interval: 250; onTriggered: themeFile.reload() }
     Timer { id: configReload; interval: 90; onTriggered: root.reloadConfig() }
     Timer { id: themeReload; interval: 90; onTriggered: root.reloadTheme() }
-    Timer { id: themeScheduleReconcile; interval: 120; onTriggered: shellController.run([shellController.rootDir + "/scripts/hyprism-shell", "_theme-reconcile"]) }
+    Timer { id: themeScheduleReconcile; interval: 120; onTriggered: shellController.run([shellController.rootDir + "/scripts/atomsk-shell", "_theme-reconcile"]) }
     Timer {
         id: themeScheduleBoundary
         repeat: false
         onTriggered: {
-            shellController.run([shellController.rootDir + "/scripts/hyprism-shell", "_theme-reconcile"])
+            shellController.run([shellController.rootDir + "/scripts/atomsk-shell", "_theme-reconcile"])
             themeScheduleRearm.restart()
         }
     }
@@ -723,7 +740,7 @@ ShellRoot {
     }
     FileView {
         id: lockStateFile
-        path: Quickshell.env("HYPRISM_LOCK_STATE") || (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/hyprism/lockscreen.state"
+        path: Quickshell.env("ATOMSK_LOCK_STATE") || (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/atomsk/lockscreen.state"
         blockLoading: true
         preload: true
         watchChanges: true

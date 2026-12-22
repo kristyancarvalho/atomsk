@@ -15,10 +15,10 @@ KEEP_CACHED = 3
 
 
 def cache_dir():
-    configured = os.environ.get("HYPRISM_CACHE_DIR")
+    configured = os.environ.get("ATOMSK_CACHE_DIR")
     if configured:
         return Path(configured)
-    return Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "hyprism"
+    return Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "atomsk"
 
 
 def resolve_wallpaper(state):

@@ -30,9 +30,9 @@ Glass {
     readonly property real finalWidth: vertical ? thickness : barLength
     readonly property real finalHeight: vertical ? barLength : thickness
     readonly property real restLength: Math.max(Math.min(Math.min(presetLength, (vertical ? screenHeight : screenWidth) - 32), 280), Math.round(Math.min(presetLength, (vertical ? screenHeight : screenWidth) - 32) * .62))
-    readonly property real restWidth: vertical ? Design.barExpandedThickness : restLength
-    readonly property real restHeight: thickness
-    readonly property real restMargin: Design.compactTopMargin(shellConfig)
+    readonly property real restWidth: vertical ? thickness : restLength
+    readonly property real restHeight: vertical ? restLength : thickness
+    readonly property real restMargin: Design.barEdgeMargin(shellConfig)
     readonly property real edgeMargin: restMargin + (Design.barMargin(shellConfig) - restMargin) * progress
     readonly property real alongMargin: restMargin + ((fill ? 0 : restMargin) - restMargin) * progress
     readonly property real finalRadius: Design.barRadius(shellConfig)
@@ -98,6 +98,7 @@ Glass {
 
     CompactBarIcon {
         id: lockIcon
+        visible: !panel.vertical
         anchors.left: parent.left
         anchors.leftMargin: panel.horizontalPadding
         anchors.verticalCenter: parent.verticalCenter
@@ -108,6 +109,7 @@ Glass {
 
     Rectangle {
         id: field
+        visible: !panel.vertical
         anchors.left: lockIcon.right
         anchors.right: parent.right
         anchors.leftMargin: Design.compactItemSpacing
@@ -191,6 +193,104 @@ Glass {
             text: panel.statusText
             elide: Text.ElideRight
             color: panel.failed ? panel.theme.colors.error : session.authenticating ? panel.theme.colors.accent : panel.theme.colors.mutedForeground
+        }
+    }
+
+    Item {
+        id: verticalContent
+        anchors.fill: parent
+        visible: panel.vertical
+        opacity: 1 - session.morphProgress
+
+        CompactBarIcon {
+            id: verticalLock
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: Design.spacingMd
+            name: "lock"
+            color: panel.failed ? panel.theme.colors.error : panel.theme.colors.foreground
+        }
+
+        Rectangle {
+            id: verticalField
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: verticalLock.bottom
+            anchors.topMargin: Design.spacingSm
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: Design.spacingMd
+            width: Math.min(Design.compactItemHeight, parent.width - Design.spacingSm * 2)
+            radius: Design.radiusDefault
+            color: panel.theme.colors.surfaceElevated
+            clip: true
+
+            Item {
+                id: verticalDots
+                readonly property real dotSize: 7
+                readonly property real step: session.secretLength > 1 ? Math.min(15, (height - dotSize) / (session.secretLength - 1)) : 15
+                anchors.top: parent.top
+                anchors.topMargin: Design.compactPillPadding
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: Design.compactPillPadding
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: dotSize
+                visible: !session.echo
+
+                Repeater {
+                    model: dotModel
+
+                    Rectangle {
+                        id: verticalDot
+                        required property int uid
+                        required property int slot
+                        required property bool leaving
+                        y: slot * verticalDots.step
+                        width: verticalDots.dotSize
+                        height: verticalDots.dotSize
+                        radius: width / 2
+                        color: panel.theme.colors.foreground
+                        opacity: 0
+                        scale: .4
+
+                        Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                        Behavior on y { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
+
+                        Component.onCompleted: {
+                            opacity = 1
+                            scale = 1
+                        }
+
+                        onLeavingChanged: {
+                            if (!leaving) return
+                            opacity = 0
+                            scale = .4
+                        }
+
+                        onOpacityChanged: {
+                            if (leaving && opacity <= 0.01) Qt.callLater(() => panel.removeDot(verticalDot.uid))
+                        }
+                    }
+                }
+            }
+
+            Column {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: Design.compactPillPadding
+                visible: session.echo && session.secretLength > 0
+
+                Repeater {
+                    model: session.echo ? session.secret.slice(-6).split("") : []
+
+                    CompactBarLabel {
+                        required property string modelData
+                        text: modelData
+                        height: Design.compactTextSize + 4
+                        horizontalAlignment: Text.AlignHCenter
+                        width: verticalField.width
+                        color: panel.theme.colors.foreground
+                    }
+                }
+            }
         }
     }
 }

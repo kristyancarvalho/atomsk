@@ -1,0 +1,30 @@
+---
+import { Info, Megaphone, TriangleAlert, X, ArrowRight } from '@lucide/astro';
+import notices from '../data/notices.json';
+
+const rank = { urgent: 3, important: 2, info: 1 } as const;
+const labels = { urgent: 'Urgent', important: 'Important', info: 'Notice' } as const;
+const icons = { urgent: TriangleAlert, important: Megaphone, info: Info } as const;
+const today = new Date().toISOString().slice(0, 10);
+
+const visible = notices
+  .filter((notice) => !('expires' in notice && typeof notice.expires === 'string') || notice.expires >= today)
+  .sort((a, b) => rank[b.level as keyof typeof rank] - rank[a.level as keyof typeof rank] || b.date.localeCompare(a.date))
+  .slice(0, 3);
+---
+{visible.length > 0 && (
+  <section class="ui-notices" aria-label="Site notices">
+    {visible.map((notice) => {
+      const level = notice.level as keyof typeof rank;
+      const Icon = icons[level];
+      return (
+        <div class={`ui-notice ui-notice--${level}`} data-notice-id={notice.id} role={level === 'urgent' ? 'alert' : 'status'}>
+          <Icon size={17} aria-hidden="true" />
+          <p><span class="ui-notice-level">{labels[level]}</span><span class="ui-notice-message">{notice.message}</span></p>
+          {notice.href && <a class="ui-notice-action" href={notice.href}>{notice.action ?? 'Read more'}<ArrowRight size={14} aria-hidden="true" /></a>}
+          <button class="ui-notice-dismiss" type="button" aria-label={`Dismiss notice: ${notice.message}`} data-notice-dismiss={notice.id}><X size={15} aria-hidden="true" /></button>
+        </div>
+      );
+    })}
+  </section>
+)}

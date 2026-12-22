@@ -1,0 +1,2008 @@
+#!/usr/bin/env python3
+
+import argparse
+import contextlib
+import copy
+from datetime import datetime
+import fcntl
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import select
+import shutil
+import subprocess
+import sys
+import tempfile
+import termios
+import tty
+import urllib.parse
+import urllib.request
+
+SUPPORTED_LANGUAGES = ("en", "pt-BR")
+WIDGETS = ("clock", "weather", "media", "system", "network", "storage", "sensors", "uptime", "services", "tasks", "processes")
+PANELS = {
+    "hub": "openHub",
+    "launcher": "toggleLauncher",
+    "clipboard": "toggleClipboard",
+    "wallpapers": "toggleWallpaperPicker",
+    "network": "toggleNetwork",
+    "bluetooth": "toggleBluetooth",
+    "power": "togglePowerMenu",
+    "settings": "openSettings",
+    "emoji": "toggleEmojiPicker",
+    "recording": "toggleRecording",
+}
+BAR_EDGES = ("top", "bottom", "left", "right")
+BAR_ALIGNMENTS = ("start", "center", "end")
+BAR_ITEMS = ("workspaces", "media", "clock", "weather", "network", "bluetooth", "battery")
+WIDGET_COLUMN_DEFAULTS = (
+    ("clock", "weather", "system", "network", "storage"),
+    ("uptime", "sensors", "services", "tasks", "processes", "media"),
+)
+BAR_ZONES = ("start", "center", "end")
+BAR_LAYOUT_DEFAULTS = {
+    "start": ["workspaces", "media"],
+    "center": ["clock", "weather"],
+    "end": ["network", "bluetooth", "battery"],
+}
+BAR_PRESET_LEVELS = 4
+PRESET_LEVELS = 7
+BAR_DEFAULTS = {
+    "edge": "top",
+    "align": "center",
+    "fill": False,
+    "lengthPreset": 1,
+    "thicknessPreset": 1,
+    "marginPreset": 2,
+    "items": {name: True for name in BAR_ITEMS},
+    "layout": copy.deepcopy(BAR_LAYOUT_DEFAULTS),
+}
+THEME_MODES = ("dark", "light")
+FALLBACK_PALETTES = ("wallpaper", "nord", "tokyo-night", "catppuccin", "gruvbox", "everforest", "rose-pine", "monochrome")
+SYSTEMD_UNIT_SUFFIXES = (
+    ".service", ".socket", ".timer", ".path", ".target", ".mount",
+    ".automount", ".swap", ".device", ".slice", ".scope",
+)
+
+
+def cli_version():
+    try:
+        value = (root_dir() / "VERSION").read_text(encoding="utf-8").strip()
+    except (OSError, SystemExit):
+        value = ""
+    if value:
+        return value
+    source = Path(__file__).resolve().parent.parent
+    if (source / ".git").exists():
+        described = subprocess.run(
+            ["git", "-c", "safe.directory=*", "-C", str(source), "describe", "--tags", "--always", "--dirty"],
+            capture_output=True, text=True, check=False,
+        )
+        value = described.stdout.strip()
+        if described.returncode == 0 and value:
+            return value[1:] if value.startswith("v") else value
+    return "unknown"
+
+
+class VersionAction(argparse.Action):
+    def __init__(self, option_strings, dest=argparse.SUPPRESS, default=argparse.SUPPRESS, help=None):
+        super().__init__(option_strings, dest=dest, default=default, nargs=0, help=help)
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        print(f"atomsk-shell {cli_version()}")
+        parser.exit()
+
+
+def palette_names():
+    try:
+        with (root_dir() / "config/theme/palettes.json").open(encoding="utf-8") as source:
+            order = json.load(source)["order"]
+    except (OSError, ValueError, KeyError, TypeError, SystemExit):
+        return FALLBACK_PALETTES
+    if not isinstance(order, list) or not all(isinstance(name, str) for name in order) or "wallpaper" not in order:
+        return FALLBACK_PALETTES
+    return tuple(order)
+
+
+def keyboard_backend():
+    path = root_dir() / "scripts/system/keyboard_backend.py"
+    specification = importlib.util.spec_from_file_location("atomsk_keyboard_backend", path)
+    if not specification or not specification.loader:
+        raise SystemExit(f"Keyboard backend could not be loaded: {path}")
+    module = importlib.util.module_from_spec(specification)
+    specification.loader.exec_module(module)
+    return module
+
+
+def translations():
+    locale = "en"
+    try:
+        locale = configuration().get("language", "en")
+    except SystemExit:
+        pass
+    directory = root_dir() / "config/quickshell/i18n"
+    with (directory / "en.json").open(encoding="utf-8") as source:
+        english = json.load(source)
+    if locale == "en":
+        return english
+    try:
+        with (directory / f"{locale}.json").open(encoding="utf-8") as source:
+            selected = json.load(source)
+    except (OSError, json.JSONDecodeError):
+        return english
+    return {**english, **selected}
+
+
+def tr(catalog, key, **values):
+    value = catalog
+    for part in key.split("."):
+        value = value.get(part) if isinstance(value, dict) else None
+        if value is None:
+            value = key
+            break
+    return value.format(**values)
+
+
+def root_dir():
+    configured = os.environ.get("ATOMSK_ROOT")
+    if configured:
+        return Path(configured).expanduser()
+    installed = Path.home() / ".local/share/atomsk"
+    if installed.is_dir():
+        return installed
+    system = Path("/usr/share/atomsk")
+    if system.is_dir():
+        return system
+    source = Path(__file__).resolve().parent.parent
+    if (source / "config/user.json").is_file():
+        return source
+    raise SystemExit("Atomsk Shell runtime resources were not found")
+
+
+_hyprland_appearance = None
+
+
+def hyprland_appearance():
+    global _hyprland_appearance
+    if _hyprland_appearance is not None:
+        return _hyprland_appearance
+    candidates = (
+        root_dir() / "scripts/theme/hyprland_appearance.py",
+        Path(__file__).resolve().parent / "theme/hyprland_appearance.py",
+    )
+    path = next((candidate for candidate in candidates if candidate.is_file()), None)
+    if path is None:
+        raise SystemExit("Hyprland appearance backend was not found")
+    specification = importlib.util.spec_from_file_location("atomsk_hyprland_appearance", path)
+    if not specification or not specification.loader:
+        raise SystemExit(f"Hyprland appearance backend could not be loaded: {path}")
+    module = importlib.util.module_from_spec(specification)
+    specification.loader.exec_module(module)
+    _hyprland_appearance = module
+    return module
+
+
+def power_saver_command(args):
+    path = root_dir() / "scripts/system/power_saver.py"
+    specification = importlib.util.spec_from_file_location("atomsk_power_saver", path)
+    if not specification or not specification.loader:
+        raise SystemExit(f"Power saver backend could not be loaded: {path}")
+    module = importlib.util.module_from_spec(specification)
+    specification.loader.exec_module(module)
+    print(module.run(args.action, configuration(), hyprland_appearance()))
+    return 0
+
+
+def config_path():
+    configured = os.environ.get("ATOMSK_CONFIG")
+    return Path(configured).expanduser() if configured else Path.home() / ".config/atomsk/user.json"
+
+
+def default_config():
+    with (root_dir() / "config/user.json").open(encoding="utf-8") as source:
+        return json.load(source)
+
+
+def read_json(path, required=True):
+    try:
+        with path.open(encoding="utf-8") as source:
+            value = json.load(source)
+    except FileNotFoundError:
+        if required:
+            raise SystemExit(f"Configuration not found: {path}")
+        return None
+    except (OSError, json.JSONDecodeError) as error:
+        raise SystemExit(f"Invalid configuration {path}: {error}")
+    if not isinstance(value, dict):
+        raise SystemExit(f"Invalid configuration root in {path}")
+    return value
+
+
+def merge_defaults(defaults, current):
+    if not isinstance(defaults, dict) or not isinstance(current, dict):
+        return current
+    merged = {}
+    for key, value in defaults.items():
+        merged[key] = merge_defaults(value, current[key]) if key in current else value
+    for key, value in current.items():
+        if key not in merged:
+            merged[key] = value
+    return merged
+
+
+def write_config(value, destination=None):
+    destination = destination or config_path()
+    if destination.is_symlink():
+        destination = destination.resolve()
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(prefix=f".{destination.name}.", dir=destination.parent)
+    temporary = Path(temporary_name)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as output:
+            json.dump(value, output, ensure_ascii=False, indent=2)
+            output.write("\n")
+            output.flush()
+            os.fsync(output.fileno())
+        os.replace(temporary, destination)
+        directory = os.open(destination.parent, os.O_RDONLY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def preset_definitions():
+    try:
+        return hyprland_appearance().presets(root_dir())
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def load_configuration():
+    path = config_path()
+    config = read_json(path)
+    definitions = preset_definitions()
+    if definitions is None or "legacy" not in definitions:
+        return config, False
+    if not hyprland_appearance().migrate_presets(config, definitions):
+        return config, False
+    resolved = path.resolve()
+    backup = resolved.with_name(resolved.name + ".presets-v1.bak")
+    if not backup.exists():
+        shutil.copy2(resolved, backup)
+    write_config(config)
+    return config, True
+
+
+def configuration():
+    return load_configuration()[0]
+
+
+def portable_home_path(path):
+    home = Path.home()
+    try:
+        relative = path.relative_to(home)
+    except ValueError:
+        return str(path)
+    return "~" if not relative.parts else "~/" + str(relative)
+
+
+def user_directory(kind, language):
+    override = os.environ.get(f"ATOMSK_{kind}_DIR")
+    if override:
+        return Path(override).expanduser()
+    executable = shutil.which("xdg-user-dir")
+    user_dirs = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "user-dirs.dirs"
+    if executable and user_dirs.is_file():
+        try:
+            result = subprocess.run([executable, kind], capture_output=True, text=True, timeout=3, check=False)
+            value = result.stdout.strip()
+            if result.returncode == 0 and value and Path(value).is_absolute():
+                return Path(value)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    names = {"pt-BR": {"PICTURES": "Imagens", "VIDEOS": "Vídeos"}}
+    return Path.home() / names.get(language, {}).get(kind, {"PICTURES": "Pictures", "VIDEOS": "Videos"}[kind])
+
+
+def configure_default_paths(config, language, existing):
+    raw_existing_paths = existing.get("paths", {}) if isinstance(existing, dict) else {}
+    existing_paths = raw_existing_paths if isinstance(raw_existing_paths, dict) else {}
+    if not isinstance(config.get("paths"), dict):
+        config["paths"] = {}
+    paths = config["paths"]
+    pictures = user_directory("PICTURES", language)
+    videos = user_directory("VIDEOS", language)
+    defaults = {
+        "wallpapers": pictures / "Wallpapers",
+        "screenshots": pictures / "Screenshots",
+        "recordings": videos / ("gravacoes" if language == "pt-BR" else "Recordings"),
+    }
+    for name, path in defaults.items():
+        if name not in existing_paths:
+            paths[name] = portable_home_path(path)
+
+
+def invoke(arguments, replace=False):
+    try:
+        if replace:
+            os.execvp(arguments[0], arguments)
+        return subprocess.run(arguments, check=False).returncode
+    except FileNotFoundError:
+        raise SystemExit(f"Required command not found: {arguments[0]}")
+
+
+def internal(relative, *arguments, replace=False):
+    return invoke([str(root_dir() / relative), *arguments], replace=replace)
+
+
+def hyprland_json(endpoint):
+    try:
+        result = subprocess.run(["hyprctl", "-j", endpoint], capture_output=True, text=True, check=False)
+    except FileNotFoundError:
+        raise SystemExit("Required command not found: hyprctl")
+    if result.returncode != 0:
+        detail = result.stderr.strip() or f"hyprctl exited with status {result.returncode}"
+        raise SystemExit(f"Unable to inspect Hyprland {endpoint}: {detail}")
+    try:
+        return json.loads(result.stdout)
+    except json.JSONDecodeError as error:
+        raise SystemExit(f"Invalid Hyprland {endpoint} response: {error}")
+
+
+def screenshot_command(mode):
+    for command in ("grim", "satty"):
+        if not shutil.which(command):
+            raise SystemExit(f"Required command not found: {command}")
+
+    capture = ["grim", "-t", "ppm"]
+    if mode == "region":
+        if not shutil.which("slurp"):
+            raise SystemExit("Required command not found: slurp")
+        selection = subprocess.run(["slurp"], capture_output=True, text=True, check=False)
+        geometry = selection.stdout.strip()
+        if selection.returncode != 0 or not geometry:
+            return 0
+        capture.extend(["-g", geometry])
+    elif mode == "window":
+        window = hyprland_json("activewindow")
+        position = window.get("at", []) if isinstance(window, dict) else []
+        size = window.get("size", []) if isinstance(window, dict) else []
+        if not isinstance(window, dict) or not window.get("mapped") or len(position) != 2 or len(size) != 2 or min(size) <= 0:
+            raise SystemExit("No active Hyprland window is available to capture")
+        capture.extend(["-g", f"{position[0]},{position[1]} {size[0]}x{size[1]}"])
+    elif mode == "monitor":
+        monitors = hyprland_json("monitors")
+        monitor = next((item.get("name") for item in monitors if item.get("focused")), None)
+        if not monitor:
+            raise SystemExit("No focused Hyprland monitor is available to capture")
+        capture.extend(["-o", monitor])
+    capture.append("-")
+
+    configured_paths = configuration().get("paths", {})
+    configured_directory = configured_paths.get("screenshots", "~/Pictures/Screenshots") if isinstance(configured_paths, dict) else "~/Pictures/Screenshots"
+    screenshot_directory = Path(os.environ.get("ATOMSK_SCREENSHOT_DIR", configured_directory)).expanduser()
+    try:
+        screenshot_directory.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        raise SystemExit(f"Unable to create screenshot directory {screenshot_directory}: {error}")
+    if not screenshot_directory.is_dir() or not os.access(screenshot_directory, os.W_OK):
+        raise SystemExit(f"Screenshot directory is not writable: {screenshot_directory}")
+
+    output = screenshot_directory / f"{datetime.now():%Y%m%d_%H%M%S_%f}_{mode}.png"
+    editor = [
+        "satty", "--filename", "-",
+        "--output-filename", str(output),
+    ]
+    if shutil.which("wl-copy"):
+        editor.extend(["--copy-command", "wl-copy"])
+    else:
+        print("Clipboard command not found: wl-copy; screenshot saving remains available", file=sys.stderr)
+
+    capture_process = subprocess.Popen(capture, stdout=subprocess.PIPE)
+    with tempfile.TemporaryDirectory(prefix="atomsk-satty-state-") as state_directory:
+        editor_environment = dict(os.environ, XDG_STATE_HOME=state_directory)
+        try:
+            editor_result = subprocess.run(editor, stdin=capture_process.stdout, env=editor_environment, check=False)
+        finally:
+            if capture_process.stdout:
+                capture_process.stdout.close()
+    capture_result = capture_process.wait()
+    if capture_result != 0:
+        print(f"Screenshot capture failed with status {capture_result}", file=sys.stderr)
+        return capture_result
+    return editor_result.returncode
+
+
+def ipc(*arguments):
+    subprocess.run(
+        [str(root_dir() / "scripts/system/shell-ipc"), *arguments],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+
+
+def widget_config(config, name):
+    return config.setdefault("shell", {}).setdefault("widgets", {}).setdefault(name, {})
+
+
+def widget_enabled(config, name):
+    value = config.get("shell", {}).get("widgets", {}).get(name, {})
+    if isinstance(value, bool):
+        return value
+    return value.get("enabled", True) if isinstance(value, dict) else True
+
+
+def normalize_widget_columns(stored):
+    source = stored if isinstance(stored, list) else []
+    columns = [[], []]
+    seen = set()
+    for index in range(2):
+        names = source[index] if index < len(source) and isinstance(source[index], list) else []
+        for name in names:
+            if isinstance(name, str) and name in WIDGETS and name not in seen:
+                seen.add(name)
+                columns[index].append(name)
+    for index, defaults in enumerate(WIDGET_COLUMN_DEFAULTS):
+        for name in defaults:
+            if name not in seen:
+                seen.add(name)
+                columns[index].append(name)
+    return columns
+
+
+def move_widget_column(columns, name, column, index=None):
+    moved = normalize_widget_columns(columns)
+    for names in moved:
+        if name in names:
+            names.remove(name)
+    target = moved[column]
+    position = len(target) if index is None else max(0, min(index, len(target)))
+    target.insert(position, name)
+    return moved
+
+
+def widget_columns(config):
+    shell = config.get("shell")
+    layout = shell.get("widgetLayout") if isinstance(shell, dict) else None
+    return normalize_widget_columns(layout.get("columns") if isinstance(layout, dict) else None)
+
+
+def save_widget_columns(config, columns):
+    shell = config.setdefault("shell", {})
+    if not isinstance(shell.get("widgetLayout"), dict):
+        shell["widgetLayout"] = {}
+    shell["widgetLayout"]["columns"] = columns
+    write_config(config)
+
+
+def widgets_command(args):
+    with config_lock():
+        return apply_widgets_command(args)
+
+
+def apply_widgets_command(args):
+    config = configuration()
+    if args.widget_command == "list":
+        for name in WIDGETS:
+            print(f"{name}\t{'enabled' if widget_enabled(config, name) else 'disabled'}")
+        return 0
+    if args.widget_command == "layout":
+        if args.layout_action == "reset":
+            save_widget_columns(config, [list(names) for names in WIDGET_COLUMN_DEFAULTS])
+            print("reset")
+            return 0
+        print(json.dumps(widget_columns(config)))
+        return 0
+    if args.widget_command == "move":
+        columns = move_widget_column(widget_columns(config), args.widget, args.column - 1, args.index)
+        save_widget_columns(config, columns)
+        print(f"{args.widget}\t{args.column}\t{columns[args.column - 1].index(args.widget)}")
+        return 0
+    names = WIDGETS if args.all else (args.widget,)
+    for name in names:
+        current = widget_enabled(config, name)
+        enabled = not current if args.widget_command == "toggle" else args.widget_command == "enable"
+        value = config.setdefault("shell", {}).setdefault("widgets", {}).get(name)
+        if isinstance(value, bool):
+            config["shell"]["widgets"][name] = {"enabled": enabled}
+        else:
+            widget_config(config, name)["enabled"] = enabled
+    write_config(config)
+    for name in names:
+        print(f"{name}\t{'enabled' if widget_enabled(config, name) else 'disabled'}")
+    return 0
+
+
+def lockscreen_defaults():
+    defaults = read_json(root_dir() / "config/lockscreen/widgets.json").get("defaults")
+    if not isinstance(defaults, dict) or not defaults:
+        raise SystemExit("Invalid lock screen widget defaults")
+    return {name: value is True for name, value in defaults.items()}
+
+
+def lockscreen_widget_enabled(config, defaults, name):
+    lockscreen = config.get("lockscreen")
+    widgets = lockscreen.get("widgets") if isinstance(lockscreen, dict) else None
+    value = widgets.get(name) if isinstance(widgets, dict) else None
+    return value if isinstance(value, bool) else defaults[name]
+
+
+def lockscreen_widgets_command(args):
+    config = configuration()
+    defaults = lockscreen_defaults()
+    action = args.lockscreen_widget_command
+    if action != "list":
+        if action != "reset" and not args.all and args.widget not in defaults:
+            raise SystemExit(f"Unknown lock screen widget: {args.widget}. Available: {', '.join(defaults)}")
+        section = config.get("lockscreen")
+        if not isinstance(section, dict):
+            section = config["lockscreen"] = {}
+        widgets = section.get("widgets")
+        current = {name: widgets[name] for name in defaults if isinstance(widgets, dict) and isinstance(widgets.get(name), bool)}
+        if action == "reset":
+            current = dict(defaults)
+        else:
+            for name in (defaults if args.all else (args.widget,)):
+                current[name] = action == "enable"
+        section["widgets"] = current
+        write_config(config)
+    for name in defaults:
+        print(f"{name}\t{'enabled' if lockscreen_widget_enabled(config, defaults, name) else 'disabled'}")
+    return 0
+
+
+def lockscreen_command(args):
+    if args.lockscreen_command == "widgets":
+        return lockscreen_widgets_command(args)
+    return internal("scripts/system/lockscreen", args.lockscreen_command, replace=True)
+
+
+def normalize_unit(value):
+    unit = value.strip()
+    if not unit:
+        raise SystemExit("Service unit cannot be empty")
+    if not re.fullmatch(r"[A-Za-z0-9_.:@\\-]+", unit):
+        raise SystemExit(f"Invalid systemd unit: {value}")
+    if not unit.endswith(SYSTEMD_UNIT_SUFFIXES):
+        unit += ".service"
+    return unit
+
+
+def systemd_state(unit, scope):
+    if not shutil.which("systemctl"):
+        raise SystemExit("Required command not found: systemctl")
+    command = ["systemctl"]
+    if scope == "user":
+        command.append("--user")
+    command.extend(["show", unit, "--property=LoadState,ActiveState", "--no-pager"])
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, timeout=4, env={**os.environ, "LC_ALL": "C"}, check=False)
+    except subprocess.TimeoutExpired:
+        raise SystemExit(f"Timed out while inspecting {scope} unit: {unit}")
+    properties = {}
+    for line in result.stdout.splitlines():
+        key, separator, value = line.partition("=")
+        if separator:
+            properties[key] = value
+    if not properties and result.returncode != 0:
+        detail = result.stderr.strip().splitlines()
+        message = detail[-1] if detail else "systemd manager is unavailable"
+        raise SystemExit(f"Could not inspect {scope} unit {unit}: {message}")
+    load_state = properties.get("LoadState", "not-found")
+    active_state = properties.get("ActiveState", "unknown")
+    if load_state == "not-found":
+        return "not-found"
+    if active_state == "active":
+        return "active"
+    if active_state == "failed":
+        return "failed"
+    if active_state in ("inactive", "deactivating"):
+        return "inactive"
+    return "unknown"
+
+
+def normalized_service_item(item):
+    if isinstance(item, str):
+        unit = normalize_unit(item)
+        return {"name": unit.removesuffix(".service"), "unit": unit, "scope": "system"}
+    if not isinstance(item, dict):
+        return None
+    try:
+        unit = normalize_unit(str(item.get("unit", "")))
+    except SystemExit:
+        return None
+    scope = "user" if item.get("scope") == "user" else "system"
+    name = str(item.get("name", "")).strip() or unit.removesuffix(".service")
+    return {"name": name, "unit": unit, "scope": scope}
+
+
+def monitored_services(config):
+    widgets = config.get("shell", {}).get("widgets", {})
+    configured = widgets.get("services") if isinstance(widgets, dict) else None
+    if isinstance(configured, dict) and "items" in configured:
+        items = configured["items"]
+    else:
+        defaults = default_config().get("shell", {}).get("widgets", {}).get("services", {})
+        items = defaults.get("items", []) if isinstance(defaults, dict) else []
+    if not isinstance(items, list):
+        return []
+    result = []
+    keys = set()
+    for item in items:
+        normalized = normalized_service_item(item)
+        if not normalized:
+            continue
+        key = (normalized["scope"], normalized["unit"])
+        if key not in keys:
+            result.append(normalized)
+            keys.add(key)
+    return result
+
+
+def services_command(args):
+    config = configuration()
+    items = monitored_services(config)
+    catalog = translations()
+    if args.services_command == "list":
+        result = []
+        for item in items:
+            state = systemd_state(item["unit"], item["scope"])
+            result.append({**item, "state": state})
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        elif not result:
+            print(tr(catalog, "services.none"))
+        else:
+            for item in result:
+                print(f"{tr(catalog, 'services.scope.' + item['scope'])}\t{item['unit']}\t{tr(catalog, 'services.state.' + item['state'])}")
+        return 0
+
+    unit = normalize_unit(args.unit)
+    scope = "user" if args.user else "system"
+    scope_label = tr(catalog, "services.scope." + scope)
+    key = (scope, unit)
+    existing = {(item["scope"], item["unit"]): item for item in items}
+    if args.services_command == "add":
+        state = systemd_state(unit, scope)
+        if state == "not-found":
+            raise SystemExit(tr(catalog, "services.notFound", unit=unit, scope=scope_label))
+        if key in existing:
+            print(tr(catalog, "services.alreadyMonitored", unit=unit, scope=scope_label))
+            return 0
+        items.append({"name": unit.removesuffix(".service"), "unit": unit, "scope": scope})
+        message = tr(catalog, "services.added", unit=unit, scope=scope_label)
+    else:
+        if key not in existing:
+            print(tr(catalog, "services.notMonitored", unit=unit, scope=scope_label))
+            return 0
+        items = [item for item in items if (item["scope"], item["unit"]) != key]
+        message = tr(catalog, "services.removed", unit=unit, scope=scope_label)
+    widget_config(config, "services")["items"] = items
+    write_config(config)
+    print(message)
+    return 0
+
+
+def refresh_sddm_language():
+    generator = root_dir() / "scripts/theme/generate-theme.py"
+    if not generator.is_file():
+        return
+    result = subprocess.run([sys.executable, str(generator), "--sddm-language"], text=True, capture_output=True, check=False)
+    if result.returncode != 0:
+        print(result.stderr.strip() or "SDDM language could not be updated", file=sys.stderr)
+
+
+def language_command(args):
+    config = configuration()
+    if args.language_command is None:
+        print(config.get("language", "en"))
+        return 0
+    config["language"] = args.locale
+    write_config(config)
+    refresh_sddm_language()
+    print(args.locale)
+    return 0
+
+
+def appearance(config):
+    value = config.setdefault("appearance", {})
+    if value.get("mode") not in THEME_MODES:
+        value["mode"] = "dark"
+    legacy_warm_white = value.get("warmWhite") is True
+    temperature = value.get("whiteTemperature", 4 if legacy_warm_white else 0)
+    if isinstance(temperature, bool) or not isinstance(temperature, int) or temperature not in range(PRESET_LEVELS):
+        temperature = 0
+    value["whiteTemperature"] = temperature
+    if value.get("palette") not in palette_names():
+        value["palette"] = "wallpaper"
+    schedule = value.setdefault("schedule", {})
+    schedule.setdefault("enabled", False)
+    schedule.setdefault("lightStart", "07:00")
+    schedule.setdefault("darkStart", "18:00")
+    return value
+
+
+def parse_time(value):
+    try:
+        parsed = datetime.strptime(value, "%H:%M")
+    except ValueError:
+        raise argparse.ArgumentTypeError("time must use 24-hour HH:MM format")
+    return parsed.strftime("%H:%M")
+
+
+def scheduled_mode(schedule, now=None):
+    current = now or datetime.now()
+    minute = current.hour * 60 + current.minute
+    light_hour, light_minute = map(int, schedule["lightStart"].split(":"))
+    dark_hour, dark_minute = map(int, schedule["darkStart"].split(":"))
+    light = light_hour * 60 + light_minute
+    dark = dark_hour * 60 + dark_minute
+    if light == dark:
+        raise SystemExit("Light and dark start times must differ")
+    active = light <= minute < dark if light < dark else minute >= light or minute < dark
+    return "light" if active else "dark"
+
+
+def regenerate_theme():
+    result = subprocess.run(
+        [str(root_dir() / "scripts/wallpaper"), "theme"],
+        text=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+    if result.returncode != 0:
+        detail = result.stderr.strip()
+        raise SystemExit(detail or "Theme generation failed")
+
+
+def set_theme_mode(config, mode, disable_schedule):
+    settings = appearance(config)
+    changed = settings["mode"] != mode
+    schedule_changed = disable_schedule and settings["schedule"]["enabled"]
+    settings["mode"] = mode
+    if disable_schedule:
+        settings["schedule"]["enabled"] = False
+    if changed or schedule_changed:
+        write_config(config)
+    if changed:
+        regenerate_theme()
+    return mode
+
+
+def set_theme_palette(config, palette):
+    settings = appearance(config)
+    if settings["palette"] == palette:
+        return palette
+    settings["palette"] = palette
+    write_config(config)
+    regenerate_theme()
+    return palette
+
+
+def reconcile_theme(config, now=None):
+    settings = appearance(config)
+    if not settings["schedule"]["enabled"]:
+        return settings["mode"]
+    return set_theme_mode(config, scheduled_mode(settings["schedule"], now), False)
+
+
+def set_white_temperature(config, temperature):
+    settings = appearance(config)
+    changed = settings["whiteTemperature"] != temperature or "warmWhite" in settings
+    settings["whiteTemperature"] = temperature
+    settings.pop("warmWhite", None)
+    if changed:
+        write_config(config)
+        if settings["mode"] == "light":
+            regenerate_theme()
+    return temperature
+
+
+def set_shell_theme_preset(config, name, value):
+    shell = config.setdefault("shell", {})
+    if shell.get(name) != value:
+        shell[name] = value
+        write_config(config)
+    hyprland_appearance().sync(config, root_dir())
+    return value
+
+
+def reset_theme_settings(config):
+    definitions = hyprland_appearance().presets(root_dir())
+    defaults = definitions["defaults"]
+    settings = appearance(config)
+    previous_mode = settings["mode"]
+    previous_temperature = settings["whiteTemperature"]
+    previous_palette = settings["palette"]
+    standard = defaults["appearance"]
+    settings["palette"] = standard.get("palette", "wallpaper")
+    settings["mode"] = standard["mode"]
+    settings["whiteTemperature"] = standard["whiteTemperature"]
+    settings["schedule"] = copy.deepcopy(standard["schedule"])
+    settings.pop("warmWhite", None)
+    shell = config.setdefault("shell", {})
+    shell["surfaceOpacity"] = definitions["surfaceOpacity"][defaults["surfaceOpacity"]]["shell"]
+    shell["cornerRadiusPreset"] = defaults["cornerRadius"]
+    shell["blurPreset"] = defaults["blur"]
+    shell["animationPreset"] = defaults.get("animationSpeed", 2)
+    shell["animationPack"] = defaults.get("animationPack", "atomsk")
+    shell["shadowPreset"] = defaults["shadowSpread"]
+    shell["barShadow"] = defaults["barShadow"]
+    hyprland_appearance().set_hyprland_value(config, "windowShadows", defaults["windowShadows"])
+    hyprland_appearance().set_hyprland_value(config, "gapsPreset", defaults.get("gaps", 2))
+    hyprland_appearance().set_hyprland_value(config, "borderPreset", defaults.get("borders", 0))
+    hyprland_appearance().set_hyprland_value(config, "windowAnimations", defaults.get("windowAnimations", True))
+    hyprland_appearance().set_layout(config, defaults.get("layout", hyprland_appearance().DEFAULT_LAYOUT))
+    write_config(config)
+    hyprland_appearance().sync(config, root_dir())
+    if previous_mode != settings["mode"] or previous_palette != settings["palette"] or settings["mode"] == "light" and previous_temperature != settings["whiteTemperature"]:
+        regenerate_theme()
+    return settings["mode"]
+
+
+def theme_command(args):
+    config = configuration()
+    settings = appearance(config)
+    if args.theme_command == "get":
+        print(settings["mode"])
+        return 0
+    if args.theme_command == "set":
+        print(set_theme_mode(config, args.mode, True))
+        return 0
+    if args.theme_command == "toggle":
+        print(set_theme_mode(config, "dark" if settings["mode"] == "light" else "light", True))
+        return 0
+    if args.theme_command == "palette":
+        if args.palette_command == "get":
+            print(settings["palette"])
+            return 0
+        print(set_theme_palette(config, args.palette))
+        return 0
+    if args.theme_command == "temperature":
+        if args.temperature_command == "get":
+            print(settings["whiteTemperature"])
+            return 0
+        print(set_white_temperature(config, args.level))
+        return 0
+    if args.theme_command == "surface-opacity":
+        opacity = hyprland_appearance().presets(root_dir())["surfaceOpacity"][args.level]["shell"]
+        print(set_shell_theme_preset(config, "surfaceOpacity", opacity))
+        return 0
+    if args.theme_command == "radius":
+        print(set_shell_theme_preset(config, "cornerRadiusPreset", args.level))
+        return 0
+    if args.theme_command == "blur":
+        print(set_shell_theme_preset(config, "blurPreset", args.level))
+        return 0
+    if args.theme_command == "sync":
+        hyprland_appearance().sync(config, root_dir())
+        return 0
+    if args.theme_command == "reset":
+        print(reset_theme_settings(config))
+        return 0
+    schedule = settings["schedule"]
+    if args.schedule_command == "get":
+        print(f"{'enabled' if schedule['enabled'] else 'disabled'} {schedule['lightStart']} {schedule['darkStart']}")
+        return 0
+    if args.schedule_command == "set":
+        if args.light_start == args.dark_start:
+            raise SystemExit("Light and dark start times must differ")
+        schedule["lightStart"] = args.light_start
+        schedule["darkStart"] = args.dark_start
+        if args.enabled is not None:
+            schedule["enabled"] = args.enabled
+        write_config(config)
+        if schedule["enabled"]:
+            reconcile_theme(config)
+        print(f"{args.light_start} {args.dark_start}")
+        return 0
+    if args.schedule_command == "enable":
+        schedule["enabled"] = True
+        write_config(config)
+        print(reconcile_theme(config))
+        return 0
+    schedule["enabled"] = False
+    write_config(config)
+    print(settings["mode"])
+    return 0
+
+
+def valid_bar_preset(value):
+    return isinstance(value, int) and not isinstance(value, bool) and 0 <= value < BAR_PRESET_LEVELS
+
+
+def normalize_bar_layout(stored):
+    stored = stored if isinstance(stored, dict) else {}
+    layout = {zone: [] for zone in BAR_ZONES}
+    seen = set()
+    for zone in BAR_ZONES:
+        names = stored.get(zone)
+        for name in names if isinstance(names, list) else []:
+            if not isinstance(name, str) or name not in BAR_ITEMS or name in seen or (name == "media" and zone == "center"):
+                continue
+            seen.add(name)
+            layout[zone].append(name)
+    for zone in BAR_ZONES:
+        for name in BAR_LAYOUT_DEFAULTS[zone]:
+            if name not in seen:
+                seen.add(name)
+                layout[zone].append(name)
+    return layout
+
+
+def move_in_layout(layout, name, zone, index=None):
+    if zone not in BAR_ZONES:
+        raise SystemExit(f"Unknown bar zone: {zone}")
+    if name == "media" and zone == "center":
+        raise SystemExit("The media item cannot be placed in the center zone")
+    moved = normalize_bar_layout(layout)
+    for names in moved.values():
+        if name in names:
+            names.remove(name)
+    target = moved[zone]
+    position = len(target) if index is None else max(0, min(index, len(target)))
+    target.insert(position, name)
+    return moved
+
+
+def bar_state(config):
+    shell = config.get("shell")
+    stored = shell.get("bar") if isinstance(shell, dict) else None
+    stored = stored if isinstance(stored, dict) else {}
+    items = stored.get("items") if isinstance(stored.get("items"), dict) else {}
+    return {
+        "edge": stored.get("edge") if stored.get("edge") in BAR_EDGES else BAR_DEFAULTS["edge"],
+        "align": stored.get("align") if stored.get("align") in BAR_ALIGNMENTS else BAR_DEFAULTS["align"],
+        "fill": stored["fill"] if isinstance(stored.get("fill"), bool) else BAR_DEFAULTS["fill"],
+        "lengthPreset": stored["lengthPreset"] if valid_bar_preset(stored.get("lengthPreset")) else BAR_DEFAULTS["lengthPreset"],
+        "thicknessPreset": stored["thicknessPreset"] if valid_bar_preset(stored.get("thicknessPreset")) else BAR_DEFAULTS["thicknessPreset"],
+        "marginPreset": stored["marginPreset"] if valid_bar_preset(stored.get("marginPreset")) else BAR_DEFAULTS["marginPreset"],
+        "items": {name: items[name] if isinstance(items.get(name), bool) else True for name in BAR_ITEMS},
+        "layout": normalize_bar_layout(stored.get("layout")),
+    }
+
+
+def save_bar(config, state):
+    config.setdefault("shell", {})["bar"] = state
+    write_config(config)
+
+
+@contextlib.contextmanager
+def config_lock():
+    path = hyprland_appearance().cache_dir() / "state/config.lock"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(handle, fcntl.LOCK_UN)
+
+
+def bar_command(args):
+    with config_lock():
+        return apply_bar_command(args)
+
+
+def settings_command(args):
+    if args.settings_command == "migrate":
+        with config_lock():
+            print("migrated" if load_configuration()[1] else "current")
+        return 0
+    with config_lock():
+        config = configuration()
+        shell = config.setdefault("shell", {})
+        shell["bar"] = copy.deepcopy(BAR_DEFAULTS)
+        widgets = shell.setdefault("widgets", {})
+        for name in WIDGETS:
+            if isinstance(widgets.get(name), dict):
+                widgets[name]["enabled"] = True
+            else:
+                widgets[name] = {"enabled": True}
+        if not isinstance(shell.get("widgetLayout"), dict):
+            shell["widgetLayout"] = {}
+        shell["widgetLayout"]["columns"] = [list(names) for names in WIDGET_COLUMN_DEFAULTS]
+        print(reset_theme_settings(config))
+    return 0
+
+
+def apply_window_setting(config, key, value):
+    hyprland_appearance().set_hyprland_value(config, key, value)
+    write_config(config)
+    hyprland_appearance().sync(config, root_dir())
+
+
+def gaps_command(args):
+    with config_lock():
+        config = configuration()
+        current = hyprland_appearance().gaps_preset(config, hyprland_appearance().presets(root_dir()))
+        if args.gaps_command == "get":
+            print(current)
+            return 0
+        apply_window_setting(config, "gapsPreset", args.level)
+        print(args.level)
+    return 0
+
+
+def borders_command(args):
+    with config_lock():
+        config = configuration()
+        if args.borders_command == "get":
+            print(hyprland_appearance().border_preset(config, hyprland_appearance().presets(root_dir())))
+            return 0
+        apply_window_setting(config, "borderPreset", args.level)
+        print(args.level)
+    return 0
+
+
+def shadows_command(args):
+    with config_lock():
+        config = configuration()
+        module = hyprland_appearance()
+        if args.shadows_command == "spread":
+            current = module.shadow_spread(config, module.presets(root_dir()))
+            if args.shadows_action == "get":
+                print(current)
+                return 0
+            print(set_shell_theme_preset(config, "shadowPreset", args.value))
+            return 0
+        current = module.window_shadows(config) if args.shadows_command == "windows" else module.bar_shadow(config)
+        if args.shadows_action == "get":
+            print("on" if current else "off")
+            return 0
+        if args.shadows_command == "windows":
+            apply_window_setting(config, "windowShadows", args.value == "on")
+        else:
+            set_shell_theme_preset(config, "barShadow", args.value == "on")
+        print(args.value)
+    return 0
+
+
+def animations_command(args):
+    with config_lock():
+        config = configuration()
+        shell = config.setdefault("shell", {})
+        if args.animations_command == "speed":
+            current = shell.get("animationPreset") if valid_bar_preset(shell.get("animationPreset")) else 2
+            if args.animations_action == "get":
+                print(current)
+                return 0
+            shell["animationPreset"] = args.value
+            write_config(config)
+            hyprland_appearance().sync(config, root_dir())
+            print(args.value)
+            return 0
+        if args.animations_command == "pack":
+            definitions = hyprland_appearance().presets(root_dir())
+            identifiers = [pack["id"] for pack in definitions["animationPacks"]]
+            if args.animations_action == "list":
+                print("\n".join(identifiers))
+                return 0
+            if args.animations_action == "get":
+                print(hyprland_appearance().animation_pack(config, definitions)["id"])
+                return 0
+            if args.value not in identifiers:
+                raise SystemExit(f"Unknown animation pack: {args.value}. Available: {', '.join(identifiers)}")
+            shell["animationPack"] = args.value
+            write_config(config)
+            hyprland_appearance().sync(config, root_dir())
+            print(args.value)
+            return 0
+        current = hyprland_appearance().window_animations(config)
+        if args.animations_action == "get":
+            print("on" if current else "off")
+            return 0
+        apply_window_setting(config, "windowAnimations", args.value == "on")
+        print(args.value)
+    return 0
+
+
+def apply_bar_command(args):
+    config = configuration()
+    state = bar_state(config)
+    if args.bar_command == "get":
+        print(json.dumps(state, indent=2))
+        return 0
+    if args.bar_command == "reset":
+        save_bar(config, copy.deepcopy(BAR_DEFAULTS))
+        print("reset")
+        return 0
+    if args.bar_command == "layout":
+        if args.bar_action == "reset":
+            state["layout"] = copy.deepcopy(BAR_LAYOUT_DEFAULTS)
+            save_bar(config, state)
+            print("reset")
+            return 0
+        print(json.dumps(state["layout"], indent=2))
+        return 0
+    if args.bar_command == "item":
+        if args.bar_action == "move":
+            state["layout"] = move_in_layout(state["layout"], args.name, args.zone, args.index)
+            save_bar(config, state)
+            print(f"{args.name}\t{args.zone}\t{state['layout'][args.zone].index(args.name)}")
+            return 0
+        if args.bar_action == "list":
+            for name in BAR_ITEMS:
+                print(f"{name}\t{'on' if state['items'][name] else 'off'}")
+            return 0
+        state["items"][args.name] = args.state == "on"
+        save_bar(config, state)
+        print(f"{args.name}\t{args.state}")
+        return 0
+    key = {"edge": "edge", "align": "align", "fill": "fill", "length": "lengthPreset", "thickness": "thicknessPreset", "margin": "marginPreset"}[args.bar_command]
+    if args.bar_action == "get":
+        value = state[key]
+        print("on" if value is True else "off" if value is False else value)
+        return 0
+    state[key] = args.value == "on" if key == "fill" else args.value
+    save_bar(config, state)
+    print(args.value)
+    return 0
+
+
+@contextlib.contextmanager
+def layout_lock():
+    path = hyprland_appearance().cache_dir() / "state/layout.lock"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(handle, fcntl.LOCK_UN)
+
+
+def layout_command(args):
+    backend = hyprland_appearance()
+    if args.layout_command == "get":
+        print(backend.layout(configuration()))
+        return 0
+    with layout_lock():
+        config = configuration()
+        if args.layout_command == "toggle":
+            target = "dwindle" if backend.layout(config) == "scrolling" else "scrolling"
+        else:
+            target = args.layout
+        previous = backend.layout(config)
+        if backend.set_layout(config, target):
+            write_config(config)
+        backend.sync_layout(config)
+    if previous != target and os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        try:
+            subprocess.run([str(root_dir() / "scripts/system/shell-ipc"), "osd", "layout", target], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5, check=False)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    print(target)
+    return 0
+
+
+def geocode(location):
+    query = urllib.parse.urlencode({"name": location, "count": 1, "language": "en", "format": "json"})
+    try:
+        with urllib.request.urlopen(f"https://geocoding-api.open-meteo.com/v1/search?{query}", timeout=10) as response:
+            result = json.load(response)
+    except (OSError, ValueError) as error:
+        raise SystemExit(f"Could not resolve weather location: {error}")
+    entries = result.get("results") or []
+    if not entries:
+        raise SystemExit(f"Weather location not found: {location}")
+    return entries[0]
+
+
+def weather_command(args):
+    config = configuration()
+    weather = config.setdefault("weather", {})
+    if args.location is None:
+        print(weather.get("location", ""))
+        return 0
+    location = args.location.strip()
+    if not location:
+        raise SystemExit("Weather location cannot be empty")
+    result = geocode(location)
+    weather["location"] = result.get("name") or location
+    weather["latitude"] = result["latitude"]
+    weather["longitude"] = result["longitude"]
+    weather["timezone"] = result.get("timezone") or "auto"
+    write_config(config)
+    ipc("shell", "refreshWeather")
+    print(weather["location"])
+    return 0
+
+
+def migrate_command(args):
+    defaults = default_config()
+    existing = read_json(Path(args.existing), required=False) if args.existing else None
+    definitions = preset_definitions()
+    if existing and definitions is not None and "legacy" in definitions:
+        hyprland_appearance().migrate_presets(existing, definitions)
+    config = merge_defaults(defaults, existing or {})
+    if not existing or "keyboard" not in existing:
+        try:
+            config["keyboard"] = keyboard_backend().capture_initial_config()
+        except keyboard_backend().KeyboardError:
+            config["keyboard"] = {"default": None, "devices": {}}
+    if existing and "language" not in existing:
+        config["language"] = "pt-BR"
+    elif not existing:
+        config["language"] = args.language
+    elif existing.get("language") not in SUPPORTED_LANGUAGES:
+        config["language"] = "en"
+    configure_default_paths(config, config["language"], existing)
+    existing_appearance = existing.get("appearance", {}) if existing else {}
+    if "whiteTemperature" not in existing_appearance and existing_appearance.get("warmWhite") is True:
+        config.setdefault("appearance", {})["whiteTemperature"] = 4
+    config.setdefault("appearance", {}).pop("warmWhite", None)
+    write_config(config)
+    keyboard_backend().render_config(config)
+    return 0
+
+
+FORMER_NAME = "hypr" + "ism"
+
+
+def replace_link(source, destination):
+    temporary = destination.with_name(f".{destination.name}.{os.getpid()}")
+    temporary.symlink_to(source)
+    os.replace(temporary, destination)
+
+
+def create_link(source, destination):
+    if destination.is_symlink():
+        target = os.readlink(destination)
+        try:
+            resolves = destination.resolve() == source.resolve()
+        except OSError:
+            resolves = False
+        if resolves and target == str(source):
+            return "unchanged"
+        if (resolves or not destination.exists()) and FORMER_NAME in target:
+            replace_link(source, destination)
+            return "created"
+        return "unchanged" if resolves else "preserved"
+    if destination.exists():
+        return "preserved"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.symlink_to(source)
+    return "created"
+
+
+def init_command(args):
+    root = root_dir()
+    migration = root / "scripts/system/migrate-legacy"
+    if migration.is_file() and subprocess.run([str(migration), "--quiet"], check=False).returncode != 0:
+        raise SystemExit("Migrating the previous installation failed; nothing was changed afterwards")
+    destination = config_path()
+    existing = read_json(destination, required=False)
+    config = merge_defaults(default_config(), existing or {})
+    if not existing or "keyboard" not in existing:
+        try:
+            config["keyboard"] = keyboard_backend().capture_initial_config()
+        except keyboard_backend().KeyboardError:
+            config["keyboard"] = {"default": None, "devices": {}}
+    if existing:
+        if existing.get("language") not in SUPPORTED_LANGUAGES:
+            config["language"] = "en"
+    else:
+        config["language"] = args.language
+    configure_default_paths(config, config["language"], existing)
+    write_config(config, destination)
+    keyboard_backend().render_config(config)
+
+    home = Path.home()
+    cache = Path(os.environ.get("XDG_CACHE_HOME", home / ".cache")) / "atomsk/theme"
+    xdg_config = Path(os.environ.get("XDG_CONFIG_HOME", home / ".config"))
+    links = (
+        (root / "config/hypr", xdg_config / "hypr"),
+        (root / "config/quickshell", xdg_config / "quickshell/default"),
+        (root / "config/quickshell", xdg_config / "quickshell/atomsk"),
+        (root / "config/foot/foot.ini", xdg_config / "foot/foot.ini"),
+        (root / "config/kitty/kitty.conf", xdg_config / "kitty/kitty.conf"),
+        (cache / "fastfetch/config.jsonc", xdg_config / "fastfetch/config.jsonc"),
+        (root / "config/fastfetch/images/archlinux.svg", xdg_config / "fastfetch/images/archlinux-source.svg"),
+        (cache / "gtk-3.0/settings.ini", xdg_config / "gtk-3.0/settings.ini"),
+        (cache / "gtk-4.0/settings.ini", xdg_config / "gtk-4.0/settings.ini"),
+        (cache / "gtk-2.0/gtkrc", home / ".gtkrc-2.0"),
+        (root / "config/qt5ct/qt5ct.conf", xdg_config / "qt5ct/qt5ct.conf"),
+        (root / "config/qt6ct/qt6ct.conf", xdg_config / "qt6ct/qt6ct.conf"),
+        (root / "config/Kvantum/kvantum.kvconfig", xdg_config / "Kvantum/kvantum.kvconfig"),
+        (root / "config/environment.d/90-atomsk.conf", xdg_config / "environment.d/90-atomsk.conf"),
+        (root / "config/systemd/user/atomsk-hyprsunset.service", xdg_config / "systemd/user/atomsk-hyprsunset.service"),
+        (cache / "starship.toml", xdg_config / "starship.toml"),
+        (cache / "tmux.conf", xdg_config / "tmux/theme.conf"),
+        (cache / "zathura/zathurarc", xdg_config / "zathura/zathurarc"),
+        (root / "config/applications/atomsk-keyboard-setup.desktop", home / ".local/share/applications/atomsk-keyboard-setup.desktop"),
+        (root / "config/applications/atomsk-screenshot.desktop", home / ".local/share/applications/atomsk-screenshot.desktop"),
+    )
+    created = 0
+    preserved = 0
+    for source, target in links:
+        result = create_link(source, target)
+        created += result == "created"
+        preserved += result == "preserved"
+
+    wallpaper_dir = Path(config.get("paths", {}).get("wallpapers", "~/Pictures/Wallpapers")).expanduser()
+    screenshot_dir = Path(config.get("paths", {}).get("screenshots", "~/Pictures/Screenshots")).expanduser()
+    recording_dir = Path(config.get("paths", {}).get("recordings", "~/Videos/Recordings")).expanduser()
+    wallpaper_dir.mkdir(parents=True, exist_ok=True)
+    screenshot_dir.mkdir(parents=True, exist_ok=True)
+    recording_dir.mkdir(parents=True, exist_ok=True)
+    for source in sorted((root / "wallpapers").glob("*.png")):
+        target = wallpaper_dir / source.name
+        if not target.exists():
+            shutil.copyfile(source, target)
+
+    if os.environ.get("ATOMSK_SKIP_SERVICE_ENABLE") != "1" and shutil.which("systemctl"):
+        subprocess.run(["systemctl", "--user", "daemon-reload"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+        subprocess.run(["systemctl", "--user", "enable", "hyprpolkitagent.service"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+
+    print(f"runtime\t{root}")
+    print(f"config\t{destination}")
+    print(f"links\t{created} created, {preserved} preserved")
+    return 0
+
+
+class TerminalUI:
+    def __init__(self):
+        self.input = sys.stdin.fileno()
+        self.output = sys.stdout.fileno()
+        self.previous = None
+
+    def __enter__(self):
+        if not os.isatty(self.input) or not os.isatty(self.output):
+            raise SystemExit("Keyboard setup requires an interactive terminal")
+        self.previous = termios.tcgetattr(self.input)
+        tty.setcbreak(self.input)
+        os.write(self.output, b"\033[?25l")
+        return self
+
+    def __exit__(self, kind, value, traceback):
+        if self.previous is not None:
+            termios.tcsetattr(self.input, termios.TCSADRAIN, self.previous)
+        os.write(self.output, b"\033[?25h\033[0m\n")
+
+    def draw(self, lines):
+        content = "\033[2J\033[H" + "\n".join(lines)
+        os.write(self.output, content.encode("utf-8", errors="replace"))
+
+    def key(self):
+        value = os.read(self.input, 1)
+        if value == b"\x1b":
+            ready, _, _ = select.select([self.input], [], [], 0.035)
+            if not ready:
+                return "escape"
+            sequence = os.read(self.input, 2)
+            return {b"[A": "up", b"[B": "down", b"[C": "right", b"[D": "left"}.get(sequence, "escape")
+        if value in (b"\r", b"\n"):
+            return "enter"
+        if value == b"\x03":
+            raise KeyboardInterrupt
+        if value and value[0] >= 0xC0:
+            length = 1
+            if value[0] & 0xF0 == 0xE0:
+                length = 2
+            elif value[0] & 0xF8 == 0xF0:
+                length = 3
+            value += os.read(self.input, length)
+        return value.decode("utf-8", errors="ignore")
+
+    def choose(self, title, entries, footer, selected=0):
+        while True:
+            lines = [title, ""]
+            height = shutil.get_terminal_size((80, 24)).lines
+            available = max(4, height - len(title.splitlines()) - 4)
+            start = selected
+            used = len(entries[selected]) + 1
+            while start > 0 and used + len(entries[start - 1]) + 1 <= available:
+                start -= 1
+                used += len(entries[start]) + 1
+            end = selected + 1
+            while end < len(entries) and used + len(entries[end]) + 1 <= available:
+                used += len(entries[end]) + 1
+                end += 1
+            if start > 0:
+                lines.append("  ↑ …")
+            for index in range(start, end):
+                entry = entries[index]
+                prefix = "›" if index == selected else " "
+                lines.append(f"{prefix} {entry[0]}")
+                lines.extend(f"  {line}" for line in entry[1:])
+                lines.append("")
+            if end < len(entries):
+                lines.append("  ↓ …")
+            lines.append(footer)
+            self.draw(lines)
+            key = self.key()
+            if key in ("up", "left"):
+                selected = max(0, selected - 1)
+            elif key in ("down", "right"):
+                selected = min(len(entries) - 1, selected + 1)
+            elif key == "enter":
+                return selected
+            elif key == "escape":
+                return None
+
+    def preview(self, lines):
+        self.draw(lines)
+        os.write(self.output, b"\033[?25h")
+        try:
+            while True:
+                key = self.key()
+                if key in ("enter", "escape"):
+                    return key
+                if key in ("up", "down", "left", "right"):
+                    continue
+                if key in ("\x7f", "\b"):
+                    os.write(self.output, b"\b \b")
+                elif key and key.isprintable():
+                    os.write(self.output, key.encode("utf-8"))
+        finally:
+            os.write(self.output, b"\033[?25l")
+
+
+def keyboard_label(catalog, item):
+    classification = {
+        "internal": tr(catalog, "keyboard.builtIn"),
+        "external": tr(catalog, "keyboard.external"),
+        "keyboard": tr(catalog, "keyboard.device"),
+    }[item["classification"]]
+    current = item.get("keymap") or format_layout(item)
+    return (classification, item["name"], tr(catalog, "keyboard.current", value=current))
+
+
+def format_layout(value):
+    if not value:
+        return "—"
+    layout = value.get("layout", "")
+    variant = value.get("variant", "")
+    return f"{layout} / {variant}" if variant else layout
+
+
+def preset_entries(catalog, backend, include_more=True):
+    names = {
+        "system": "keyboard.preset.system",
+        "us": "keyboard.preset.us",
+        "us-intl": "keyboard.preset.usIntl",
+        "br-abnt2": "keyboard.preset.brAbnt2",
+        "pt": "keyboard.preset.portuguese",
+        "es": "keyboard.preset.spanish",
+        "de": "keyboard.preset.german",
+        "fr": "keyboard.preset.french",
+    }
+    entries = [(name, tr(catalog, key)) for name, key in names.items()]
+    if include_more:
+        entries.append(("more", tr(catalog, "keyboard.moreLayouts")))
+    return entries
+
+
+def persist_keyboard(config, backend, targets, value, system_selection=False):
+    original = copy.deepcopy(config)
+    keyboard = config.setdefault("keyboard", {"default": None, "devices": {}})
+    devices = keyboard.setdefault("devices", {})
+    for target in targets:
+        if system_selection:
+            devices.pop(target, None)
+        else:
+            devices[target] = {"layout": value["layout"], "variant": value.get("variant", "")}
+    try:
+        write_config(config)
+        backend.render_config(config)
+    except Exception:
+        config.clear()
+        config.update(original)
+        write_config(original)
+        backend.render_config(original)
+        raise
+
+
+def persist_keyboard_default(config, backend, value, system_selection=False):
+    original = copy.deepcopy(config)
+    keyboard = config.setdefault("keyboard", {"default": None, "devices": {}})
+    keyboard["default"] = None if system_selection else value
+    try:
+        write_config(config)
+        backend.render_config(config)
+    except Exception:
+        config.clear()
+        config.update(original)
+        write_config(original)
+        backend.render_config(original)
+        raise
+
+
+def keyboard_setup(args):
+    backend = keyboard_backend()
+    catalog = translations()
+    try:
+        devices = backend.discover_devices()
+    except backend.KeyboardError as error:
+        raise SystemExit(str(error))
+    if not devices:
+        raise SystemExit(tr(catalog, "keyboard.noDevices"))
+    config = configuration()
+    footer = tr(catalog, "keyboard.navigation")
+    with TerminalUI() as terminal:
+        while True:
+            entries = [keyboard_label(catalog, item) for item in devices]
+            selected = terminal.choose(
+                tr(catalog, "keyboard.setupTitle") + "\n" + tr(catalog, "keyboard.detectedCount", count=len(devices)),
+                entries,
+                footer,
+            )
+            if selected is None:
+                return 0
+            device = devices[selected]
+            presets = preset_entries(catalog, backend)
+            preset_index = terminal.choose(
+                tr(catalog, "keyboard.configure", name=device["name"]),
+                [(label,) for _, label in presets],
+                footer,
+            )
+            if preset_index is None:
+                continue
+            preset, label = presets[preset_index]
+            if preset == "more":
+                layouts = backend.installed_layouts()
+                if not layouts:
+                    terminal.draw([tr(catalog, "keyboard.noLayouts"), "", tr(catalog, "keyboard.enterBack")])
+                    while terminal.key() not in ("enter", "escape"):
+                        pass
+                    continue
+                layout_index = terminal.choose(
+                    tr(catalog, "keyboard.moreLayouts"),
+                    [(item["name"], item["layout"]) for item in layouts],
+                    footer,
+                )
+                if layout_index is None:
+                    continue
+                selected_layout = layouts[layout_index]
+                preset = selected_layout["preset"]
+                label = selected_layout["name"]
+            applied = []
+            previous = {}
+            try:
+                candidate = backend.preset_value(preset)
+                previous = {item["id"]: {"layout": item["layout"], "variant": item["variant"]} for item in device["interfaces"]}
+                for identifier in device["ids"]:
+                    backend.apply_device(identifier, candidate)
+                    applied.append(identifier)
+            except backend.KeyboardError as error:
+                for identifier in applied:
+                    try:
+                        backend.apply_device(identifier, previous[identifier])
+                    except backend.KeyboardError:
+                        pass
+                terminal.draw([tr(catalog, "keyboard.applyFailed"), "", str(error), "", tr(catalog, "keyboard.enterBack")])
+                while terminal.key() not in ("enter", "escape"):
+                    pass
+                continue
+            confirmed = False
+            try:
+                key = terminal.preview([
+                    tr(catalog, "keyboard.previewApplied", preset=label),
+                    "",
+                    tr(catalog, "keyboard.testPrompt"),
+                    "",
+                    tr(catalog, "keyboard.previewActions"),
+                    "",
+                    "> ",
+                ])
+                if key == "enter":
+                    persist_keyboard(config, backend, device["ids"], candidate, preset == "system")
+                    confirmed = True
+                    device["layout"] = candidate["layout"]
+                    device["variant"] = candidate.get("variant", "")
+                    device["keymap"] = label
+            finally:
+                if not confirmed:
+                    for identifier in device["ids"]:
+                        try:
+                            backend.apply_device(identifier, previous[identifier])
+                        except backend.KeyboardError:
+                            pass
+
+
+def keyboard_devices(args):
+    backend = keyboard_backend()
+    try:
+        devices = backend.discover_devices(include_auxiliary=args.all)
+    except backend.KeyboardError as error:
+        raise SystemExit(str(error))
+    config = configuration()
+    values = []
+    for device in devices:
+        effective, source = backend.effective_value(config, device)
+        values.append({**device, "effective": effective, "source": source})
+    if args.json:
+        print(json.dumps(values, ensure_ascii=False, indent=2))
+        return 0
+    for item in values:
+        print(f"{item['classification']}\t{item['id']}")
+        print(f"  name\t{item['name']}")
+        print(f"  runtime\t{format_layout(item)}")
+        print(f"  effective\t{format_layout(item['effective'])}")
+        print(f"  source\t{item['source']}")
+    return 0
+
+
+def keyboard_get(args):
+    backend = keyboard_backend()
+    config = configuration()
+    keyboard = config.get("keyboard", {})
+    default = keyboard.get("default")
+    system = backend.system_layout()
+    print(f"system\t{format_layout(system)}")
+    print(f"default\t{format_layout(default) if default else 'system'}")
+    for name, value in sorted(keyboard.get("devices", {}).items()):
+        print(f"device\t{name}\t{format_layout(value)}")
+    return 0
+
+
+def keyboard_set(args):
+    backend = keyboard_backend()
+    config = configuration()
+    try:
+        value = backend.preset_value(args.preset, args.variant)
+        devices = backend.discover_devices(include_auxiliary=True) if args.target != "default" else []
+        try:
+            targets = backend.targets_for(devices, args.target)
+        except backend.KeyboardError:
+            configured = config.get("keyboard", {}).get("devices", {})
+            if args.preset == "system" and args.target in configured:
+                targets = [args.target]
+            else:
+                raise
+        if args.target == "default":
+            current_default = config.get("keyboard", {}).get("default") or backend.system_layout()
+            backend.apply_default(value)
+            try:
+                persist_keyboard_default(config, backend, value, args.preset == "system")
+            except Exception:
+                if current_default:
+                    try:
+                        backend.apply_default(current_default)
+                    except backend.KeyboardError:
+                        pass
+                raise
+        else:
+            if not targets:
+                raise backend.KeyboardError(f"No keyboards matched target: {args.target}")
+            previous = {
+                interface["id"]: {"layout": interface["layout"], "variant": interface["variant"]}
+                for item in devices for interface in item["interfaces"] if interface["id"] in targets
+            }
+            applied = []
+            try:
+                for target in targets:
+                    if target in previous:
+                        backend.apply_device(target, value)
+                        applied.append(target)
+                persist_keyboard(config, backend, targets, value, args.preset == "system")
+            except Exception:
+                for target in applied:
+                    try:
+                        backend.apply_device(target, previous[target])
+                    except backend.KeyboardError:
+                        pass
+                raise
+    except backend.KeyboardError as error:
+        raise SystemExit(str(error))
+    print(format_layout(value))
+    return 0
+
+
+def keyboard_command(args):
+    if args.keyboard_command == "setup":
+        return keyboard_setup(args)
+    if args.keyboard_command == "devices":
+        return keyboard_devices(args)
+    if args.keyboard_command == "get":
+        return keyboard_get(args)
+    return keyboard_set(args)
+
+
+def add_widget_target(parser):
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("widget", nargs="?", choices=WIDGETS)
+    target.add_argument("--all", action="store_true")
+
+
+def parser():
+    result = argparse.ArgumentParser(prog="atomsk-shell", description="Configure and control Atomsk Shell")
+    result.add_argument("-v", "-V", "--version", action=VersionAction, help="print the installed Atomsk Shell version and exit")
+    commands = result.add_subparsers(dest="command", required=True)
+
+    initialize = commands.add_parser("init", help="initialize user configuration for a packaged installation")
+    initialize.add_argument("--lang", choices=SUPPORTED_LANGUAGES, default="en", dest="language")
+
+    widgets = commands.add_parser("widgets", help="manage desktop widgets")
+    widget_commands = widgets.add_subparsers(dest="widget_command", required=True)
+    widget_commands.add_parser("list", help="list widget state")
+    for action in ("enable", "disable", "toggle"):
+        add_widget_target(widget_commands.add_parser(action, help=f"{action} desktop widgets"))
+    widget_move = widget_commands.add_parser("move", help="place a desktop widget in a column")
+    widget_move.add_argument("widget", choices=WIDGETS)
+    widget_move.add_argument("--column", type=int, choices=(1, 2), required=True)
+    widget_move.add_argument("--index", type=int)
+    widget_layout = widget_commands.add_parser("layout", help="inspect or restore the order of the desktop widgets")
+    widget_layout_commands = widget_layout.add_subparsers(dest="layout_action", required=True)
+    widget_layout_commands.add_parser("get", help="print the widgets of each column")
+    widget_layout_commands.add_parser("reset", help="restore the default columns")
+
+    lockscreen = commands.add_parser("lockscreen", help="request the lock screen and manage its widgets")
+    lockscreen_commands = lockscreen.add_subparsers(dest="lockscreen_command", required=True)
+    lockscreen_commands.add_parser("lock", help="lock the session with the Quickshell lock screen")
+    lockscreen_commands.add_parser("status", help="print the non-sensitive lock state")
+    lockscreen_widgets = lockscreen_commands.add_parser("widgets", help="manage widgets shown on the lock screen")
+    lockscreen_widget_commands = lockscreen_widgets.add_subparsers(dest="lockscreen_widget_command", required=True)
+    lockscreen_widget_commands.add_parser("list", help="list lock screen widget state")
+    for action in ("enable", "disable"):
+        target = lockscreen_widget_commands.add_parser(action, help=f"{action} lock screen widgets").add_mutually_exclusive_group(required=True)
+        target.add_argument("widget", nargs="?")
+        target.add_argument("--all", action="store_true")
+    lockscreen_widget_commands.add_parser("reset", help="restore the default lock screen widgets")
+
+    weather = commands.add_parser("weather", help="manage weather settings")
+    weather_commands = weather.add_subparsers(dest="weather_command", required=True)
+    location = weather_commands.add_parser("location", help="get or set the weather location")
+    location.add_argument("location", nargs="?")
+
+    language = commands.add_parser("language", help="get or set the interface language")
+    language_commands = language.add_subparsers(dest="language_command")
+    language_set = language_commands.add_parser("set", help="set the interface language")
+    language_set.add_argument("locale", choices=SUPPORTED_LANGUAGES)
+
+    theme = commands.add_parser("theme", help="manage light and dark appearance")
+    theme_commands = theme.add_subparsers(dest="theme_command", required=True)
+    theme_commands.add_parser("get", help="print the active appearance")
+    theme_set = theme_commands.add_parser("set", help="set the appearance and disable scheduling")
+    theme_set.add_argument("mode", choices=THEME_MODES)
+    theme_commands.add_parser("toggle", help="toggle the appearance and disable scheduling")
+    palette = theme_commands.add_parser("palette", help="select the wallpaper palette or a preset theme")
+    palette_commands = palette.add_subparsers(dest="palette_command", required=True)
+    palette_commands.add_parser("get", help="print the selected palette")
+    palette_set = palette_commands.add_parser("set", help="select a palette and regenerate the theme")
+    palette_set.add_argument("palette", choices=palette_names())
+    temperature = theme_commands.add_parser("temperature", help="manage the light palette temperature")
+    temperature_commands = temperature.add_subparsers(dest="temperature_command", required=True)
+    temperature_commands.add_parser("get", help="print the temperature level")
+    temperature_set = temperature_commands.add_parser("set", help="set the temperature level")
+    temperature_set.add_argument("level", type=int, choices=range(PRESET_LEVELS))
+    surface_opacity = theme_commands.add_parser("surface-opacity", help="select shell surface opacity")
+    surface_commands = surface_opacity.add_subparsers(dest="surface_command", required=True)
+    surface_set = surface_commands.add_parser("set", help="set a surface opacity preset")
+    surface_set.add_argument("level", type=int, choices=range(PRESET_LEVELS))
+    radius = theme_commands.add_parser("radius", help="select shell corner radius")
+    radius_commands = radius.add_subparsers(dest="radius_command", required=True)
+    radius_set = radius_commands.add_parser("set", help="set a corner radius preset")
+    radius_set.add_argument("level", type=int, choices=range(PRESET_LEVELS))
+    blur = theme_commands.add_parser("blur", help="select compositor blur")
+    blur_commands = blur.add_subparsers(dest="blur_command", required=True)
+    blur_set = blur_commands.add_parser("set", help="set a blur preset")
+    blur_set.add_argument("level", type=int, choices=range(PRESET_LEVELS))
+    theme_commands.add_parser("sync", help="apply persisted compositor theme settings")
+    theme_commands.add_parser("reset", help="restore theme settings defaults")
+    schedule = theme_commands.add_parser("schedule", help="manage automatic appearance switching")
+    schedule_commands = schedule.add_subparsers(dest="schedule_command", required=True)
+    schedule_commands.add_parser("get", help="print schedule state and boundaries")
+    schedule_set = schedule_commands.add_parser("set", help="set light and dark start times")
+    schedule_set.add_argument("light_start", type=parse_time)
+    schedule_set.add_argument("dark_start", type=parse_time)
+    schedule_state = schedule_set.add_mutually_exclusive_group()
+    schedule_state.add_argument("--enable", action="store_const", const=True, dest="enabled")
+    schedule_state.add_argument("--disable", action="store_const", const=False, dest="enabled")
+    schedule_commands.add_parser("enable", help="enable and apply the schedule")
+    schedule_commands.add_parser("disable", help="disable the schedule")
+
+    settings = commands.add_parser("settings", help="manage the shell settings")
+    settings_commands = settings.add_subparsers(dest="settings_command", required=True)
+    settings_commands.add_parser("reset", help="restore the theme, bar and desktop widget settings to their defaults")
+    settings_commands.add_parser("migrate", help="convert saved preset levels from an older version of the settings")
+
+    gaps = commands.add_parser("gaps", help="manage the gaps between windows")
+    gaps_commands = gaps.add_subparsers(dest="gaps_command", required=True)
+    gaps_commands.add_parser("get", help="print the gap preset")
+    gaps_set = gaps_commands.add_parser("set", help="set the gap preset, from none to large")
+    gaps_set.add_argument("level", type=int, choices=range(PRESET_LEVELS))
+
+    borders = commands.add_parser("borders", help="manage the window border size")
+    borders_commands = borders.add_subparsers(dest="borders_command", required=True)
+    borders_commands.add_parser("get", help="print the border preset")
+    borders_set = borders_commands.add_parser("set", help="set the border preset, from none to thick")
+    borders_set.add_argument("level", type=int, choices=range(PRESET_LEVELS))
+
+    shadows = commands.add_parser("shadows", help="manage window and bar shadows")
+    shadows_commands = shadows.add_subparsers(dest="shadows_command", required=True)
+    for name, help_text, kind, choices in (
+        ("windows", "Hyprland window shadows", str, ("on", "off")),
+        ("bar", "shadow under the bar and its panels", str, ("on", "off")),
+        ("spread", "how far every shadow spreads, from tight to wide", int, range(PRESET_LEVELS)),
+    ):
+        group = shadows_commands.add_parser(name, help=help_text)
+        group_commands = group.add_subparsers(dest="shadows_action", required=True)
+        group_commands.add_parser("get", help=f"print the {name} setting")
+        group_set = group_commands.add_parser("set", help=f"set the {name} setting")
+        group_set.add_argument("value", type=kind, choices=choices)
+
+    animations = commands.add_parser("animations", help="manage shell and window animations")
+    animations_commands = animations.add_subparsers(dest="animations_command", required=True)
+    for name, help_text, kind, choices in (
+        ("speed", "animation speed preset for the shell and Hyprland: off, fast, default or relaxed", int, range(BAR_PRESET_LEVELS)),
+        ("windows", "Hyprland window animations", str, ("on", "off")),
+    ):
+        group = animations_commands.add_parser(name, help=help_text)
+        group_commands = group.add_subparsers(dest="animations_action", required=True)
+        group_commands.add_parser("get", help=f"print the {name} setting")
+        group_set = group_commands.add_parser("set", help=f"set the {name} setting")
+        group_set.add_argument("value", type=kind, choices=choices)
+    pack = animations_commands.add_parser("pack", help="animation pack applied to the shell and Hyprland")
+    pack_commands = pack.add_subparsers(dest="animations_action", required=True)
+    pack_commands.add_parser("get", help="print the active animation pack")
+    pack_commands.add_parser("list", help="print the available animation packs")
+    pack_set = pack_commands.add_parser("set", help="choose the animation pack")
+    pack_set.add_argument("value", type=str)
+
+    bar = commands.add_parser("bar", help="configure the shell bar")
+    bar_commands = bar.add_subparsers(dest="bar_command", required=True)
+    bar_commands.add_parser("get", help="print the bar configuration")
+    bar_commands.add_parser("reset", help="restore the default bar")
+    for name, help_text, choices, kind in (
+        ("edge", "screen edge that holds the bar", BAR_EDGES, str),
+        ("align", "bar alignment along the edge", BAR_ALIGNMENTS, str),
+        ("fill", "stretch the bar across the whole edge", ("on", "off"), str),
+        ("length", "bar length preset along the edge", range(BAR_PRESET_LEVELS), int),
+        ("thickness", "bar thickness preset", range(BAR_PRESET_LEVELS), int),
+        ("margin", "gap between the bar and the screen edge", range(BAR_PRESET_LEVELS), int),
+    ):
+        setting = bar_commands.add_parser(name, help=help_text)
+        setting_commands = setting.add_subparsers(dest="bar_action", required=True)
+        setting_commands.add_parser("get", help=f"print the {name} setting")
+        setting_set = setting_commands.add_parser("set", help=f"set the {name} setting")
+        setting_set.add_argument("value", type=kind, choices=choices)
+    bar_items = bar_commands.add_parser("item", help="choose which elements the bar shows")
+    bar_item_commands = bar_items.add_subparsers(dest="bar_action", required=True)
+    bar_item_commands.add_parser("list", help="list bar elements and their state")
+    bar_item_set = bar_item_commands.add_parser("set", help="show or hide a bar element")
+    bar_item_set.add_argument("name", choices=BAR_ITEMS)
+    bar_item_set.add_argument("state", choices=("on", "off"))
+    bar_item_move = bar_item_commands.add_parser("move", help="place a bar element in a zone")
+    bar_item_move.add_argument("name", choices=BAR_ITEMS)
+    bar_item_move.add_argument("--zone", choices=BAR_ZONES, required=True)
+    bar_item_move.add_argument("--index", type=int)
+    bar_layout = bar_commands.add_parser("layout", help="inspect or restore the order of the bar elements")
+    bar_layout_commands = bar_layout.add_subparsers(dest="bar_action", required=True)
+    bar_layout_commands.add_parser("get", help="print the elements of each zone")
+    bar_layout_commands.add_parser("reset", help="restore the default order")
+
+    layout = commands.add_parser("layout", help="manage the tiling layout of normal workspaces")
+    layout_commands = layout.add_subparsers(dest="layout_command", required=True)
+    layout_commands.add_parser("get", help="print the selected layout")
+    layout_set = layout_commands.add_parser("set", help="select a layout")
+    layout_set.add_argument("layout", choices=("scrolling", "dwindle"))
+    layout_commands.add_parser("toggle", help="switch between the scrolling and dwindle layouts")
+
+    keyboard = commands.add_parser("keyboard", help="inspect and configure keyboards")
+    keyboard_commands = keyboard.add_subparsers(dest="keyboard_command", required=True)
+    keyboard_commands.add_parser("setup", help="open the arrow-key keyboard setup")
+    keyboard_devices_parser = keyboard_commands.add_parser("devices", help="list detected keyboards")
+    keyboard_devices_parser.add_argument("--json", action="store_true", help="print structured JSON")
+    keyboard_devices_parser.add_argument("--all", action="store_true", help="include auxiliary HID keyboard interfaces")
+    keyboard_commands.add_parser("get", help="print system defaults and Atomsk Shell overrides")
+    keyboard_set_parser = keyboard_commands.add_parser("set", help="set a keyboard preset")
+    keyboard_set_parser.add_argument("target", help="device ID, default, built-in, external, or all")
+    keyboard_set_parser.add_argument("preset", help="system, common preset, or xkb:LAYOUT")
+    keyboard_set_parser.add_argument("--variant", default=None, help="XKB variant for xkb:LAYOUT")
+
+    services = commands.add_parser("services", help="manage units monitored by the Services widget")
+    services_commands = services.add_subparsers(dest="services_command", required=True)
+    services_list_parser = services_commands.add_parser("list", help="list monitored units and their state")
+    services_list_parser.add_argument("--json", action="store_true", help="print structured JSON")
+    for action in ("add", "remove"):
+        service_parser = services_commands.add_parser(action, help=f"{action} a monitored unit")
+        service_parser.add_argument("unit", help="systemd unit; names without a suffix use .service")
+        service_parser.add_argument("--user", action="store_true", help="use the user service manager")
+
+    wallpaper = commands.add_parser("wallpaper", help="manage wallpapers")
+    wallpaper_commands = wallpaper.add_subparsers(dest="wallpaper_command", required=True)
+    for action in ("random", "current", "list"):
+        wallpaper_commands.add_parser(action)
+    wallpaper_set = wallpaper_commands.add_parser("set")
+    wallpaper_set.add_argument("image")
+
+    screenshot = commands.add_parser("screenshot", help="capture and edit the screen")
+    screenshot.add_argument("mode", choices=("region", "window", "monitor", "full"))
+    commands.add_parser("color", help="pick a screen color")
+    commands.add_parser("lock", help="lock the session (use --hyprlock for the legacy fallback)").add_argument("--hyprlock", action="store_true", help="use Hyprlock instead of the Quickshell lock screen")
+    commands.add_parser("reload", help="reload Quickshell")
+    commands.add_parser("recording", help="open the screen recording selector")
+    power_saver = commands.add_parser("power-saver", help="manage the power saver mode")
+    power_saver.add_argument("action", choices=("status", "on", "off", "toggle", "sync"), nargs="?", default="status")
+    night_mode = commands.add_parser("night-mode", help="set the night mode")
+    night_mode.add_argument("state", choices=("on", "off", "toggle"), nargs="?", default="toggle")
+    panel = commands.add_parser("open", help="open a shell panel")
+    panel.add_argument("panel", choices=tuple(PANELS))
+
+    return result
+
+
+def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "_migrate":
+        migrate = argparse.ArgumentParser(add_help=False)
+        migrate.add_argument("--language", choices=SUPPORTED_LANGUAGES, default="en")
+        migrate.add_argument("--existing")
+        return migrate_command(migrate.parse_args(sys.argv[2:]))
+    if len(sys.argv) > 1 and sys.argv[1] == "_theme-reconcile":
+        reconcile = argparse.ArgumentParser(add_help=False)
+        reconcile.add_argument("--now", type=parse_time)
+        arguments = reconcile.parse_args(sys.argv[2:])
+        now = datetime.strptime(arguments.now, "%H:%M") if arguments.now else None
+        print(reconcile_theme(configuration(), now))
+        return 0
+    args = parser().parse_args()
+    if args.command == "init":
+        return init_command(args)
+    if args.command == "widgets":
+        return widgets_command(args)
+    if args.command == "lockscreen":
+        return lockscreen_command(args)
+    if args.command == "weather":
+        return weather_command(args)
+    if args.command == "language":
+        return language_command(args)
+    if args.command == "theme":
+        return theme_command(args)
+    if args.command == "settings":
+        return settings_command(args)
+    if args.command == "gaps":
+        return gaps_command(args)
+    if args.command == "borders":
+        return borders_command(args)
+    if args.command == "shadows":
+        return shadows_command(args)
+    if args.command == "animations":
+        return animations_command(args)
+    if args.command == "bar":
+        return bar_command(args)
+    if args.command == "layout":
+        return layout_command(args)
+    if args.command == "keyboard":
+        return keyboard_command(args)
+    if args.command == "power-saver":
+        return power_saver_command(args)
+    if args.command == "services":
+        return services_command(args)
+    if args.command == "wallpaper":
+        arguments = [args.wallpaper_command]
+        if args.wallpaper_command == "set":
+            arguments.append(args.image)
+        return internal("scripts/wallpaper", *arguments, replace=True)
+    if args.command == "screenshot":
+        return screenshot_command(args.mode)
+    if args.command == "color":
+        return internal("scripts/system/action", "color-picker", replace=True)
+    if args.command == "lock":
+        return internal("scripts/system/lock", *(("--hyprlock",) if args.hyprlock else ()), replace=True)
+    if args.command == "reload":
+        return internal("scripts/system/reload-shell", replace=True)
+    if args.command == "night-mode":
+        return internal("scripts/system/action", "night-mode", args.state, replace=True)
+    if args.command == "recording":
+        return internal("scripts/system/shell-ipc", "shell", "toggleRecording", replace=True)
+    if args.command == "open":
+        return internal("scripts/system/shell-ipc", "shell", PANELS[args.panel], replace=True)
+    return 2
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except KeyboardInterrupt:
+        raise SystemExit(130)
+    except OSError as error:
+        raise SystemExit(str(error))

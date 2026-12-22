@@ -3,15 +3,15 @@ set -Eeuo pipefail
 
 revision=6c2dc65865628bda9fdc8157a30cd5eda6fd41f9
 repository=https://github.com/vinceliuice/Colloid-gtk-theme.git
-theme_name=Colloid-Hyprism
-root_dir="${HYPRISM_ROOT:-$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../.." && pwd)}"
-cache_dir="${HYPRISM_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/hyprism}"
+theme_name=Colloid-Atomsk
+root_dir="${ATOMSK_ROOT:-$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../.." && pwd)}"
+cache_dir="${ATOMSK_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/atomsk}"
 palette="${1:-$cache_dir/theme/colloid/_color-palette-matugen.scss}"
 mode="${2:-dark}"
 [[ $mode == dark || $mode == light ]] || { printf 'Invalid GTK mode: %s\n' "$mode" >&2; exit 2; }
 color_name="${mode^}"
 installed_name="$theme_name-$color_name-Matugen"
-theme_root="${HYPRISM_COLLOID_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/themes}"
+theme_root="${ATOMSK_COLLOID_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/themes}"
 source_root="$cache_dir/colloid/source-$revision"
 source_patch="$root_dir/config/matugen/colloid-matugen.patch"
 lock_file="$cache_dir/colloid/install.lock"
@@ -58,7 +58,7 @@ activate() {
   fi
   ln -s "$(basename "$libadwaita_target")" "$candidate"
   mv -Tf "$candidate" "$libadwaita_active"
-  if [[ ${HYPRISM_SKIP_GSETTINGS:-0} != 1 ]] && command -v gsettings >/dev/null 2>&1; then
+  if [[ ${ATOMSK_SKIP_GSETTINGS:-0} != 1 ]] && command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface gtk-theme "$installed_name" >/dev/null 2>&1 || true
     gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode" >/dev/null 2>&1 || true
   fi
@@ -75,7 +75,7 @@ for variable in accent-dark bg-dark surface-container-dark grey-050 grey-950 def
 done
 
 patch_hash=$(sha256sum "$source_patch" | awk '{print $1}')
-if [[ ! -x $source_root/install.sh ]] || [[ $(git -C "$source_root" rev-parse HEAD 2>/dev/null || true) != "$revision" ]] || [[ $(cat "$source_root/.hyprism-matugen-patch" 2>/dev/null || true) != "$patch_hash" ]]; then
+if [[ ! -x $source_root/install.sh ]] || [[ $(git -C "$source_root" rev-parse HEAD 2>/dev/null || true) != "$revision" ]] || [[ $(cat "$source_root/.atomsk-matugen-patch" 2>/dev/null || true) != "$patch_hash" ]]; then
   stage='Colloid revision download'
   source_candidate=$(mktemp -d "$cache_dir/colloid/.source.XXXXXX")
   git -C "$source_candidate" init --quiet
@@ -87,7 +87,7 @@ if [[ ! -x $source_root/install.sh ]] || [[ $(git -C "$source_root" rev-parse HE
   stage='Matugen patch application'
   git -C "$source_candidate" apply --check "$source_patch"
   git -C "$source_candidate" apply "$source_patch"
-  printf '%s\n' "$patch_hash" >"$source_candidate/.hyprism-matugen-patch"
+  printf '%s\n' "$patch_hash" >"$source_candidate/.atomsk-matugen-patch"
   grep -q "matugen)" "$source_candidate/install.sh" || { printf 'The Colloid source does not contain the expected Matugen integration.\n' >&2; exit 1; }
   if [[ -e $source_root ]]; then
     previous_source=$(mktemp -d "$cache_dir/colloid/.source-anterior.XXXXXX")
@@ -102,10 +102,10 @@ fi
 
 palette_hash=$(sha256sum "$palette" | awk '{print $1}')
 active_theme="$theme_root/$installed_name"
-if [[ -s $active_theme/.hyprism-palette.sha256 ]] \
-  && [[ $(cat "$active_theme/.hyprism-palette.sha256") == "$palette_hash" ]] \
-  && [[ $(cat "$active_theme/.hyprism-patch.sha256" 2>/dev/null || true) == "$patch_hash" ]] \
-  && [[ $(cat "$active_theme/.hyprism-revision" 2>/dev/null || true) == "$revision" ]] \
+if [[ -s $active_theme/.atomsk-palette.sha256 ]] \
+  && [[ $(cat "$active_theme/.atomsk-palette.sha256") == "$palette_hash" ]] \
+  && [[ $(cat "$active_theme/.atomsk-patch.sha256" 2>/dev/null || true) == "$patch_hash" ]] \
+  && [[ $(cat "$active_theme/.atomsk-revision" 2>/dev/null || true) == "$revision" ]] \
   && [[ -s $active_theme/gtk-2.0/gtkrc ]] \
   && [[ -s $active_theme/gtk-3.0/gtk.css ]] \
   && [[ -s $active_theme/gtk-4.0/gtk.css ]] \
@@ -117,7 +117,7 @@ fi
 
 install -m 0644 "$palette" "$source_root/src/sass/_color-palette-matugen.scss"
 stage='GTK compilation preparation'
-build_root=$(mktemp -d "$theme_root/.hyprism-colloid.XXXXXX")
+build_root=$(mktemp -d "$theme_root/.atomsk-colloid.XXXXXX")
 build_dest="$build_root/themes"
 build_home="$build_root/home"
 mkdir -p "$build_dest" "$build_home/.config"
@@ -143,11 +143,11 @@ stage='GTK artifact validation'
 [[ -s $staged_theme/gtk-3.0/gtk.css ]] || { printf 'The Colloid build did not generate GTK 3.\n' >&2; exit 1; }
 [[ -s $staged_theme/gtk-4.0/gtk.css ]] || { printf 'The Colloid build did not generate GTK 4.\n' >&2; exit 1; }
 [[ -s $staged_libadwaita/gtk.css && -d $staged_libadwaita/assets ]] || { printf 'The Colloid build did not generate the fixed libadwaita theme.\n' >&2; exit 1; }
-printf '%s\n' "$palette_hash" >"$staged_theme/.hyprism-palette.sha256"
-printf '%s\n' "$patch_hash" >"$staged_theme/.hyprism-patch.sha256"
-printf '%s\n' "$revision" >"$staged_theme/.hyprism-revision"
+printf '%s\n' "$palette_hash" >"$staged_theme/.atomsk-palette.sha256"
+printf '%s\n' "$patch_hash" >"$staged_theme/.atomsk-patch.sha256"
+printf '%s\n' "$revision" >"$staged_theme/.atomsk-revision"
 
-backup_root=$(mktemp -d "$theme_root/.hyprism-colloid-anterior.XXXXXX")
+backup_root=$(mktemp -d "$theme_root/.atomsk-colloid-anterior.XXXXXX")
 stage='GTK theme publication'
 publishing=1
 for suffix in '' -hdpi -xhdpi; do

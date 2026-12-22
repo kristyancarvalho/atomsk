@@ -9,11 +9,11 @@ case "$action" in
 esac
 
 parent_runtime=${XDG_RUNTIME_DIR:-}
-dev_base="${HYPRISM_DEV_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/hyprism-dev}"
-dev_runtime="${parent_runtime:-/tmp}/hyprism-dev"
+dev_base="${ATOMSK_DEV_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/atomsk-dev}"
+dev_runtime="${parent_runtime:-/tmp}/atomsk-dev"
 pid_file="$dev_runtime/session.pid"
 log_dir="$dev_base/logs"
-verbosity=${HYPRISM_DEV_LOG:-}
+verbosity=${ATOMSK_DEV_LOG:-}
 
 alive() { [[ -n ${1:-} ]] && kill -0 -- "-$1" 2>/dev/null; }
 recorded_group() { [[ -r $pid_file ]] && cat "$pid_file" || true; }
@@ -21,7 +21,7 @@ recorded_group() { [[ -r $pid_file ]] && cat "$pid_file" || true; }
 stop_session() {
   local group
   group=$(recorded_group)
-  if alive "$group" && [[ $(ps -o args= -p "$group" 2>/dev/null) == *"hyprism-dev-session"* ]]; then
+  if alive "$group" && [[ $(ps -o args= -p "$group" 2>/dev/null) == *"atomsk-dev-session"* ]]; then
     kill -TERM -- "-$group" 2>/dev/null || true
     for _ in 1 2 3 4 5 6 7 8 9 10; do alive "$group" || break; sleep 0.5; done
     alive "$group" && kill -KILL -- "-$group" 2>/dev/null || true
@@ -60,7 +60,7 @@ parent_socket=$WAYLAND_DISPLAY
 [[ $parent_socket == /* ]] || parent_socket="$parent_runtime/$parent_socket"
 [[ -S $parent_socket ]] || { printf 'Parent Wayland socket not found: %s\n' "$parent_socket" >&2; exit 1; }
 [[ -r $root_dir/config/hypr/hyprland.lua && -r $root_dir/config/quickshell/shell.qml ]] || {
-  printf 'Not a Hyprism checkout: %s\n' "$root_dir" >&2; exit 1
+  printf 'Not an Atomsk Shell checkout: %s\n' "$root_dir" >&2; exit 1
 }
 
 group=$(recorded_group)
@@ -70,8 +70,8 @@ if alive "$group"; then
 fi
 rm -rf -- "$dev_runtime"
 
-install -d -m 0700 "$dev_runtime" "$dev_base" "$dev_base/home" "$dev_base/config/hyprism" "$dev_base/cache" "$dev_base/state" "$log_dir"
-[[ -f $dev_base/config/hyprism/user.json ]] || cp "$root_dir/config/user.json" "$dev_base/config/hyprism/user.json"
+install -d -m 0700 "$dev_runtime" "$dev_base" "$dev_base/home" "$dev_base/config/atomsk" "$dev_base/cache" "$dev_base/state" "$log_dir"
+[[ -f $dev_base/config/atomsk/user.json ]] || cp "$root_dir/config/user.json" "$dev_base/config/atomsk/user.json"
 parent_name=${parent_socket##*/}
 ln -s "$parent_socket" "$dev_runtime/$parent_name"
 for socket in pipewire-0 pulse; do
@@ -80,7 +80,7 @@ done
 
 log="$log_dir/session.log"
 : >"$log"
-printf 'Hyprism development session\n'
+printf 'Atomsk Shell development session\n'
 printf '  source:        %s\n' "$root_dir"
 printf '  hyprland:      %s\n' "$root_dir/config/hypr/hyprland.lua"
 printf '  backend:       nested on %s\n' "$parent_name"
@@ -90,12 +90,12 @@ printf '  log:           %s\n' "$log"
 printf '  build:         none required (QML and scripts run from source)\n'
 
 env_args=(
-  "HYPRISM_ROOT=$root_dir"
-  "HYPRISM_CONFIG=$dev_base/config/hyprism/user.json"
-  "HYPRISM_CACHE_DIR=$dev_base/cache/hyprism"
-  "HYPRISM_WALLPAPER_DIR=$root_dir/wallpapers"
-  "HYPRISM_QS_PATH=$root_dir/config/quickshell/shell.qml"
-  "HYPRISM_DEVELOPMENT=1"
+  "ATOMSK_ROOT=$root_dir"
+  "ATOMSK_CONFIG=$dev_base/config/atomsk/user.json"
+  "ATOMSK_CACHE_DIR=$dev_base/cache/atomsk"
+  "ATOMSK_WALLPAPER_DIR=$root_dir/wallpapers"
+  "ATOMSK_QS_PATH=$root_dir/config/quickshell/shell.qml"
+  "ATOMSK_DEVELOPMENT=1"
   "HOME=$dev_base/home"
   "XDG_CONFIG_HOME=$dev_base/config"
   "XDG_CACHE_HOME=$dev_base/cache"
@@ -121,7 +121,7 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 setsid -w env -u HYPRLAND_INSTANCE_SIGNATURE -u HYPRLAND_CMD "${env_args[@]}" \
-  bash -c 'exec -a hyprism-dev-session dbus-run-session -- Hyprland -c "$HYPRISM_ROOT/config/hypr/hyprland.lua"' >>"$log" 2>&1 &
+  bash -c 'exec -a atomsk-dev-session dbus-run-session -- Hyprland -c "$ATOMSK_ROOT/config/hypr/hyprland.lua"' >>"$log" 2>&1 &
 child=$!
 printf '%s\n' "$child" >"$pid_file"
 printf '  process group: %s\n\nClose the nested window or run "make dev-session-stop" to end the session.\n' "$child"

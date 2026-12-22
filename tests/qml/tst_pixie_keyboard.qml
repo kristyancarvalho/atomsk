@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.VirtualKeyboard
 import QtQuick.VirtualKeyboard.Settings
 import QtTest
-import HyprismPixie
+import AtomskPixie
 
 Item {
     id: root
@@ -12,7 +12,7 @@ Item {
 
     Rectangle { anchors.fill: parent; color: "#1c2030" }
     Component.onCompleted: {
-        VirtualKeyboardSettings.styleName = "hyprism"
+        VirtualKeyboardSettings.styleName = "atomsk"
         KeyboardPalette.background = "#1e2030"
     }
 
@@ -58,8 +58,8 @@ Item {
             password.forceActiveFocus()
         }
 
-        function test_style_is_hyprism() {
-            compare(VirtualKeyboardSettings.styleName, "hyprism")
+        function test_style_is_atomsk() {
+            compare(VirtualKeyboardSettings.styleName, "atomsk")
         }
 
         function test_input_panel_activates_and_is_compact() {

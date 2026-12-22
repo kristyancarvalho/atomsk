@@ -2,6 +2,8 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, GitBranch, List, Tag } from '@lucide/astro';
 import { Marked, Renderer } from 'marked';
 import Base from '../../layouts/Base.astro';
+import Button from '../../components/Button.astro';
+import Chip from '../../components/Chip.astro';
 import releases from '../../data/releases.json';
 
 export function getStaticPaths() {
@@ -17,22 +19,21 @@ renderer.html = ({ text }) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt
 const html = await new Marked({ gfm: true, renderer }).parse(release.body);
 const releaseDate = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(release.publishedAt));
 ---
-<Base title={release.title} active="releases" description={`Release notes for Hyprism ${release.version}, published ${releaseDate}.`}>
-  <article class="release-page release-single page-enter">
-    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/releases/"><List size={13} aria-hidden="true" />Release notes</a><span>/</span><span>{release.tag}</span></nav>
-    <header class="release-intro">
-      <p class="eyebrow"><Tag size={15} aria-hidden="true" /> {release.tag}{index === 0 && <span class="current-release">Latest</span>}</p>
+<Base title={release.title} active="releases" description={`Release notes for Atomsk Shell ${release.version}, published ${releaseDate}.`}>
+  <article class="release-single ui-container page-enter">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/releases/"><List size={14} aria-hidden="true" />Release notes</a><span aria-hidden="true">/</span><span>{release.tag}</span></nav>
+    <header class="release-single-head">
+      <div class="release-chips">{index === 0 && <Chip solid>Latest</Chip>}<Chip><Tag slot="icon" size={13} aria-hidden="true" />{release.tag}</Chip><Chip><CalendarDays slot="icon" size={13} aria-hidden="true" /><time datetime={release.publishedAt}>{releaseDate}</time></Chip><Chip><GitBranch slot="icon" size={13} aria-hidden="true" />{release.version}</Chip></div>
       <h1>{release.title}</h1>
-      <div class="release-facts"><span><CalendarDays size={14} aria-hidden="true" /> <time datetime={release.publishedAt}>{releaseDate}</time></span><span><GitBranch size={14} aria-hidden="true" /> {release.version}</span></div>
     </header>
     <div class="release-prose prose" set:html={html} />
     <nav class="release-links" aria-label={`${release.tag} source links`}>
-      <a href={release.url} target="_blank" rel="noreferrer">GitHub release <ArrowUpRight size={14} aria-hidden="true" /></a>
-      <a href={release.tagUrl} target="_blank" rel="noreferrer">Source tag <ArrowUpRight size={14} aria-hidden="true" /></a>
+      <Button href={release.url} external>GitHub release<ArrowUpRight slot="trailing" size={15} aria-hidden="true" /></Button>
+      <Button href={release.tagUrl} variant="tonal" external>Source tag<ArrowUpRight slot="trailing" size={15} aria-hidden="true" /></Button>
     </nav>
     <nav class="doc-pagination" aria-label="Other releases">
-      {older ? <a class="pagination-link pagination-previous" href={`/releases/${older.tag}/`}><span><ArrowLeft size={13} aria-hidden="true" />Older</span><strong>{older.title}</strong></a> : <span></span>}
-      {newer ? <a class="pagination-link pagination-next" href={`/releases/${newer.tag}/`}><span>Newer<ArrowRight size={13} aria-hidden="true" /></span><strong>{newer.title}</strong></a> : <span></span>}
+      {older ? <a class="ui-card pagination-link" href={`/releases/${older.tag}/`}><span><ArrowLeft size={14} aria-hidden="true" />Older</span><strong>{older.title}</strong></a> : <span></span>}
+      {newer ? <a class="ui-card pagination-link pagination-next" href={`/releases/${newer.tag}/`}><span>Newer<ArrowRight size={14} aria-hidden="true" /></span><strong>{newer.title}</strong></a> : <span></span>}
     </nav>
   </article>
 </Base>

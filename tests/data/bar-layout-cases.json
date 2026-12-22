@@ -1,0 +1,914 @@
+{
+  "default": {
+    "start": [
+      "workspaces",
+      "media"
+    ],
+    "center": [
+      "clock",
+      "weather"
+    ],
+    "end": [
+      "network",
+      "bluetooth",
+      "battery"
+    ]
+  },
+  "normalize": [
+    {
+      "name": "missing",
+      "input": null,
+      "expected": {
+        "start": [
+          "workspaces",
+          "media"
+        ],
+        "center": [
+          "clock",
+          "weather"
+        ],
+        "end": [
+          "network",
+          "bluetooth",
+          "battery"
+        ]
+      }
+    },
+    {
+      "name": "empty object",
+      "input": {},
+      "expected": {
+        "start": [
+          "workspaces",
+          "media"
+        ],
+        "center": [
+          "clock",
+          "weather"
+        ],
+        "end": [
+          "network",
+          "bluetooth",
+          "battery"
+        ]
+      }
+    },
+    {
+      "name": "list",
+      "input": [],
+      "expected": {
+        "start": [
+          "workspaces",
+          "media"
+        ],
+        "center": [
+          "clock",
+          "weather"
+        ],
+        "end": [
+          "network",
+          "bluetooth",
+          "battery"
+        ]
+      }
+    },
+    {
+      "name": "text zone",
+      "input": {
+        "start": "clock"
+      },
+      "expected": {
+        "start": [
+          "workspaces",
+          "media"
+        ],
+        "center": [
+          "clock",
+          "weather"
+        ],
+        "end": [
+          "network",
+          "bluetooth",
+          "battery"
+        ]
+      }
+    },
+    {
+      "name": "reordered",
+      "input": {
+        "start": [
+          "clock",
+          "workspaces"
+        ],
+        "center": [
+          "weather"
+        ],
+        "end": [
+          "battery",
+          "network"
+        ]
+      },
+      "expected": {
+        "start": [
+          "clock",
+          "workspaces",
+          "media"
+        ],
+        "center": [
+          "weather"
+        ],
+        "end": [
+          "battery",
+          "network",
+          "bluetooth"
+        ]
+      }
+    },
+    {
+      "name": "duplicates and unknown",
+      "input": {
+        "start": [
+          "media",
+          "media",
+          "nope",
+          3
+        ],
+        "center": [
+          "media",
+          "clock"
+        ],
+        "end": [
+          "clock",
+          "network"
+        ]
+      },
+      "expected": {
+        "start": [
+          "media",
+          "workspaces"
+        ],
+        "center": [
+          "clock",
+          "weather"
+        ],
+        "end": [
+          "network",
+          "bluetooth",
+          "battery"
+        ]
+      }
+    },
+    {
+      "name": "media only in the center",
+      "input": {
+        "start": [],
+        "center": [
+          "media",
+          "clock",
+          "weather"
+        ],
+        "end": []
+      },
+      "expected": {
+        "start": [
+          "workspaces",
+          "media"
+        ],
+        "center": [
+          "clock",
+          "weather"
+        ],
+        "end": [
+          "network",
+          "bluetooth",
+          "battery"
+        ]
+      }
+    }
+  ],
+  "move": [
+    {
+      "name": "within the zone",
+      "layout": {
+        "start": [
+          "workspaces",
+          "media"
+        ],
+        "center": [
+          "clock",
+          "weather"
+        ],
+        "end": [
+          "network",
+          "bluetooth",
+          "battery"
+        ]
+      },
+      "item": "workspaces",
+      "zone": "start",
+      "index": 1,
+      "expected": {
+        "start": [
+          "media",
+          "workspaces"
+        ],
+        "center": [
+          "clock",
+          "weather"
+        ],
+        "end": [
+          "network",
+          "bluetooth",
+          "battery"
+        ]
+      }
+    },
+    {
+      "name": "into the middle of another zone",
+      "layout": {
+        "start": [
+          "workspaces",
+          "media"
+        ],
+        "center": [
+          "clock",
+          "weather"
+        ],
+        "end": [
+          "network",
+          "bluetooth",
+          "battery"
+        ]
+      },
+      "item": "clock",
+      "zone": "start",
+      "index": 1,
+      "expected": {
+        "start": [
+          "workspaces",
+          "clock",
+          "media"
+        ],
+        "center": [
+          "weather"
+        ],
+        "end": [
+          "network",
+          "bluetooth",
+          "battery"
+        ]
+      }
+    },
+    {
+      "name": "appended without an index",
+      "layout": {
+        "start": [
+          "workspaces",
+          "media"
+        ],
+        "center": [
+          "clock",
+          "weather"
+        ],
+        "end": [
+          "network",
+          "bluetooth",
+          "battery"
+        ]
+      },
+      "item": "network",
+      "zone": "center",
+      "index": null,
+      "expected": {
+        "start": [
+          "workspaces",
+          "media"
+        ],
+        "center": [
+          "clock",
+          "weather",
+          "network"
+        ],
+        "end": [
+          "bluetooth",
+          "battery"
+        ]
+      }
+    },
+    {
+      "name": "media to the end",
+      "layout": {
+        "start": [
+          "workspaces",
+          "media"
+        ],
+        "center": [
+          "clock",
+          "weather"
+        ],
+        "end": [
+          "network",
+          "bluetooth",
+          "battery"
+        ]
+      },
+      "item": "media",
+      "zone": "end",
+      "index": 0,
+      "expected": {
+        "start": [
+          "workspaces"
+        ],
+        "center": [
+          "clock",
+          "weather"
+        ],
+        "end": [
+          "media",
+          "network",
+          "bluetooth",
+          "battery"
+        ]
+      }
+    },
+    {
+      "name": "index past the end",
+      "layout": {
+        "start": [
+          "workspaces",
+          "media"
+        ],
+        "center": [
+          "clock",
+          "weather"
+        ],
+        "end": [
+          "network",
+          "bluetooth",
+          "battery"
+        ]
+      },
+      "item": "workspaces",
+      "zone": "end",
+      "index": 99,
+      "expected": {
+        "start": [
+          "media"
+        ],
+        "center": [
+          "clock",
+          "weather"
+        ],
+        "end": [
+          "network",
+          "bluetooth",
+          "battery",
+          "workspaces"
+        ]
+      }
+    },
+    {
+      "name": "negative index",
+      "layout": {
+        "start": [
+          "workspaces",
+          "media"
+        ],
+        "center": [
+          "clock",
+          "weather"
+        ],
+        "end": [
+          "network",
+          "bluetooth",
+          "battery"
+        ]
+      },
+      "item": "battery",
+      "zone": "start",
+      "index": -5,
+      "expected": {
+        "start": [
+          "battery",
+          "workspaces",
+          "media"
+        ],
+        "center": [
+          "clock",
+          "weather"
+        ],
+        "end": [
+          "network",
+          "bluetooth"
+        ]
+      }
+    },
+    {
+      "name": "empty a zone",
+      "layout": {
+        "start": [
+          "workspaces",
+          "media"
+        ],
+        "center": [
+          "clock",
+          "weather"
+        ],
+        "end": [
+          "network",
+          "bluetooth",
+          "battery"
+        ]
+      },
+      "item": "clock",
+      "zone": "end",
+      "index": 0,
+      "expected": {
+        "start": [
+          "workspaces",
+          "media"
+        ],
+        "center": [
+          "weather"
+        ],
+        "end": [
+          "clock",
+          "network",
+          "bluetooth",
+          "battery"
+        ]
+      }
+    },
+    {
+      "name": "media cannot go to the center",
+      "layout": {
+        "start": [
+          "workspaces",
+          "media"
+        ],
+        "center": [
+          "clock",
+          "weather"
+        ],
+        "end": [
+          "network",
+          "bluetooth",
+          "battery"
+        ]
+      },
+      "item": "media",
+      "zone": "center",
+      "index": 0,
+      "error": true,
+      "expected": {
+        "start": [
+          "workspaces",
+          "media"
+        ],
+        "center": [
+          "clock",
+          "weather"
+        ],
+        "end": [
+          "network",
+          "bluetooth",
+          "battery"
+        ]
+      }
+    }
+  ],
+  "widgetDefault": [
+    [
+      "clock",
+      "weather",
+      "system",
+      "network",
+      "storage"
+    ],
+    [
+      "uptime",
+      "sensors",
+      "services",
+      "tasks",
+      "processes",
+      "media"
+    ]
+  ],
+  "widgetNormalize": [
+    {
+      "name": "missing",
+      "input": null,
+      "expected": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ]
+    },
+    {
+      "name": "object",
+      "input": {},
+      "expected": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ]
+    },
+    {
+      "name": "text",
+      "input": "x",
+      "expected": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ]
+    },
+    {
+      "name": "empty columns",
+      "input": [
+        [],
+        []
+      ],
+      "expected": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ]
+    },
+    {
+      "name": "reordered",
+      "input": [
+        [
+          "media",
+          "clock"
+        ],
+        [
+          "system",
+          "weather"
+        ]
+      ],
+      "expected": [
+        [
+          "media",
+          "clock",
+          "network",
+          "storage"
+        ],
+        [
+          "system",
+          "weather",
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes"
+        ]
+      ]
+    },
+    {
+      "name": "duplicates and unknown",
+      "input": [
+        [
+          "clock",
+          "clock",
+          "nope",
+          3
+        ],
+        [
+          "clock",
+          "tasks"
+        ]
+      ],
+      "expected": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "tasks",
+          "uptime",
+          "sensors",
+          "services",
+          "processes",
+          "media"
+        ]
+      ]
+    },
+    {
+      "name": "one column",
+      "input": [
+        [
+          "media"
+        ]
+      ],
+      "expected": [
+        [
+          "media",
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes"
+        ]
+      ]
+    }
+  ],
+  "widgetMove": [
+    {
+      "name": "media to the first column",
+      "layout": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ],
+      "item": "media",
+      "column": 0,
+      "index": 0,
+      "expected": [
+        [
+          "media",
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes"
+        ]
+      ]
+    },
+    {
+      "name": "appended to the other column",
+      "layout": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ],
+      "item": "clock",
+      "column": 1,
+      "index": null,
+      "expected": [
+        [
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media",
+          "clock"
+        ]
+      ]
+    },
+    {
+      "name": "within a column",
+      "layout": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ],
+      "item": "weather",
+      "column": 1,
+      "index": 1,
+      "expected": [
+        [
+          "clock",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "weather",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ]
+    },
+    {
+      "name": "index past the end",
+      "layout": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ],
+      "item": "clock",
+      "column": 0,
+      "index": 99,
+      "expected": [
+        [
+          "weather",
+          "system",
+          "network",
+          "storage",
+          "clock"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ]
+    },
+    {
+      "name": "negative index",
+      "layout": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ],
+      "item": "media",
+      "column": 0,
+      "index": -4,
+      "expected": [
+        [
+          "media",
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes"
+        ]
+      ]
+    },
+    {
+      "name": "empty a column",
+      "layout": [
+        [
+          "clock"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ]
+      ],
+      "item": "clock",
+      "column": 1,
+      "index": 0,
+      "expected": [
+        [],
+        [
+          "clock",
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ]
+      ]
+    }
+  ]
+}

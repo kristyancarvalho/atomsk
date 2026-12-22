@@ -2,12 +2,12 @@
 set -Eeuo pipefail
 
 root_dir="$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd)"
-cache_dir="${HYPRISM_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/hyprism}"
+cache_dir="${ATOMSK_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/atomsk}"
 state_dir="$cache_dir/state"
-config_file="${HYPRISM_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/hyprism/user.json}"
+config_file="${ATOMSK_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/atomsk/user.json}"
 configured_wallpaper_dir=$(jq -r '.paths.wallpapers // empty' "$config_file" 2>/dev/null || true)
 configured_wallpaper_dir=${configured_wallpaper_dir/#\~/$HOME}
-wallpaper_dir="${HYPRISM_WALLPAPER_DIR:-${configured_wallpaper_dir:-$HOME/Pictures/Wallpapers}}"
+wallpaper_dir="${ATOMSK_WALLPAPER_DIR:-${configured_wallpaper_dir:-$HOME/Pictures/Wallpapers}}"
 current_file="$state_dir/current-wallpaper"
 lock_wallpaper="$state_dir/lock-wallpaper"
 mkdir -p "$state_dir" "$wallpaper_dir"
@@ -52,7 +52,7 @@ refresh_hyprpolkitagent() {
 }
 propagate() {
   local image=${1:?wallpaper path is required}
-  HYPRISM_CACHE_DIR="$cache_dir" "$root_dir/scripts/theme/generate-theme.py" "$image"
+  ATOMSK_CACHE_DIR="$cache_dir" "$root_dir/scripts/theme/generate-theme.py" "$image"
   refresh_hyprpolkitagent
   apply_kitty_colors
   hyprctl reload >/dev/null 2>&1 || true

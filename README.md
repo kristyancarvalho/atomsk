@@ -1,11 +1,16 @@
 <p align="center">
-  <img src="assets/branding/banner.svg" alt="Hyprism — your wallpaper, refracted through the desktop" width="100%">
+  <img src="assets/branding/banner.svg" alt="Atomsk Shell — themes pop out of your wallpaper, please don&#39;t ask how" width="100%">
 </p>
 
-<h1 align="center">Hyprism</h1>
+<h1 align="center">Atomsk Shell</h1>
 
 <p align="center">
-  <strong>A cohesive, wallpaper-driven Hyprland desktop built with Quickshell.</strong>
+  <strong>A cohesive, wallpaper-driven Hyprland desktop built with Quickshell.</strong><br>
+  <em>Themes pop out of your wallpaper. Please don&#39;t ask how.</em>
+</p>
+
+<p align="center">
+  Atomsk Shell was called Hyprism until v0.4.0. See <a href="docs/installation.md#upgrading-from-hyprism">Upgrading from Hyprism</a>.
 </p>
 
 <p align="center">
@@ -17,7 +22,7 @@
 
 ## Overview
 
-Hyprism is an automated dotfiles environment for a personalized Hyprland session. Quickshell provides the morphing island, panels, notifications, desktop widgets, and a native lock screen; Matugen turns the current wallpaper into one semantic palette shared throughout the desktop.
+Atomsk Shell is an automated dotfiles environment for a personalized Hyprland session. Quickshell provides the morphing island, panels, notifications, desktop widgets, and a native lock screen; Matugen turns the current wallpaper into one semantic palette shared throughout the desktop.
 
 It is opinionated: it manages a complete session rather than acting as a component library, with language, weather, widget visibility, monitors, and appearance kept in one declarative configuration.
 
@@ -33,14 +38,14 @@ It is opinionated: it manages a complete session rather than acting as a compone
 ### Desktop
 
 - Bento-style widgets for clock, weather, performance, network, storage, system information, sensors, services, tasks, processes, and media.
-- Persistent per-widget controls through `hyprism-shell` and `user.json`.
+- Persistent per-widget controls through `atomsk-shell` and `user.json`.
 - A configurable bar: top, bottom, left or right edge with start, center or end alignment, full width mode, size presets, and a choice of shown elements, plus a Settings panel for theme, bar and widget options.
 - Hyprland configuration in Lua for monitors, workspaces, layouts, rules, gestures, keybindings, animations, and autostart.
 
 ### Theming
 
-- Wallpaper-derived dark and light semantic palettes, or a fixed preset: Nord, Tokyo Night, Catppuccin, Gruvbox, Everforest, Rosé Pine, or Black & White.
-- Four light-palette temperature levels and optional scheduled light/dark switching.
+- Wallpaper-derived dark and light semantic palettes, or a fixed preset: Nord, Tokyo Night, Catppuccin, Gruvbox, Everforest, Rosé Pine, Solarized, Dracula, One, Kanagawa, Oxocarbon, Ayu, or Black & White.
+- Seven light-palette temperature levels and optional scheduled light/dark switching.
 - Coordinated output for Quickshell, Hyprland, Hyprlock, SDDM, GTK, Qt/Kvantum, Kitty, Foot, hyprtoolkit, Starship, tmux, Neovim, Fastfetch, and Zathura.
 - Live palette updates for the running shell and supported terminal/toolkit applications.
 
@@ -52,13 +57,15 @@ It is opinionated: it manages a complete session rather than acting as a compone
 
 ## Preview
 
-[![Animated Hyprism feature tour](assets/demo/hyprism-tour.webp)](assets/demo/hyprism-tour.mp4)
+[![Animated Atomsk Shell feature tour](assets/demo/atomsk-tour.webp)](assets/demo/atomsk-tour.mp4)
 
 | Desktop and compact island | Desktop widgets |
 | --- | --- |
-| ![Dark and light Hyprism desktop with the compact island](assets/screenshots/desktop.webp) | ![Dark and light desktop widget dashboard](assets/screenshots/desktop-widgets.webp) |
+| ![Dark and light Atomsk Shell desktop with the compact island](assets/screenshots/desktop.webp) | ![Dark and light desktop widget dashboard](assets/screenshots/desktop-widgets.webp) |
 | **Hub** | **App Launcher** |
-| ![Dark and light Hyprism Hub](assets/screenshots/control-center.webp) | ![Dark and light App Launcher](assets/screenshots/launcher.webp) |
+| ![Dark and light Atomsk Shell Hub with notifications](assets/screenshots/control-center.webp) | ![Dark and light App Launcher](assets/screenshots/launcher.webp) |
+| **Style, windows and shadows** | **Bar and widget order** |
+| ![Dark and light Settings panel with shadows and animation styles](assets/screenshots/settings-shadows.webp) | ![Dark and light Settings panel with the draggable bar item zones](assets/screenshots/settings-bar.webp) |
 
 More in the [gallery](docs/gallery.md).
 
@@ -67,11 +74,11 @@ More in the [gallery](docs/gallery.md).
 Install the latest stable release from the AUR and initialize the user configuration:
 
 ```bash
-paru -S hyprism-shell
-hyprism-shell init
+paru -S atomsk-shell
+atomsk-shell init
 ```
 
-Use `hyprism-shell init --lang pt-BR` for Brazilian Portuguese. `hyprism-shell-git` tracks `main` for unreleased changes, and a repository-managed install is available with `make install`. See the [installation guide](docs/installation.md) for requirements, the manual installer, and uninstalling.
+Use `atomsk-shell init --lang pt-BR` for Brazilian Portuguese. `atomsk-shell-git` tracks `main` for unreleased changes, and a repository-managed install is available with `make install`. See the [installation guide](docs/installation.md) for requirements, the manual installer, and uninstalling.
 
 ## Documentation
 
@@ -92,8 +99,8 @@ Preview the Astro documentation website locally with Docker Compose using `make 
 
 ## Contributing
 
-Use the [issue chooser](https://github.com/kristyancarvalho/hyprism/issues/new/choose) for bugs and requests, and run `make check` before proposing a change. Details are in the [development guide](docs/development.md).
+Use the [issue chooser](https://github.com/kristyancarvalho/atomsk/issues/new/choose) for bugs and requests, and run `make check` before proposing a change. Details are in the [development guide](docs/development.md).
 
 ## License
 
-Hyprism is available under the [MIT License](LICENSE). Credits and third-party licenses are listed in the [development guide](docs/development.md#credits-and-licenses).
+Atomsk Shell is available under the [MIT License](LICENSE). Credits and third-party licenses are listed in the [development guide](docs/development.md#credits-and-licenses).

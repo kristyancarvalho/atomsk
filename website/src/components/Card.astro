@@ -1,0 +1,13 @@
+---
+interface Props {
+  href?: string;
+  raised?: boolean;
+  interactive?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { href, raised = false, interactive = false, class: className, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+<Tag class:list={['ui-card', { 'ui-card--raised': raised, 'ui-card--interactive': interactive }, className]} href={href} {...rest}><slot /></Tag>

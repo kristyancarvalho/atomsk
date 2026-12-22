@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 import argparse
+import json
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 SCALE = 8
+RADIUS = 12
+BASE_EXTENT = 18
+BASE_OFFSET = 3
+BASE_SIGMA = 5.5
+CORE = 4
 
 
 def rounded_mask(size, box, radius):
@@ -30,16 +36,20 @@ def build(extent, radius, offset, sigma, core):
     return image
 
 
+def level_image(extent):
+    ratio = extent / BASE_EXTENT
+    return build(extent, RADIUS, max(1, round(BASE_OFFSET * ratio)), BASE_SIGMA * ratio, CORE)
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Generate the nine-slice surface shadow image.")
-    parser.add_argument("output", type=Path)
-    parser.add_argument("--extent", type=int, default=18)
-    parser.add_argument("--radius", type=int, default=12)
-    parser.add_argument("--offset", type=int, default=3)
-    parser.add_argument("--sigma", type=float, default=5.5)
-    parser.add_argument("--core", type=int, default=4)
+    parser = argparse.ArgumentParser(description="Generate the nine-slice surface shadow images, one per spread level.")
+    parser.add_argument("output", type=Path, help="directory that receives surface-shadow-<level>.png")
+    parser.add_argument("--presets", type=Path, default=Path(__file__).resolve().parents[2] / "config/theme/presets.json")
     args = parser.parse_args()
-    build(args.extent, args.radius, args.offset, args.sigma, args.core).save(args.output, optimize=True)
+    args.output.mkdir(parents=True, exist_ok=True)
+    levels = json.loads(args.presets.read_text(encoding="utf-8"))["shadows"]
+    for level, entry in enumerate(levels):
+        level_image(entry["extent"]).save(args.output / f"surface-shadow-{level}.png", optimize=True)
 
 
 if __name__ == "__main__":

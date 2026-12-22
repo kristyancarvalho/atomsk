@@ -11,7 +11,7 @@ Item {
     property string confirming: ""
     property int selectedIndex: 0
     readonly property var entries: [
-        { label: I18n.tr("power.lock"), icon: "lock", command: "hyprism-shell lock", destructive: false },
+        { label: I18n.tr("power.lock"), icon: "lock", command: "atomsk-shell lock", destructive: false },
         { label: I18n.tr("power.suspend"), icon: "suspend", command: "systemctl suspend", destructive: true },
         { label: I18n.tr("power.logout"), icon: "logout", command: "", destructive: true, logout: true },
         { label: I18n.tr("power.reboot"), icon: "reboot", command: "systemctl reboot", destructive: true },
