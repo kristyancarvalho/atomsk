@@ -7,15 +7,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 WIDTH, HEIGHT = 1920, 1080
 BADGE_DIAMETER = 116
+BADGE_OPACITY = 0.5
 BADGE_CENTER = (960, 1004)
 MARK_CENTER = (256, 274)
 MARK_RADIUS = 214
 
 WALLPAPERS = {
-    "abyss": {"stops": ("#08111f", "#14395f", "#070b18"), "glow": ("#4a9ccb", 0.5), "origin": (1450, 280, 560), "edge": "#04070f"},
-    "ember": {"stops": ("#1f0d09", "#7a3a1c", "#1b0912"), "glow": ("#f6c15f", 0.46), "origin": (560, 300, 580), "edge": "#0e0407"},
-    "orchid": {"stops": ("#170a29", "#5a2f7b", "#120a24"), "glow": ("#eaa0da", 0.44), "origin": (520, 380, 600), "edge": "#07030f"},
-    "verdant": {"stops": ("#051915", "#1a5a41", "#0d1c17"), "glow": ("#aad07a", 0.42), "origin": (1350, 470, 620), "edge": "#030c09"},
+    "abyss": {"base": "#0f2742", "light": ("#1b4a7a", 1480, 300, 520), "dark": ("#0a1a2e", 240, 920, 400)},
+    "ember": {"base": "#3a1a10", "light": ("#a4491d", 470, 330, 540), "dark": ("#230e0a", 1640, 900, 420)},
+    "orchid": {"base": "#2a1442", "light": ("#6c3c93", 1500, 700, 520), "dark": ("#1a0b2b", 300, 240, 380)},
+    "verdant": {"base": "#0f2e25", "light": ("#23704f", 460, 680, 520), "dark": ("#09201a", 1620, 220, 400)},
+    "coral": {"base": "#4a1820", "light": ("#d4584f", 1500, 840, 500), "dark": ("#2d0e14", 360, 260, 420)},
+    "lagoon": {"base": "#0a3a3d", "light": ("#1f9a97", 430, 280, 520), "dark": ("#062629", 1560, 880, 460)},
+    "amber": {"base": "#4a3510", "light": ("#d9a53a", 1380, 300, 500), "dark": ("#2c200a", 280, 880, 420)},
+    "slate": {"base": "#1f242c", "light": ("#4c5867", 420, 720, 500), "dark": ("#14181d", 1580, 260, 420)},
+    "indigo": {"base": "#1a1a52", "light": ("#4a4fc2", 1450, 380, 540), "dark": ("#0f0f33", 330, 860, 400)},
+    "rose": {"base": "#43182f", "light": ("#c8508a", 520, 330, 500), "dark": ("#29101c", 1600, 840, 440)},
 }
 
 
@@ -27,7 +34,7 @@ def badge():
     cx, cy = MARK_CENTER
     x, y = BADGE_CENTER
     return (
-        '<g filter="url(#lift)">'
+        f'<g opacity="{BADGE_OPACITY}">'
         f'<g transform="translate({x} {y}) scale({scale:.5f}) translate({-cx} {-cy})">'
         f'<circle cx="{cx}" cy="{cy}" r="{MARK_RADIUS - 12}" fill="#f4f4f2"/>'
         f"{body}"
@@ -36,20 +43,13 @@ def badge():
 
 
 def render(name, spec):
-    first, middle, last = spec["stops"]
-    glow, strength = spec["glow"]
-    gx, gy, gr = spec["origin"]
+    light, lx, ly, lr = spec["light"]
+    dark, dx, dy, dr = spec["dark"]
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}">'
-        "<defs>"
-        f'<linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{first}"/><stop offset=".5" stop-color="{middle}"/><stop offset="1" stop-color="{last}"/></linearGradient>'
-        f'<radialGradient id="glow" cx="{gx}" cy="{gy}" r="{gr}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="{glow}" stop-opacity="{strength}"/><stop offset="1" stop-color="{glow}" stop-opacity="0"/></radialGradient>'
-        f'<radialGradient id="vignette" cx="{WIDTH // 2}" cy="{HEIGHT // 2}" r="{int(WIDTH * 0.62)}" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="{spec["edge"]}" stop-opacity="0"/><stop offset="1" stop-color="{spec["edge"]}" stop-opacity=".55"/></radialGradient>'
-        '<filter id="lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000" flood-opacity=".35"/></filter>'
-        "</defs>"
-        f'<rect width="{WIDTH}" height="{HEIGHT}" fill="url(#base)"/>'
-        f'<rect width="{WIDTH}" height="{HEIGHT}" fill="url(#glow)"/>'
-        f'<rect width="{WIDTH}" height="{HEIGHT}" fill="url(#vignette)"/>'
+        f'<rect width="{WIDTH}" height="{HEIGHT}" fill="{spec["base"]}"/>'
+        f'<circle cx="{lx}" cy="{ly}" r="{lr}" fill="{light}"/>'
+        f'<circle cx="{dx}" cy="{dy}" r="{dr}" fill="{dark}"/>'
         f"{badge()}"
         "</svg>\n"
     )
