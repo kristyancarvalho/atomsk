@@ -46,7 +46,8 @@ session_env() {
     "XDG_CONFIG_HOME=$media_base/config" \
     "XDG_CACHE_HOME=$media_base/cache" \
     "XDG_STATE_HOME=$media_base/state" \
-    "XDG_DATA_HOME=${XDG_DATA_HOME:-$HOME/.local/share}" \
+    "XDG_DATA_HOME=$media_base/share" \
+    "XDG_DATA_DIRS=$media_base/share-sys" \
     "XDG_RUNTIME_DIR=$media_runtime" \
     "PATH=$fixtures/bin:$root_dir/scripts:$PATH"
 }
@@ -85,6 +86,10 @@ rm -rf -- "$media_runtime"
 
 install -d -m 0700 "$media_runtime" "$media_base" "$media_base/home" "$media_base/config/atomsk" "$media_base/cache" "$media_base/state" "$log_dir"
 cp "$root_dir/config/user.json" "$media_base/config/atomsk/user.json"
+install -d "$media_base/share" "$media_base/share-sys"
+for name in themes icons; do ln -sfn "$HOME/.local/share/$name" "$media_base/share/$name"; done
+for name in icons themes pixmaps glib-2.0 mime locale; do ln -sfn "/usr/share/$name" "$media_base/share-sys/$name"; done
+ln -sfn "$fixtures/applications" "$media_base/share-sys/applications"
 parent_name=${parent_socket##*/}
 ln -s "$parent_socket" "$media_runtime/$parent_name"
 for socket in pipewire-0 pulse; do
@@ -110,7 +115,7 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 setsid -w env -u HYPRLAND_INSTANCE_SIGNATURE -u HYPRLAND_CMD -u QS_CONFIG_NAME "${env_args[@]}" \
-  bwrap --dev-bind / / --unshare-pid --proc /proc --die-with-parent \
+  bwrap --dev-bind / / --ro-bind "$fixtures/applications" /usr/share/applications --tmpfs /var/lib/flatpak --unshare-pid --proc /proc --die-with-parent \
   bash -c 'exec -a atomsk-media-session dbus-run-session -- Hyprland -c "$ATOMSK_ROOT/config/hypr/hyprland.lua"' >>"$log" 2>&1 &
 child=$!
 printf '%s\n' "$child" >"$pid_file"

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Notes
+Comment=Write quick notes
+Exec=kitty nvim
+Icon=accessories-text-editor
+Categories=Utility;TextEditor;
+Terminal=false

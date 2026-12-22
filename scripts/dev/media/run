@@ -11,9 +11,9 @@ signature=$(ls -t "$runtime/hypr" 2>/dev/null | head -n 1)
 socket=$(cd "$runtime" && ls -d wayland-* 2>/dev/null | grep -v '\.lock$' | head -n 1)
 
 bus=""
-for pid in $(pgrep -f "Hyprland -c .*hyprland.lua"); do
-  candidate=$(tr '\0' '\n' <"/proc/$pid/environ" 2>/dev/null | sed -n 's/^DBUS_SESSION_BUS_ADDRESS=//p')
-  [[ $candidate == unix:path=/tmp/dbus-* ]] && bus=$candidate
+for pid in $(pgrep -f "Hyprland -c .*hyprland.lua" || true); do
+  candidate=$({ tr '\0' '\n' <"/proc/$pid/environ" | sed -n 's/^DBUS_SESSION_BUS_ADDRESS=//p'; } 2>/dev/null || true)
+  if [[ $candidate == unix:path=/tmp/dbus-* ]]; then bus=$candidate; fi
 done
 
 exec env -u QS_CONFIG_NAME -u WAYLAND_DISPLAY -u DISPLAY "${session_env[@]}" \

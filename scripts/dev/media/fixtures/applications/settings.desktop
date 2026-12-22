@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+Comment=Configure your desktop
+Exec=atomsk-shell open settings
+Icon=preferences-system
+Categories=Settings;
+Terminal=false

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Calendar
+Comment=Plan the week
+Exec=kitty calcurse
+Icon=office-calendar
+Categories=Office;Calendar;
+Terminal=false

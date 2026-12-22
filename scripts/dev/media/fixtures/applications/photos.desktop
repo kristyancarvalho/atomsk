@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Photos
+Comment=View and organize pictures
+Exec=firefox
+Icon=camera-photo
+Categories=Graphics;Viewer;
+Terminal=false

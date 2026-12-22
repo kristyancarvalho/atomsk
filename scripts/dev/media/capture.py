@@ -184,7 +184,6 @@ def prepare_home():
         dotconfig.symlink_to(BASE / "config")
     link(ROOT / "config/kitty/kitty.conf", "kitty/kitty.conf")
     link(theme / "starship.toml", "starship.toml")
-    link(ROOT / "config/nvim", "nvim")
     link(theme / "tmux.conf", "tmux/theme.conf")
     link(ROOT / "config/tmux/tmux.conf", "../home/.tmux.conf")
     link(theme / "gtk-3.0/settings.ini", "gtk-3.0/settings.ini")
@@ -209,6 +208,7 @@ def prepare_home():
     rc.write_text(
         "export STARSHIP_CONFIG=\"$XDG_CONFIG_HOME/starship.toml\"\n"
         "export PS1='\\w \\$ '\n"
+        "PROMPT_COMMAND='printf \"\\033]0;%s\\007\" \"${PWD##*/}\"'\n"
         "command -v starship >/dev/null 2>&1 && eval \"$(starship init bash)\"\n",
         encoding="utf-8",
     )
@@ -221,3 +221,144 @@ def terminal(window_class, command=None):
     if command:
         line = f"kitty --class {window_class} --directory {folder} bash --rcfile {rc} -ic {json.dumps(command + '; exec bash --rcfile ' + str(rc))}"
     spawn(line)
+
+
+STAGING = BASE / "shots"
+PLAYER = ROOT / "scripts/dev/media/fakeplayer.py"
+_player = None
+
+
+def start_player():
+    global _player
+    if _player is None or _player.poll() is not None:
+        _player = subprocess.Popen([str(RUN), "python3", str(PLAYER)])
+        time.sleep(2)
+
+
+def stop_player():
+    global _player
+    if _player is not None:
+        _player.terminate()
+        _player = None
+        run("pkill", "-f", "fakeplayer.py", check=False)
+
+
+def wait_theme(seconds=3.5):
+    time.sleep(seconds)
+
+
+def set_mode(mode):
+    cli("theme", "set", mode)
+    wait_theme()
+
+
+def reset_state(wallpaper="abyss", language="en", palette="wallpaper"):
+    close_windows()
+    ipc("close")
+    cli("settings", "reset")
+    cli("language", "set", language)
+    cli("theme", "palette", "set", palette)
+    cli("wallpaper", "set", str(WALLPAPERS / f"{wallpaper}.png"))
+    cli("theme", "set", "dark")
+    wait_theme(5)
+
+
+def notify(application, summary, body, urgency="normal"):
+    run("notify-send", "-a", application, "-u", urgency, summary, body, check=False)
+
+
+def fill_clipboard(items):
+    for item in items:
+        subprocess.Popen([str(RUN), "wl-copy", item], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(1.0)
+
+
+def open_panel(function, wait=1.4):
+    ipc(function)
+    time.sleep(wait)
+
+
+def hover_bar(pointer, wait=1.2):
+    pointer.glide(960, 70, 0.4)
+    pointer.glide(960, 30, 0.5)
+    time.sleep(wait)
+
+
+def park(pointer):
+    pointer.glide(1700, 960, 0.5)
+    time.sleep(0.8)
+
+
+def has_wtype():
+    return subprocess.run(["which", "wtype"], capture_output=True).returncode == 0
+
+
+CLIPS = BASE / "clips"
+_missing_input_warned = False
+
+
+def type_text(text, delay=90):
+    global _missing_input_warned
+    if not has_wtype():
+        if not _missing_input_warned:
+            print("wtype is not installed: typed input is skipped", flush=True)
+            _missing_input_warned = True
+        time.sleep(len(text) * delay / 1000)
+        return
+    key_type(text, delay)
+
+
+def press_key(*keys, modifiers=()):
+    if has_wtype():
+        key_press(*keys, modifiers=modifiers)
+
+
+class Recorder:
+    def __init__(self, name):
+        CLIPS.mkdir(parents=True, exist_ok=True)
+        self.path = CLIPS / f"{name}.mkv"
+        self.path.unlink(missing_ok=True)
+        self.process = subprocess.Popen([str(RUN), "wf-recorder", "-f", str(self.path), "-r", "30", "-c", "libx264", "-p", "preset=veryfast", "-p", "crf=17", "-x", "yuv420p"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(1.5)
+
+    def stop(self):
+        self.process.send_signal(2)
+        try:
+            self.process.wait(timeout=20)
+        except subprocess.TimeoutExpired:
+            self.process.kill()
+        return self.path
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exception):
+        self.stop()
+
+
+def hover_vertical(pointer, wait=2.5):
+    pointer.glide(60, 540, 0.6)
+    pointer.glide(30, 540, 0.4)
+    time.sleep(wait)
+    park(pointer)
+
+
+def restart_session():
+    session = ROOT / "scripts/dev/media/session"
+    subprocess.run([str(session), "stop"], capture_output=True, check=False)
+    time.sleep(2)
+    subprocess.run(["hyprctl", "dispatch", 'hl.dsp.focus({ monitor = "HDMI-A-1" })'], capture_output=True, check=False)
+    subprocess.Popen([str(session), "start"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    deadline = time.monotonic() + 40
+    while time.monotonic() < deadline:
+        found = subprocess.run(["hyprctl", "clients", "-j"], capture_output=True, text=True).stdout
+        if '"class": "aquamarine"' in found:
+            break
+        time.sleep(0.5)
+    time.sleep(1.5)
+    subprocess.run(["hyprctl", "dispatch", 'hl.dsp.window.fullscreen({ mode = "fullscreen" })'], capture_output=True, check=False)
+    time.sleep(14)
+
+
+def lock():
+    subprocess.Popen([str(RUN), "atomsk-shell", "lock"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Video Player
+Comment=Play videos and music
+Exec=mpv --player-operation-mode=pseudo-gui
+Icon=mpv
+Categories=AudioVideo;Player;
+Terminal=false

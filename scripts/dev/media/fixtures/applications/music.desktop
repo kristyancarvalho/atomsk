@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Music
+Comment=Listen to your library
+Exec=mpv --player-operation-mode=pseudo-gui
+Icon=multimedia-audio-player
+Categories=AudioVideo;Audio;
+Terminal=false
