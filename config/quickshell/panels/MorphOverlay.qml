@@ -45,7 +45,7 @@ PanelWindow {
     readonly property bool glassBottom: edge === "bottom" || vertical && align === "end"
     readonly property bool glassLeft: edge === "left" || !vertical && align === "start"
     readonly property bool glassRight: edge === "right" || !vertical && align === "end"
-    readonly property int morphDuration: Design.reducedMotion ? 1 : Math.max(1, Math.round(Design.safeNumber(controller.config.shell.animationNormal, Design.animationMorph)))
+    readonly property int morphDuration: Design.reducedMotion ? 1 : Math.max(1, Math.round(Design.safeNumber(controller.config.shell.animationNormal, Design.animationMorph) * Design.animationScale))
     readonly property int morphWidthRounded: Math.round(morphWidth)
     readonly property int morphHeightRounded: Math.round(morphHeight)
     readonly property int shadowInset: Math.min(Design.surfaceShadowExtent, edgeMargin)

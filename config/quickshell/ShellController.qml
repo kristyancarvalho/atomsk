@@ -57,7 +57,7 @@ Item {
     property string appliedThemePalette: "wallpaper"
     property var paletteCatalog: ({})
     readonly property int whiteTemperature: config.appearance ? Math.round(Design.clamp(config.appearance.whiteTemperature, 0, 3)) : 0
-    property var themePresets: ({ surfaceOpacity: [], cornerRadius: [], blur: [] })
+    property var themePresets: ({ surfaceOpacity: [], cornerRadius: [], blur: [], animationSpeed: [] })
     readonly property var surfaceOpacityPresets: themePresets.surfaceOpacity.map(preset => preset.shell)
     readonly property int surfaceOpacityIndex: {
         if (!surfaceOpacityPresets.length) return 2
@@ -70,6 +70,10 @@ Item {
     }
     readonly property int cornerRadiusPreset: config.shell ? config.shell.cornerRadiusPreset : 1
     readonly property int blurPreset: config.shell ? config.shell.blurPreset : 2
+    readonly property int gapsPreset: config.hyprland && Design.barPreset(config.hyprland.gapsPreset, -1) >= 0 ? config.hyprland.gapsPreset : 2
+    readonly property int borderPreset: config.hyprland && Design.barPreset(config.hyprland.borderPreset, -1) >= 0 ? config.hyprland.borderPreset : 0
+    readonly property bool windowAnimations: !config.hyprland || config.hyprland.windowAnimations !== false
+    readonly property int animationPreset: config.shell && Design.barPreset(config.shell.animationPreset, -1) >= 0 ? config.shell.animationPreset : 2
     readonly property var bar: Design.barConfig(config.shell)
     readonly property string barEdge: bar.edge
     readonly property string barAlign: bar.align
@@ -407,6 +411,30 @@ Item {
         run([rootDir + "/scripts/hyprism-shell", "layout", "set", layout])
     }
 
+    function presetValues(list, key) {
+        return Array.isArray(list) ? list.map(entry => Number(entry[key])) : []
+    }
+
+    function validPresetValues(values, minimum) {
+        return values.length === Design.barPresetLevels && values.every(value => Number.isFinite(value) && value >= minimum)
+    }
+
+    function applyBarPresets(parsed) {
+        const lengths = presetValues(parsed.barLength, "length")
+        const thicknesses = presetValues(parsed.barThickness, "thickness")
+        const margins = presetValues(parsed.barMargin, "margin")
+        if (!validPresetValues(lengths, 1) || !validPresetValues(thicknesses, 1) || !validPresetValues(margins, 0)) return false
+        Design.barLengths = lengths
+        Design.barThicknesses = thicknesses
+        Design.barMargins = margins
+        return true
+    }
+
+    function syncAnimationScale() {
+        const scales = presetValues(themePresets.animationSpeed, "scale")
+        Design.animationScale = validPresetValues(scales, 0) ? scales[animationPreset] : 1
+    }
+
     function barFromShell(incomingShell) {
         const source = incomingShell && typeof incomingShell === "object" ? incomingShell : {}
         const stored = source.bar && typeof source.bar === "object" ? source.bar : Design.barFromLegacy(source)
@@ -446,6 +474,41 @@ Item {
         barCommand(["length", "set", String(preset)])
     }
 
+    function setBarMargin(level) {
+        const preset = Design.barPreset(level, -1)
+        if (preset < 0 || preset === bar.marginPreset) return
+        updateBar({ marginPreset: preset })
+        barCommand(["margin", "set", String(preset)])
+    }
+
+    function setGapsPreset(level) {
+        const preset = Design.barPreset(level, -1)
+        if (preset < 0 || preset === gapsPreset) return
+        config = Object.assign({}, config, { hyprland: Object.assign({}, config.hyprland, { gapsPreset: preset }) })
+        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "gaps", "set", String(preset)])
+    }
+
+    function setBorderPreset(level) {
+        const preset = Design.barPreset(level, -1)
+        if (preset < 0 || preset === borderPreset) return
+        config = Object.assign({}, config, { hyprland: Object.assign({}, config.hyprland, { borderPreset: preset }) })
+        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "borders", "set", String(preset)])
+    }
+
+    function setAnimationPreset(level) {
+        const preset = Design.barPreset(level, -1)
+        if (preset < 0 || preset === animationPreset) return
+        config = Object.assign({}, config, { shell: Object.assign({}, config.shell, { animationPreset: preset }) })
+        syncAnimationScale()
+        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "animations", "speed", "set", String(preset)])
+    }
+
+    function setWindowAnimations(enabled) {
+        if (enabled === windowAnimations) return
+        config = Object.assign({}, config, { hyprland: Object.assign({}, config.hyprland, { windowAnimations: enabled }) })
+        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "animations", "windows", "set", enabled ? "on" : "off"])
+    }
+
     function setBarThickness(level) {
         const preset = Design.barPreset(level, -1)
         if (preset < 0 || preset === bar.thicknessPreset) return
@@ -461,6 +524,11 @@ Item {
 
     function resetAllSettings() {
         updateBar(Design.barConfig(null))
+        config = Object.assign({}, config, {
+            hyprland: Object.assign({}, config.hyprland, { gapsPreset: 2, borderPreset: 0, windowAnimations: true }),
+            shell: Object.assign({}, config.shell, { animationPreset: 2 })
+        })
+        syncAnimationScale()
         updateWidgets(widgetNames, true)
         Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "settings", "reset"])
     }

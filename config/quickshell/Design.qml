@@ -43,6 +43,7 @@ QtObject {
     property var radiusScales: []
     property var barLengths: [520, 620, 740, 860]
     property var barThicknesses: [36, 44, 52, 60]
+    property var barMargins: [0, 4, 8, 14]
     readonly property var barEdges: ["top", "bottom", "left", "right"]
     readonly property var barAlignments: ["start", "center", "end"]
     readonly property var barItemNames: ["workspaces", "media", "clock", "weather", "network", "bluetooth", "battery"]
@@ -64,9 +65,10 @@ QtObject {
     readonly property int radiusIslandExpanded: radiusLarge
     readonly property int compactRadius: radiusDefault
     property bool reducedMotion: false
-    readonly property int animationInstant: reducedMotion ? 0 : 80
-    readonly property int animationFast: reducedMotion ? 0 : 110
-    readonly property int animationMorph: reducedMotion ? 0 : 150
+    property real animationScale: 1
+    readonly property int animationInstant: reducedMotion ? 0 : Math.round(80 * animationScale)
+    readonly property int animationFast: reducedMotion ? 0 : Math.round(110 * animationScale)
+    readonly property int animationMorph: reducedMotion ? 0 : Math.round(150 * animationScale)
     readonly property int easingEnter: Easing.OutQuart
     readonly property int easingExit: Easing.InCubic
     readonly property int easingMorph: Easing.OutQuart
@@ -205,7 +207,12 @@ QtObject {
         opacity: "󰗌",
         blur: "󰂵",
         roundedCorner: "󰘇",
-        tune: "󰘮"
+        tune: "󰘮",
+        grid: "󰋁",
+        margin: "󰍓",
+        speedometer: "󰓅",
+        animation: "󰗘",
+        borderOutside: "󰃎"
     })
 
     function icon(name) {
@@ -275,6 +282,7 @@ QtObject {
             fill: stored.fill === true,
             lengthPreset: barPreset(stored.lengthPreset, 1),
             thicknessPreset: barPreset(stored.thicknessPreset, 1),
+            marginPreset: barPreset(stored.marginPreset, 2),
             items: items
         }
     }
@@ -291,7 +299,9 @@ QtObject {
         const source = shellConfig || {}
         const width = Number(source.islandWidth)
         const height = Number(source.compactHeight)
+        const margin = Number(source.topMargin)
         return {
+            marginPreset: Number.isFinite(margin) ? nearestPreset(barMargins, Math.max(0, margin)) : 2,
             lengthPreset: Number.isFinite(width) ? nearestPreset(barLengths, clamp(width, compactWidthMin, compactWidthMax)) : 1,
             thicknessPreset: Number.isFinite(height) ? nearestPreset(barThicknesses, Math.max(compactBarHeight, height)) : 1
         }
@@ -313,7 +323,11 @@ QtObject {
     }
 
     function barMargin(shellConfig) {
-        return barConfig(shellConfig).fill ? 0 : compactTopMargin(shellConfig)
+        return barConfig(shellConfig).fill ? 0 : barEdgeMargin(shellConfig)
+    }
+
+    function barEdgeMargin(shellConfig) {
+        return barMargins[barConfig(shellConfig).marginPreset]
     }
 
     function barReserved(shellConfig) {
@@ -339,26 +353,8 @@ QtObject {
         return Math.min(compactItemHeight, Math.max(20, safeNumber(thickness, compactBarHeight) - 10))
     }
 
-    function compactTopMargin(shellConfig) {
-        return Math.max(0, Math.round(safeNumber(shellConfig ? shellConfig.topMargin : shellTopMargin, shellTopMargin)))
-    }
-
-    function compactHeight(shellConfig) {
-        return Math.max(compactBarHeight, Math.round(safeNumber(shellConfig ? shellConfig.compactHeight : compactBarHeight, compactBarHeight)))
-    }
-
     function compactGap(shellConfig) {
         return Math.max(0, Math.round(safeNumber(shellConfig ? shellConfig.reserveGap : compactBottomGap, compactBottomGap)))
-    }
-
-    function compactRadiusFor(shellConfig) {
-        return radiusDefault
-    }
-
-    function compactWidth(shellConfig, availableWidth) {
-        const maximum = Math.max(320, safeNumber(availableWidth, compactWidthMax) - 32)
-        const requested = safeNumber(shellConfig ? shellConfig.islandWidth : compactWidthMin, compactWidthMin)
-        return Math.min(maximum, Math.max(compactWidthMin, Math.min(compactWidthMax, requested)))
     }
 
     function launcherHeight(resultCount) {

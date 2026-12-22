@@ -1,5 +1,3 @@
-hl.config({ animations = { enabled = true } })
-
 hl.curve("hyprism", {
     type = "bezier",
     points = { { 0.2, 0.8 }, { 0.2, 1.0 } },

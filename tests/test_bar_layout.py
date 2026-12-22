@@ -97,7 +97,8 @@ class BarLayoutTests(unittest.TestCase):
         self.assertEqual(surface.count("surface.insets."), 5)
         config = self.read("lockscreen.qml")
         self.assertIn("bar: controller.barFromShell(incoming)", config)
-        self.assertIn("Design.barLengths = barLengths", config)
+        self.assertIn("controller.applyBarPresets(parsed)", config)
+        self.assertIn("controller.syncAnimationScale()", config)
 
     def test_settings_panel_offers_every_bar_element_and_desktop_widget(self):
         panel = self.read("panels/SettingsPanel.qml")
@@ -119,7 +120,7 @@ class BarLayoutTests(unittest.TestCase):
     def test_settings_controls_use_distinct_icons_within_each_card(self):
         panel = self.read("panels/SettingsPanel.qml")
         cards = panel.split("SettingCard {")[1:]
-        self.assertEqual(len(cards), 4)
+        self.assertEqual(len(cards), 6)
         for card in cards[1:]:
             icons = re.findall(r'iconName: "([A-Za-z0-9]+)"', card)
             with self.subTest(card=card[:80]):
@@ -139,6 +140,22 @@ class BarLayoutTests(unittest.TestCase):
         details = self.read("components/VerticalIslandDetails.qml")
         self.assertIn("readonly property bool zoned: controller.barFill", details)
         self.assertEqual(details.count("Layout.fillHeight: true"), 4)
+
+    def test_settings_panel_exposes_gaps_borders_animations_and_bar_margin(self):
+        panel = self.read("panels/SettingsPanel.qml")
+        for call in ("setGapsPreset", "setBorderPreset", "setAnimationPreset", "setWindowAnimations", "setBarMargin"):
+            self.assertIn(f"controller.{call}(", panel)
+        controller = self.read("ShellController.qml")
+        for command in ('"gaps", "set"', '"borders", "set"', '"animations", "speed", "set"', '"animations", "windows", "set"', '["margin", "set"'):
+            self.assertIn(command, controller)
+        self.assertIn("Design.animationScale = validPresetValues(scales, 0) ? scales[animationPreset] : 1", controller)
+        design = self.read("Design.qml")
+        self.assertIn("Math.round(110 * animationScale)", design)
+        self.assertIn("function barEdgeMargin(shellConfig)", design)
+
+    def test_fill_label_depends_on_the_bar_orientation(self):
+        panel = self.read("panels/SettingsPanel.qml")
+        self.assertIn('panel.vertical ? I18n.tr("settings.barFillVertical") : I18n.tr("settings.barFill")', panel)
 
     def test_side_bar_media_shows_only_while_playing(self):
         for relative in ("components/VerticalIslandContent.qml", "components/VerticalIslandDetails.qml"):

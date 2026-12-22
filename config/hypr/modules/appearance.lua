@@ -32,9 +32,19 @@ if appearance_loader then
         appearance = generated
     end
 end
+appearance.gaps_in = type(appearance.gaps_in) == "number" and appearance.gaps_in or 4
+appearance.gaps_out = type(appearance.gaps_out) == "number" and appearance.gaps_out or 10
+appearance.border_size = type(appearance.border_size) == "number" and appearance.border_size or 0
+appearance.animations = appearance.animations ~= false
 
 hl.config({
+    animations = {
+        enabled = appearance.animations,
+    },
     general = {
+        gaps_in = appearance.gaps_in,
+        gaps_out = appearance.gaps_out,
+        border_size = appearance.border_size,
         col = {
             active_border = palette.active_border,
             inactive_border = palette.inactive_border,

@@ -30,10 +30,15 @@ icon: terminal
 | `theme reset` | Restore every theme setting to its default |
 | `theme schedule get\|set\|enable\|disable` | Automatic light and dark switching |
 | `--version`, `-V`, `-v` | Print the installed Hyprism version |
-| `settings reset` | Restore the theme, bar and desktop widget visibility to their defaults in one step; the Reset to defaults button in Settings runs it |
+| `settings reset` | Restore the theme, windows (layout, gaps, borders), animations, bar and desktop widget visibility to their defaults in one step; the Reset to defaults button in Settings runs it |
 | `bar get\|reset` | Print or restore the bar configuration |
 | `bar edge\|align\|fill\|length\|thickness get\|set VALUE` | Bar edge, alignment, full width and size presets; see [Bar](configuration.md#bar) |
+| `bar margin get\|set 0-3` | Gap between the bar and the screen edge |
 | `bar item list\|set NAME on\|off` | Show or hide a bar element |
+| `gaps get\|set 0-3` | Gaps between windows: none, small, default, large |
+| `borders get\|set 0-3` | Window border size: none, thin, medium, thick |
+| `animations speed get\|set 0-3` | Shell animation speed: off, fast, default, relaxed |
+| `animations windows get\|set on\|off` | Hyprland window animations |
 | `layout get\|set\|toggle` | Workspace layout, `dwindle` or `scrolling` |
 | `keyboard setup\|devices\|get\|set` | Keyboard layout overrides |
 | `services list\|add\|remove` | Units watched by the Services widget |

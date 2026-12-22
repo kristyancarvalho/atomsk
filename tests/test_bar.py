@@ -64,6 +64,8 @@ class BarConfigurationTests(unittest.TestCase):
             (("fill", "set", "off"), "fill", False),
             (("length", "set", "3"), "lengthPreset", 3),
             (("thickness", "set", "0"), "thicknessPreset", 0),
+            (("margin", "set", "0"), "marginPreset", 0),
+            (("margin", "set", "3"), "marginPreset", 3),
         )
         for arguments, key, expected in cases:
             with self.subTest(arguments=arguments):
@@ -99,6 +101,7 @@ class BarConfigurationTests(unittest.TestCase):
             ("length", "set", "4"),
             ("length", "set", "-1"),
             ("thickness", "set", "x"),
+            ("margin", "set", "4"),
             ("item", "set", "clock", "dim"),
             ("item", "set", "tray", "on"),
         ):

@@ -7,6 +7,10 @@ import tempfile
 
 LAYOUTS = ("scrolling", "dwindle")
 DEFAULT_LAYOUT = "dwindle"
+DEFAULT_GAPS_PRESET = 2
+DEFAULT_BORDER_PRESET = 0
+FALLBACK_BORDERS = (0, 1, 2, 4)
+FALLBACK_GAPS = ({"inner": 0, "outer": 0}, {"inner": 2, "outer": 5}, {"inner": 4, "outer": 10}, {"inner": 8, "outer": 20})
 
 
 def presets(root):
@@ -26,12 +30,50 @@ def values(config, definitions):
         radius = 1
     if isinstance(blur, bool) or not isinstance(blur, int) or blur not in range(len(definitions["blur"])):
         blur = 2
+    gaps = definitions.get("gaps") or FALLBACK_GAPS
+    borders = [entry["size"] for entry in definitions["borders"]] if definitions.get("borders") else list(FALLBACK_BORDERS)
     return {
+        "borderSize": borders[border_preset(config, len(borders))],
+        "gaps": gaps[gaps_preset(config, len(gaps))],
+        "windowAnimations": window_animations(config),
         "rounding": definitions["cornerRadius"][radius]["window"],
         "inactiveOpacity": opacity_preset["inactiveWindow"],
         "terminalOpacity": opacity_preset["shell"],
         "blur": definitions["blur"][blur],
     }
+
+
+def hyprland_section(config):
+    section = config.get("hyprland")
+    return section if isinstance(section, dict) else {}
+
+
+def gaps_preset(config, levels=4):
+    value = hyprland_section(config).get("gapsPreset", DEFAULT_GAPS_PRESET)
+    if isinstance(value, bool) or not isinstance(value, int) or value not in range(levels):
+        return DEFAULT_GAPS_PRESET
+    return value
+
+
+def border_preset(config, levels=4):
+    value = hyprland_section(config).get("borderPreset", DEFAULT_BORDER_PRESET)
+    if isinstance(value, bool) or not isinstance(value, int) or value not in range(levels):
+        return DEFAULT_BORDER_PRESET
+    return value
+
+
+def window_animations(config):
+    return hyprland_section(config).get("windowAnimations") is not False
+
+
+def set_hyprland_value(config, key, value):
+    section = config.get("hyprland")
+    if not isinstance(section, dict):
+        section = {}
+        config["hyprland"] = section
+    changed = section.get(key) != value
+    section[key] = value
+    return changed
 
 
 def render(value):
@@ -40,6 +82,10 @@ def render(value):
         "return {\n"
         f'    rounding = {value["rounding"]},\n'
         f'    inactive_opacity = {value["inactiveOpacity"]:.2f},\n'
+        f'    gaps_in = {value["gaps"]["inner"]},\n'
+        f'    gaps_out = {value["gaps"]["outer"]},\n'
+        f'    border_size = {value["borderSize"]},\n'
+        f'    animations = {str(value["windowAnimations"]).lower()},\n'
         "    blur = {\n"
         f'        enabled = {str(blur["enabled"]).lower()},\n'
         f'        size = {blur["size"]},\n'
@@ -120,8 +166,12 @@ def apply_runtime(value):
     blur = value["blur"]
     if power_path().is_file():
         blur = dict(blur, enabled=False)
+    animations = value["windowAnimations"] and not power_path().is_file()
     request = (
-        "hl.config({ decoration = { "
+        "hl.config({ "
+        f'general = {{ gaps_in = {value["gaps"]["inner"]}, gaps_out = {value["gaps"]["outer"]}, border_size = {value["borderSize"]} }}, '
+        f'animations = {{ enabled = {str(animations).lower()} }}, '
+        "decoration = { "
         f'rounding = {value["rounding"]}, '
         f'inactive_opacity = {value["inactiveOpacity"]:.2f}, '
         "blur = { "

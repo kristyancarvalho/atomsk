@@ -13,7 +13,11 @@
     "surfaceOpacity": 2,
     "cornerRadius": 1,
     "blur": 2,
-    "layout": "dwindle"
+    "layout": "dwindle",
+    "gaps": 2,
+    "borders": 0,
+    "animationSpeed": 2,
+    "windowAnimations": true
   },
   "surfaceOpacity": [
     { "shell": 1.0, "inactiveWindow": 1.0 },
@@ -38,6 +42,30 @@
     { "length": 620 },
     { "length": 740 },
     { "length": 860 }
+  ],
+  "gaps": [
+    { "inner": 0, "outer": 0 },
+    { "inner": 2, "outer": 5 },
+    { "inner": 4, "outer": 10 },
+    { "inner": 8, "outer": 20 }
+  ],
+  "borders": [
+    { "size": 0 },
+    { "size": 1 },
+    { "size": 2 },
+    { "size": 4 }
+  ],
+  "animationSpeed": [
+    { "scale": 0 },
+    { "scale": 0.6 },
+    { "scale": 1 },
+    { "scale": 1.6 }
+  ],
+  "barMargin": [
+    { "margin": 0 },
+    { "margin": 4 },
+    { "margin": 8 },
+    { "margin": 14 }
   ],
   "barThickness": [
     { "thickness": 36 },

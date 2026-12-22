@@ -393,6 +393,77 @@ elif name == "satty":
         self.assertEqual(updated["shell"]["widgets"]["tasks"]["limit"], 7)
         self.assertEqual(updated["weather"]["location"], "Preserve Me")
 
+    def test_gap_and_animation_settings_are_persisted_and_applied(self):
+        self.use_fake_theme_runtime()
+        log = self.use_fake_hyprctl()
+        self.environment["HYPRLAND_INSTANCE_SIGNATURE"] = "test"
+        self.environment["HYPRISM_TEST_HYPRCTL_LOG"] = str(log)
+        for level, inner, outer in ((0, 0, 0), (1, 2, 5), (2, 4, 10), (3, 8, 20)):
+            with self.subTest(level=level):
+                result = self.run_cli("gaps", "set", str(level))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(self.read_config()["hyprland"]["gapsPreset"], level)
+                self.assertEqual(self.run_cli("gaps", "get").stdout.strip(), str(level))
+                generated = (Path(self.environment["HYPRISM_CACHE_DIR"]) / "theme/appearance.lua").read_text(encoding="utf-8")
+                self.assertIn(f"gaps_in = {inner},", generated)
+                self.assertIn(f"gaps_out = {outer},", generated)
+        self.assertIn("gaps_in = 8, gaps_out = 20", log.read_text(encoding="utf-8"))
+        self.assertNotEqual(self.run_cli("gaps", "set", "4").returncode, 0)
+
+        for level, size in ((0, 0), (1, 1), (2, 2), (3, 4)):
+            with self.subTest(border=level):
+                self.assertEqual(self.run_cli("borders", "set", str(level)).returncode, 0)
+                self.assertEqual(self.read_config()["hyprland"]["borderPreset"], level)
+                self.assertEqual(self.run_cli("borders", "get").stdout.strip(), str(level))
+                generated = (Path(self.environment["HYPRISM_CACHE_DIR"]) / "theme/appearance.lua").read_text(encoding="utf-8")
+                self.assertIn(f"border_size = {size},", generated)
+        self.assertIn("border_size = 4 }", log.read_text(encoding="utf-8"))
+        self.assertNotEqual(self.run_cli("borders", "set", "5").returncode, 0)
+
+        self.assertEqual(self.run_cli("animations", "windows", "set", "off").returncode, 0)
+        self.assertIs(self.read_config()["hyprland"]["windowAnimations"], False)
+        generated = (Path(self.environment["HYPRISM_CACHE_DIR"]) / "theme/appearance.lua").read_text(encoding="utf-8")
+        self.assertIn("animations = false,", generated)
+        self.assertIn("animations = { enabled = false }", [line for line in log.read_text(encoding="utf-8").splitlines() if "gaps_in" in line][-1])
+        self.assertEqual(self.run_cli("animations", "windows", "get").stdout.strip(), "off")
+
+        for level in range(4):
+            self.assertEqual(self.run_cli("animations", "speed", "set", str(level)).returncode, 0)
+            self.assertEqual(self.read_config()["shell"]["animationPreset"], level)
+            self.assertEqual(self.run_cli("animations", "speed", "get").stdout.strip(), str(level))
+        self.assertNotEqual(self.run_cli("animations", "speed", "set", "9").returncode, 0)
+        self.assertNotEqual(self.run_cli("animations", "windows", "set", "maybe").returncode, 0)
+
+    def test_window_animations_stay_off_while_the_power_saver_is_active(self):
+        self.use_fake_theme_runtime()
+        log = self.use_fake_hyprctl()
+        self.environment["HYPRLAND_INSTANCE_SIGNATURE"] = "test"
+        self.environment["HYPRISM_TEST_HYPRCTL_LOG"] = str(log)
+        power = Path(self.environment["HYPRISM_CACHE_DIR"]) / "theme/power.lua"
+        power.parent.mkdir(parents=True, exist_ok=True)
+        power.write_text("", encoding="utf-8")
+        self.assertEqual(self.run_cli("animations", "windows", "set", "on").returncode, 0)
+        self.assertIn("animations = { enabled = false }", [line for line in log.read_text(encoding="utf-8").splitlines() if "gaps_in" in line][-1])
+
+    def test_settings_reset_restores_gaps_and_animations(self):
+        self.use_fake_theme_runtime()
+        runtime_config = Path(self.environment["HYPRISM_ROOT"]) / "config/user.json"
+        configured = self.read_config()
+        configured["hyprland"].update({"gapsPreset": 3, "borderPreset": 3, "windowAnimations": False})
+        configured["shell"]["animationPreset"] = 0
+        configured["shell"]["bar"]["marginPreset"] = 0
+        runtime_config.write_text(json.dumps(configured), encoding="utf-8")
+        self.config = runtime_config
+        self.environment["HYPRISM_CONFIG"] = str(runtime_config)
+        result = self.run_cli("settings", "reset")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        updated = self.read_config()
+        self.assertEqual(updated["hyprland"]["gapsPreset"], 2)
+        self.assertEqual(updated["hyprland"]["borderPreset"], 0)
+        self.assertIs(updated["hyprland"]["windowAnimations"], True)
+        self.assertEqual(updated["shell"]["animationPreset"], 2)
+        self.assertEqual(updated["shell"]["bar"]["marginPreset"], 2)
+
     def test_version_flag_prefers_the_version_recorded_by_the_package(self):
         runtime = Path(self.temporary.name) / "packaged"
         runtime.mkdir()
@@ -456,7 +527,7 @@ with open(os.environ["HYPRISM_TEST_HYPRCTL_LOG"] + ".qs", "a", encoding="utf-8")
         toggled = self.run_cli("layout", "toggle")
         self.assertEqual(toggled.returncode, 0, toggled.stderr)
         self.assertEqual(toggled.stdout, "scrolling\n")
-        self.assertEqual(self.read_config()["hyprland"], {"layout": "scrolling"})
+        self.assertEqual(self.read_config()["hyprland"]["layout"], "scrolling")
         self.assertEqual(generated.read_text(encoding="utf-8"), 'return {\n    layout = "scrolling",\n}\n')
         self.assertEqual(self.run_cli("layout", "get").stdout, "scrolling\n")
 

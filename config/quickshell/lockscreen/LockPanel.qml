@@ -32,7 +32,7 @@ Glass {
     readonly property real restLength: Math.max(Math.min(Math.min(presetLength, (vertical ? screenHeight : screenWidth) - 32), 280), Math.round(Math.min(presetLength, (vertical ? screenHeight : screenWidth) - 32) * .62))
     readonly property real restWidth: vertical ? Design.barExpandedThickness : restLength
     readonly property real restHeight: thickness
-    readonly property real restMargin: Design.compactTopMargin(shellConfig)
+    readonly property real restMargin: Design.barEdgeMargin(shellConfig)
     readonly property real edgeMargin: restMargin + (Design.barMargin(shellConfig) - restMargin) * progress
     readonly property real alongMargin: restMargin + ((fill ? 0 : restMargin) - restMargin) * progress
     readonly property real finalRadius: Design.barRadius(shellConfig)

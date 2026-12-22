@@ -52,11 +52,13 @@ ShellRoot {
                 surfaceOpacity: Number.isFinite(opacity) && opacity >= .5 && opacity <= 1 ? opacity : defaults.surfaceOpacity,
                 cornerRadiusPreset: Number.isInteger(radius) && radius >= 0 && radius <= 3 ? radius : defaults.cornerRadiusPreset,
                 bar: controller.barFromShell(incoming),
+                animationPreset: Design.barPreset(incoming.animationPreset, 2),
                 widgets: controller.mergedWidgetConfig(incoming.widgets || {})
             })
         })
         Design.shellSurfaceOpacity = controller.config.shell.surfaceOpacity
         Design.cornerRadiusPreset = controller.config.shell.cornerRadiusPreset
+        controller.syncAnimationScale()
     }
 
     function applyTheme(raw: string): void {
@@ -71,13 +73,9 @@ ShellRoot {
         const parsed = JSON.parse(raw)
         if (!parsed || !Array.isArray(parsed.cornerRadius)) throw new Error("invalid theme presets")
         Design.radiusScales = parsed.cornerRadius.map(preset => preset.scale)
-        const barLengths = Array.isArray(parsed.barLength) ? parsed.barLength.map(preset => Number(preset.length)) : []
-        const barThicknesses = Array.isArray(parsed.barThickness) ? parsed.barThickness.map(preset => Number(preset.thickness)) : []
-        const validBarSizes = values => values.length === Design.barPresetLevels && values.every(value => Number.isFinite(value) && value > 0)
-        if (validBarSizes(barLengths) && validBarSizes(barThicknesses)) {
-            Design.barLengths = barLengths
-            Design.barThicknesses = barThicknesses
-        }
+        controller.applyBarPresets(parsed)
+        controller.themePresets = Object.assign({}, controller.themePresets, { animationSpeed: Array.isArray(parsed.animationSpeed) ? parsed.animationSpeed : [] })
+        controller.syncAnimationScale()
     }
 
     function applyCatalog(raw: string): void {

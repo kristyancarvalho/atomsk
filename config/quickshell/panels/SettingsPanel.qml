@@ -58,7 +58,7 @@ FocusScope {
     }
 
     function initialFocusReady() {
-        return appearance.activeFocus || palette.activeFocus || temperature.activeFocus || opacity.activeFocus || corners.activeFocus || blur.activeFocus || layout.activeFocus || resetButton.activeFocus || barEdge.activeFocus || barAlign.activeFocus || barWidth.activeFocus || barHeight.activeFocus || barFill.activeFocus || lightStart.inputActiveFocus || darkStart.inputActiveFocus
+        return appearance.activeFocus || palette.activeFocus || temperature.activeFocus || opacity.activeFocus || corners.activeFocus || blur.activeFocus || layout.activeFocus || resetButton.activeFocus || barEdge.activeFocus || barAlign.activeFocus || barWidth.activeFocus || barHeight.activeFocus || barMargin.activeFocus || barFill.activeFocus || windowGaps.activeFocus || windowBorders.activeFocus || animationSpeed.activeFocus || windowAnimations.activeFocus || lightStart.inputActiveFocus || darkStart.inputActiveFocus
     }
 
     focus: true
@@ -307,6 +307,12 @@ FocusScope {
                     value: panel.controller.blurPreset
                     onChanged: value => panel.controller.setBlurPreset(value)
                 }
+            }
+
+            SettingCard {
+                Layout.fillWidth: true
+                theme: panel.theme
+                title: I18n.tr("settings.sectionWindows")
 
                 AppearanceChoice {
                     id: layout
@@ -318,6 +324,58 @@ FocusScope {
                     options: [I18n.tr("settings.layoutScrolling"), I18n.tr("settings.layoutDwindle")]
                     value: Math.max(0, panel.controller.normalLayouts.indexOf(panel.controller.normalLayout))
                     onChanged: value => panel.controller.setNormalLayout(panel.controller.normalLayouts[value])
+                }
+
+                AppearanceChoice {
+                    id: windowBorders
+                    width: parent.width
+                    inline: true
+                    theme: panel.theme
+                    label: I18n.tr("settings.windowBorders")
+                    iconName: "borderOutside"
+                    options: [I18n.tr("settings.gapsNone"), I18n.tr("settings.borderThin"), I18n.tr("settings.borderMedium"), I18n.tr("settings.borderThick")]
+                    value: panel.controller.borderPreset
+                    onChanged: value => panel.controller.setBorderPreset(value)
+                }
+
+                AppearanceChoice {
+                    id: windowGaps
+                    width: parent.width
+                    inline: true
+                    theme: panel.theme
+                    label: I18n.tr("settings.windowGaps")
+                    iconName: "grid"
+                    options: [I18n.tr("settings.gapsNone"), I18n.tr("settings.gapsSmall"), I18n.tr("settings.gapsDefault"), I18n.tr("settings.gapsLarge")]
+                    value: panel.controller.gapsPreset
+                    onChanged: value => panel.controller.setGapsPreset(value)
+                }
+            }
+
+            SettingCard {
+                Layout.fillWidth: true
+                theme: panel.theme
+                title: I18n.tr("settings.sectionAnimations")
+
+                AppearanceChoice {
+                    id: animationSpeed
+                    width: parent.width
+                    inline: true
+                    theme: panel.theme
+                    label: I18n.tr("settings.animationSpeed")
+                    iconName: "speedometer"
+                    options: [I18n.tr("settings.speedOff"), I18n.tr("settings.speedFast"), I18n.tr("settings.speedDefault"), I18n.tr("settings.speedRelaxed")]
+                    value: panel.controller.animationPreset
+                    onChanged: value => panel.controller.setAnimationPreset(value)
+                }
+
+                SwitchRow {
+                    id: windowAnimations
+                    width: parent.width
+                    theme: panel.theme
+                    label: I18n.tr("settings.windowAnimations")
+                    iconName: "animation"
+                    checked: panel.controller.windowAnimations
+                    onToggled: panel.controller.setWindowAnimations(!panel.controller.windowAnimations)
                 }
             }
 
@@ -378,11 +436,25 @@ FocusScope {
                     onChanged: value => panel.vertical ? panel.controller.setBarLength(value) : panel.controller.setBarThickness(value)
                 }
 
+                AppearanceChoice {
+                    id: barMargin
+                    width: parent.width
+                    inline: true
+                    enabled: !panel.controller.barFill
+                    opacity: enabled ? 1 : .45
+                    theme: panel.theme
+                    label: I18n.tr("settings.barMargin")
+                    iconName: "margin"
+                    options: [I18n.tr("settings.gapsNone"), I18n.tr("settings.gapsSmall"), I18n.tr("settings.gapsDefault"), I18n.tr("settings.gapsLarge")]
+                    value: panel.controller.bar.marginPreset
+                    onChanged: value => panel.controller.setBarMargin(value)
+                }
+
                 SwitchRow {
                     id: barFill
                     width: parent.width
                     theme: panel.theme
-                    label: I18n.tr("settings.barFill")
+                    label: panel.vertical ? I18n.tr("settings.barFillVertical") : I18n.tr("settings.barFill")
                     iconName: "fullscreen"
                     checked: panel.controller.barFill
                     onToggled: panel.controller.setBarFill(!panel.controller.barFill)

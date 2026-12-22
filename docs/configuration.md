@@ -23,6 +23,9 @@ Every personal preference lives in one JSON file, `~/.config/hyprism/user.json`.
 | `paths.screenshots` | `~/Pictures/Screenshots` | Default save folder for screenshots; the installer localizes it from your XDG Pictures directory |
 | `paths.recordings` | `~/Videos/Recordings` | Folder for screen recordings |
 | `hyprland.layout` | `"dwindle"` | Layout of normal workspaces, `dwindle` or `scrolling` |
+| `hyprland.gapsPreset` | `2` | Gaps between windows and to the screen, `0..3`: none, 2/5 px, 4/10 px, 8/20 px (inner/outer) |
+| `hyprland.borderPreset` | `0` | Window border size, `0..3`: none, 1, 2 or 4 px; the colors follow the theme |
+| `hyprland.windowAnimations` | `true` | Hyprland window and workspace animations; always off while the power saver is active |
 | `keyboard.default` | `null` | Layout override for all keyboards; `null` keeps the detected system layout |
 | `keyboard.devices` | `{}` | Per-device layout overrides set by `hyprism-shell keyboard set` |
 
@@ -48,9 +51,10 @@ See [Theming](theming.md) for how these values reach each application.
 | `shell.primaryMonitor` | `""` | Fallback output for panels when Hyprland reports no focused monitor; panels otherwise open on the focused monitor |
 | `shell.islandWidth` | `620` | Legacy bar length, used only to pick the nearest `shell.bar` size when `shell.bar` is missing |
 | `shell.compactHeight` | `44` | Legacy bar thickness, used only to pick the nearest `shell.bar` size when `shell.bar` is missing |
-| `shell.topMargin` | `8` | Gap between the bar and the screen edge it sits on; `0` when the bar is full width |
+| `shell.topMargin` | `8` | Legacy gap between the bar and the screen edge, used only to pick the nearest `shell.bar.marginPreset` when `shell.bar` is missing |
 | `shell.reserveGap` | `4` | Gap between the bar and the space reserved for windows |
-| `shell.animationFast`, `shell.animationNormal` | `110`, `150` | Animation durations in milliseconds |
+| `shell.animationPreset` | `2` | Shell animation speed, `0..3`: off, fast (0.6x), default, relaxed (1.6x); scales every shell animation |
+| `shell.animationFast`, `shell.animationNormal` | `110`, `150` | Base animation durations in milliseconds, before the speed preset is applied |
 | `shell.widgetLayout.position` | `"center"` | Desktop widget board position: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
 
 ### Bar
@@ -64,11 +68,14 @@ The bar is configured in Settings → Bar or with `hyprism-shell bar`. All field
 | `shell.bar.fill` | `false` | Stretch the bar across the whole edge with no margin or rounded corners, like a traditional panel |
 | `shell.bar.lengthPreset` | `1` | Size along the edge, `0..3`: 520, 620, 740, 860 px (ignored when `fill` is on) |
 | `shell.bar.thicknessPreset` | `1` | Size across the edge, `0..3`: 36, 44, 52, 60 px |
+| `shell.bar.marginPreset` | `2` | Gap between the bar and the screen edge, `0..3`: 0, 4, 8, 14 px (always 0 when `fill` is on) |
 | `shell.bar.items.<name>` | `true` | Show `workspaces`, `media`, `clock`, `weather`, `network`, `bluetooth` or `battery` |
 
 The Width and Height controls in Settings map to length and thickness depending on the edge: on a top or bottom bar, width is the length; on a left or right bar, width is the thickness. The preset sizes come from `config/theme/presets.json`.
 
-A left or right bar shows only icons. Hovering it widens it to show the network name, connected Bluetooth device, battery percentage, time, date and weather, and media while something is playing. Menus open from the bar's edge, and the power menu, window switcher and recording selector switch to a vertical layout. The battery indicator only appears on machines with a system battery; batteries of peripherals such as wireless mice are ignored. The lock screen password prompt uses the same edge, alignment, size and full width setting, because it morphs into the bar at unlock.
+In full width mode (full height on a side bar) the bar sits flush against the edge and its corners are square. Menus open as a bulge of the bar: the strip stays visible on both sides, the menu is flush with the edge, and only its far corners are rounded. The expanded hover state spreads workspaces, time and status to both ends of the bar.
+
+A left or right bar shows only icons. Hovering it widens it to show the network name, connected Bluetooth device, battery percentage, time, date and weather, and a media card with the cover, title, progress and controls while something is playing. Menus open from the bar's edge, and the power menu, window switcher and recording selector switch to a vertical layout. The battery indicator only appears on machines with a system battery; batteries of peripherals such as wireless mice are ignored. The lock screen password prompt uses the same edge, alignment, size and full width setting, because it morphs into the bar at unlock.
 
 ### Desktop widgets
 

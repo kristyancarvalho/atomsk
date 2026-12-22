@@ -44,6 +44,7 @@ BAR_DEFAULTS = {
     "fill": False,
     "lengthPreset": 1,
     "thicknessPreset": 1,
+    "marginPreset": 2,
     "items": {name: True for name in BAR_ITEMS},
 }
 THEME_MODES = ("dark", "light")
@@ -729,6 +730,10 @@ def reset_theme_settings(config):
     shell["surfaceOpacity"] = definitions["surfaceOpacity"][defaults["surfaceOpacity"]]["shell"]
     shell["cornerRadiusPreset"] = defaults["cornerRadius"]
     shell["blurPreset"] = defaults["blur"]
+    shell["animationPreset"] = defaults.get("animationSpeed", 2)
+    hyprland_appearance().set_hyprland_value(config, "gapsPreset", defaults.get("gaps", 2))
+    hyprland_appearance().set_hyprland_value(config, "borderPreset", defaults.get("borders", 0))
+    hyprland_appearance().set_hyprland_value(config, "windowAnimations", defaults.get("windowAnimations", True))
     hyprland_appearance().set_layout(config, defaults.get("layout", hyprland_appearance().DEFAULT_LAYOUT))
     write_config(config)
     hyprland_appearance().sync(config, root_dir())
@@ -819,6 +824,7 @@ def bar_state(config):
         "fill": stored["fill"] if isinstance(stored.get("fill"), bool) else BAR_DEFAULTS["fill"],
         "lengthPreset": stored["lengthPreset"] if valid_bar_preset(stored.get("lengthPreset")) else BAR_DEFAULTS["lengthPreset"],
         "thicknessPreset": stored["thicknessPreset"] if valid_bar_preset(stored.get("thicknessPreset")) else BAR_DEFAULTS["thicknessPreset"],
+        "marginPreset": stored["marginPreset"] if valid_bar_preset(stored.get("marginPreset")) else BAR_DEFAULTS["marginPreset"],
         "items": {name: items[name] if isinstance(items.get(name), bool) else True for name in BAR_ITEMS},
     }
 
@@ -860,6 +866,57 @@ def settings_command(args):
     return 0
 
 
+def apply_window_setting(config, key, value):
+    hyprland_appearance().set_hyprland_value(config, key, value)
+    write_config(config)
+    hyprland_appearance().sync(config, root_dir())
+
+
+def gaps_command(args):
+    with config_lock():
+        config = configuration()
+        current = hyprland_appearance().gaps_preset(config)
+        if args.gaps_command == "get":
+            print(current)
+            return 0
+        apply_window_setting(config, "gapsPreset", args.level)
+        print(args.level)
+    return 0
+
+
+def borders_command(args):
+    with config_lock():
+        config = configuration()
+        if args.borders_command == "get":
+            print(hyprland_appearance().border_preset(config))
+            return 0
+        apply_window_setting(config, "borderPreset", args.level)
+        print(args.level)
+    return 0
+
+
+def animations_command(args):
+    with config_lock():
+        config = configuration()
+        shell = config.setdefault("shell", {})
+        if args.animations_command == "speed":
+            current = shell.get("animationPreset") if valid_bar_preset(shell.get("animationPreset")) else 2
+            if args.animations_action == "get":
+                print(current)
+                return 0
+            shell["animationPreset"] = args.value
+            write_config(config)
+            print(args.value)
+            return 0
+        current = hyprland_appearance().window_animations(config)
+        if args.animations_action == "get":
+            print("on" if current else "off")
+            return 0
+        apply_window_setting(config, "windowAnimations", args.value == "on")
+        print(args.value)
+    return 0
+
+
 def apply_bar_command(args):
     config = configuration()
     state = bar_state(config)
@@ -879,7 +936,7 @@ def apply_bar_command(args):
         save_bar(config, state)
         print(f"{args.name}\t{args.state}")
         return 0
-    key = {"edge": "edge", "align": "align", "fill": "fill", "length": "lengthPreset", "thickness": "thicknessPreset"}[args.bar_command]
+    key = {"edge": "edge", "align": "align", "fill": "fill", "length": "lengthPreset", "thickness": "thicknessPreset", "margin": "marginPreset"}[args.bar_command]
     if args.bar_action == "get":
         value = state[key]
         print("on" if value is True else "off" if value is False else value)
@@ -1519,6 +1576,30 @@ def parser():
     settings_commands = settings.add_subparsers(dest="settings_command", required=True)
     settings_commands.add_parser("reset", help="restore the theme, bar and desktop widget settings to their defaults")
 
+    gaps = commands.add_parser("gaps", help="manage the gaps between windows")
+    gaps_commands = gaps.add_subparsers(dest="gaps_command", required=True)
+    gaps_commands.add_parser("get", help="print the gap preset")
+    gaps_set = gaps_commands.add_parser("set", help="set the gap preset, from none to large")
+    gaps_set.add_argument("level", type=int, choices=range(BAR_PRESET_LEVELS))
+
+    borders = commands.add_parser("borders", help="manage the window border size")
+    borders_commands = borders.add_subparsers(dest="borders_command", required=True)
+    borders_commands.add_parser("get", help="print the border preset")
+    borders_set = borders_commands.add_parser("set", help="set the border preset, from none to thick")
+    borders_set.add_argument("level", type=int, choices=range(BAR_PRESET_LEVELS))
+
+    animations = commands.add_parser("animations", help="manage shell and window animations")
+    animations_commands = animations.add_subparsers(dest="animations_command", required=True)
+    for name, help_text, kind, choices in (
+        ("speed", "shell animation speed preset: off, fast, default or relaxed", int, range(BAR_PRESET_LEVELS)),
+        ("windows", "Hyprland window animations", str, ("on", "off")),
+    ):
+        group = animations_commands.add_parser(name, help=help_text)
+        group_commands = group.add_subparsers(dest="animations_action", required=True)
+        group_commands.add_parser("get", help=f"print the {name} setting")
+        group_set = group_commands.add_parser("set", help=f"set the {name} setting")
+        group_set.add_argument("value", type=kind, choices=choices)
+
     bar = commands.add_parser("bar", help="configure the shell bar")
     bar_commands = bar.add_subparsers(dest="bar_command", required=True)
     bar_commands.add_parser("get", help="print the bar configuration")
@@ -1529,6 +1610,7 @@ def parser():
         ("fill", "stretch the bar across the whole edge", ("on", "off"), str),
         ("length", "bar length preset along the edge", range(BAR_PRESET_LEVELS), int),
         ("thickness", "bar thickness preset", range(BAR_PRESET_LEVELS), int),
+        ("margin", "gap between the bar and the screen edge", range(BAR_PRESET_LEVELS), int),
     ):
         setting = bar_commands.add_parser(name, help=help_text)
         setting_commands = setting.add_subparsers(dest="bar_action", required=True)
@@ -1621,6 +1703,12 @@ def main():
         return theme_command(args)
     if args.command == "settings":
         return settings_command(args)
+    if args.command == "gaps":
+        return gaps_command(args)
+    if args.command == "borders":
+        return borders_command(args)
+    if args.command == "animations":
+        return animations_command(args)
     if args.command == "bar":
         return bar_command(args)
     if args.command == "layout":
