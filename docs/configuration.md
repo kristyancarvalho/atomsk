@@ -86,6 +86,7 @@ The bar is configured in Settings → Bar or with `atomsk-shell bar`. All fields
 | `shell.bar.thicknessPreset` | `1` | Size across the edge, `0..3`: 36, 44, 52, 60 px |
 | `shell.bar.marginPreset` | `2` | Gap between the bar and the screen edge, `0..3`: 0, 4, 8, 14 px (always 0 when `fill` is on) |
 | `shell.bar.items.<name>` | `true` | Show `workspaces`, `media`, `clock`, `weather`, `network`, `bluetooth` or `battery` |
+| `shell.bar.layout` | `{"start": ["workspaces", "media"], "center": ["clock", "weather"], "end": ["network", "bluetooth", "battery"]}` | Zone and order of each element, from the start of the bar to its end (top to bottom on a side bar). Unknown or repeated names are ignored, missing ones return to their default zone, and `media` cannot be in the center |
 
 The Width and Height controls in Settings map to length and thickness depending on the edge: on a top or bottom bar, width is the length; on a left or right bar, width is the thickness. The preset sizes come from `config/theme/presets.json`.
 

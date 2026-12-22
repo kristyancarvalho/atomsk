@@ -47,6 +47,12 @@ QtObject {
     readonly property var barEdges: ["top", "bottom", "left", "right"]
     readonly property var barAlignments: ["start", "center", "end"]
     readonly property var barItemNames: ["workspaces", "media", "clock", "weather", "network", "bluetooth", "battery"]
+    readonly property var barZoneNames: ["start", "center", "end"]
+    readonly property var defaultBarLayout: ({
+        start: ["workspaces", "media"],
+        center: ["clock", "weather"],
+        end: ["network", "bluetooth", "battery"]
+    })
     readonly property int barExpandedThickness: 240
     readonly property int barPresetLevels: 4
     readonly property int fineLevels: 7
@@ -323,6 +329,38 @@ QtObject {
         return Number.isInteger(value) && value >= 0 && value < barPresetLevels ? value : fallback
     }
 
+    function normalizeBarLayout(stored) {
+        const source = stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {}
+        const layout = { start: [], center: [], end: [] }
+        const seen = {}
+        for (const zone of barZoneNames) {
+            const names = Array.isArray(source[zone]) ? source[zone] : []
+            for (const name of names) {
+                if (typeof name !== "string" || barItemNames.indexOf(name) < 0 || seen[name] || (name === "media" && zone === "center")) continue
+                seen[name] = true
+                layout[zone].push(name)
+            }
+        }
+        for (const zone of barZoneNames) {
+            for (const name of defaultBarLayout[zone]) {
+                if (seen[name]) continue
+                seen[name] = true
+                layout[zone].push(name)
+            }
+        }
+        return layout
+    }
+
+    function moveInBarLayout(layout, name, zone, index) {
+        if (barZoneNames.indexOf(zone) < 0 || barItemNames.indexOf(name) < 0 || (name === "media" && zone === "center")) return normalizeBarLayout(layout)
+        const moved = normalizeBarLayout(layout)
+        for (const key of barZoneNames) moved[key] = moved[key].filter(entry => entry !== name)
+        const target = moved[zone]
+        const position = Number.isInteger(index) ? Math.max(0, Math.min(index, target.length)) : target.length
+        target.splice(position, 0, name)
+        return moved
+    }
+
     function barConfig(shellConfig) {
         const stored = shellConfig && shellConfig.bar && typeof shellConfig.bar === "object" ? shellConfig.bar : {}
         const storedItems = stored.items && typeof stored.items === "object" ? stored.items : {}
@@ -335,7 +373,8 @@ QtObject {
             lengthPreset: barPreset(stored.lengthPreset, 1),
             thicknessPreset: barPreset(stored.thicknessPreset, 1),
             marginPreset: barPreset(stored.marginPreset, 2),
-            items: items
+            items: items,
+            layout: normalizeBarLayout(stored.layout)
         }
     }
 

@@ -37,6 +37,12 @@ PANELS = {
 BAR_EDGES = ("top", "bottom", "left", "right")
 BAR_ALIGNMENTS = ("start", "center", "end")
 BAR_ITEMS = ("workspaces", "media", "clock", "weather", "network", "bluetooth", "battery")
+BAR_ZONES = ("start", "center", "end")
+BAR_LAYOUT_DEFAULTS = {
+    "start": ["workspaces", "media"],
+    "center": ["clock", "weather"],
+    "end": ["network", "bluetooth", "battery"],
+}
 BAR_PRESET_LEVELS = 4
 PRESET_LEVELS = 7
 BAR_DEFAULTS = {
@@ -47,6 +53,7 @@ BAR_DEFAULTS = {
     "thicknessPreset": 1,
     "marginPreset": 2,
     "items": {name: True for name in BAR_ITEMS},
+    "layout": copy.deepcopy(BAR_LAYOUT_DEFAULTS),
 }
 THEME_MODES = ("dark", "light")
 FALLBACK_PALETTES = ("wallpaper", "nord", "tokyo-night", "catppuccin", "gruvbox", "everforest", "rose-pine", "monochrome")
@@ -849,6 +856,40 @@ def valid_bar_preset(value):
     return isinstance(value, int) and not isinstance(value, bool) and 0 <= value < BAR_PRESET_LEVELS
 
 
+def normalize_bar_layout(stored):
+    stored = stored if isinstance(stored, dict) else {}
+    layout = {zone: [] for zone in BAR_ZONES}
+    seen = set()
+    for zone in BAR_ZONES:
+        names = stored.get(zone)
+        for name in names if isinstance(names, list) else []:
+            if not isinstance(name, str) or name not in BAR_ITEMS or name in seen or (name == "media" and zone == "center"):
+                continue
+            seen.add(name)
+            layout[zone].append(name)
+    for zone in BAR_ZONES:
+        for name in BAR_LAYOUT_DEFAULTS[zone]:
+            if name not in seen:
+                seen.add(name)
+                layout[zone].append(name)
+    return layout
+
+
+def move_in_layout(layout, name, zone, index=None):
+    if zone not in BAR_ZONES:
+        raise SystemExit(f"Unknown bar zone: {zone}")
+    if name == "media" and zone == "center":
+        raise SystemExit("The media item cannot be placed in the center zone")
+    moved = normalize_bar_layout(layout)
+    for names in moved.values():
+        if name in names:
+            names.remove(name)
+    target = moved[zone]
+    position = len(target) if index is None else max(0, min(index, len(target)))
+    target.insert(position, name)
+    return moved
+
+
 def bar_state(config):
     shell = config.get("shell")
     stored = shell.get("bar") if isinstance(shell, dict) else None
@@ -862,6 +903,7 @@ def bar_state(config):
         "thicknessPreset": stored["thicknessPreset"] if valid_bar_preset(stored.get("thicknessPreset")) else BAR_DEFAULTS["thicknessPreset"],
         "marginPreset": stored["marginPreset"] if valid_bar_preset(stored.get("marginPreset")) else BAR_DEFAULTS["marginPreset"],
         "items": {name: items[name] if isinstance(items.get(name), bool) else True for name in BAR_ITEMS},
+        "layout": normalize_bar_layout(stored.get("layout")),
     }
 
 
@@ -984,7 +1026,20 @@ def apply_bar_command(args):
         save_bar(config, copy.deepcopy(BAR_DEFAULTS))
         print("reset")
         return 0
+    if args.bar_command == "layout":
+        if args.bar_action == "reset":
+            state["layout"] = copy.deepcopy(BAR_LAYOUT_DEFAULTS)
+            save_bar(config, state)
+            print("reset")
+            return 0
+        print(json.dumps(state["layout"], indent=2))
+        return 0
     if args.bar_command == "item":
+        if args.bar_action == "move":
+            state["layout"] = move_in_layout(state["layout"], args.name, args.zone, args.index)
+            save_bar(config, state)
+            print(f"{args.name}\t{args.zone}\t{state['layout'][args.zone].index(args.name)}")
+            return 0
         if args.bar_action == "list":
             for name in BAR_ITEMS:
                 print(f"{name}\t{'on' if state['items'][name] else 'off'}")
@@ -1707,6 +1762,14 @@ def parser():
     bar_item_set = bar_item_commands.add_parser("set", help="show or hide a bar element")
     bar_item_set.add_argument("name", choices=BAR_ITEMS)
     bar_item_set.add_argument("state", choices=("on", "off"))
+    bar_item_move = bar_item_commands.add_parser("move", help="place a bar element in a zone")
+    bar_item_move.add_argument("name", choices=BAR_ITEMS)
+    bar_item_move.add_argument("--zone", choices=BAR_ZONES, required=True)
+    bar_item_move.add_argument("--index", type=int)
+    bar_layout = bar_commands.add_parser("layout", help="inspect or restore the order of the bar elements")
+    bar_layout_commands = bar_layout.add_subparsers(dest="bar_action", required=True)
+    bar_layout_commands.add_parser("get", help="print the elements of each zone")
+    bar_layout_commands.add_parser("reset", help="restore the default order")
 
     layout = commands.add_parser("layout", help="manage the tiling layout of normal workspaces")
     layout_commands = layout.add_subparsers(dest="layout_command", required=True)

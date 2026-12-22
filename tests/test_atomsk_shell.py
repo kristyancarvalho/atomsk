@@ -480,6 +480,40 @@ elif name == "satty":
         self.assertEqual(self.run_cli("settings", "reset").returncode, 0)
         self.assertEqual(self.read_config()["shell"]["animationPack"], "atomsk")
 
+    def test_bar_items_are_moved_between_zones_and_reset(self):
+        self.use_fake_theme_runtime()
+        self.assertEqual(json.loads(self.run_cli("bar", "layout", "get").stdout)["center"], ["clock", "weather"])
+        result = self.run_cli("bar", "item", "move", "clock", "--zone", "start", "--index", "1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "clock\tstart\t1")
+        layout = self.read_config()["shell"]["bar"]["layout"]
+        self.assertEqual(layout, {"start": ["workspaces", "clock", "media"], "center": ["weather"], "end": ["network", "bluetooth", "battery"]})
+        self.assertEqual(self.run_cli("bar", "item", "move", "network", "--zone", "center").stdout.strip(), "network\tcenter\t1")
+        self.assertEqual(self.read_config()["shell"]["bar"]["layout"]["center"], ["weather", "network"])
+        self.assertEqual(json.loads(self.run_cli("bar", "get").stdout)["layout"]["end"], ["bluetooth", "battery"])
+        self.assertEqual(self.read_config()["shell"]["bar"]["items"]["clock"], True)
+
+        rejected = self.run_cli("bar", "item", "move", "media", "--zone", "center")
+        self.assertNotEqual(rejected.returncode, 0)
+        self.assertIn("media", rejected.stderr)
+        self.assertNotEqual(self.run_cli("bar", "item", "move", "clock", "--zone", "side").returncode, 0)
+        self.assertNotEqual(self.run_cli("bar", "item", "move", "toaster", "--zone", "start").returncode, 0)
+
+        self.assertEqual(self.run_cli("bar", "layout", "reset").returncode, 0)
+        self.assertEqual(self.read_config()["shell"]["bar"]["layout"]["start"], ["workspaces", "media"])
+
+    def test_settings_reset_restores_the_bar_order(self):
+        self.use_fake_theme_runtime()
+        self.assertEqual(self.run_cli("bar", "item", "move", "battery", "--zone", "start", "--index", "0").returncode, 0)
+        self.assertEqual(self.run_cli("settings", "reset").returncode, 0)
+        self.assertEqual(self.read_config()["shell"]["bar"]["layout"], {"start": ["workspaces", "media"], "center": ["clock", "weather"], "end": ["network", "bluetooth", "battery"]})
+
+    def test_a_configuration_without_a_layout_behaves_like_the_default(self):
+        configured = self.read_config()
+        configured["shell"]["bar"].pop("layout", None)
+        self.config.write_text(json.dumps(configured), encoding="utf-8")
+        self.assertEqual(json.loads(self.run_cli("bar", "layout", "get").stdout)["start"], ["workspaces", "media"])
+
     def test_window_animations_stay_off_while_the_power_saver_is_active(self):
         self.use_fake_theme_runtime()
         log = self.use_fake_hyprctl()

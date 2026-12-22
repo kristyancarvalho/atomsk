@@ -36,6 +36,8 @@ icon: terminal
 | `bar edge\|align\|fill\|length\|thickness get\|set VALUE` | Bar edge, alignment, full width and size presets; see [Bar](configuration.md#bar) |
 | `bar margin get\|set 0-3` | Gap between the bar and the screen edge |
 | `bar item list\|set NAME on\|off` | Show or hide a bar element |
+| `bar item move NAME --zone start\|center\|end [--index N]` | Move a bar element to a zone, at a position counted from 0 (the end of the zone by default) |
+| `bar layout get\|reset` | Print the elements of each zone, or restore the default order |
 | `gaps get\|set 0-6` | Gaps between windows, from none to huge |
 | `borders get\|set 0-6` | Window border size: none, 1, 2, 3, 4, 6 or 8 px |
 | `animations speed get\|set 0-3` | Animation speed for the shell and Hyprland: off, fast, default, relaxed |

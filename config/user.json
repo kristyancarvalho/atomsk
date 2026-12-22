@@ -52,6 +52,11 @@
         "network": true,
         "bluetooth": true,
         "battery": true
+      },
+      "layout": {
+        "start": ["workspaces", "media"],
+        "center": ["clock", "weather"],
+        "end": ["network", "bluetooth", "battery"]
       }
     },
     "widgetLayout": { "position": "center", "side": "right" },

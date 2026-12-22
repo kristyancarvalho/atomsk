@@ -82,6 +82,7 @@ Item {
     readonly property string barAlign: bar.align
     readonly property bool barFill: bar.fill
     readonly property var barItems: bar.items
+    readonly property var barLayout: bar.layout
     readonly property bool barVertical: barEdge === "left" || barEdge === "right"
     readonly property var normalLayouts: ["scrolling", "dwindle"]
     readonly property string normalLayout: config.hyprland && config.hyprland.layout === "scrolling" ? "scrolling" : "dwindle"
@@ -536,6 +537,14 @@ Item {
         if (Design.barItemNames.indexOf(name) < 0 || bar.items[name] === enabled) return
         updateBar({ items: Object.assign({}, bar.items, { [name]: enabled }) })
         barCommand(["item", "set", name, enabled ? "on" : "off"])
+    }
+
+    function moveBarItem(name, zone, index) {
+        if (Design.barItemNames.indexOf(name) < 0 || Design.barZoneNames.indexOf(zone) < 0 || (name === "media" && zone === "center")) return
+        const next = Design.moveInBarLayout(bar.layout, name, zone, index)
+        if (JSON.stringify(next) === JSON.stringify(bar.layout)) return
+        updateBar({ layout: next })
+        barCommand(["item", "move", name, "--zone", zone, "--index", String(next[zone].indexOf(name))])
     }
 
     function resetAllSettings() {
