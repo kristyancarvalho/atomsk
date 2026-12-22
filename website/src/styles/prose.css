@@ -13,7 +13,7 @@
 .prose strong { font-weight: 650; }
 .prose em { font-style: italic; }
 
-.prose code:not(pre code) { padding: 2px 7px; border-radius: var(--r-xs); background: var(--surface-2); font-size: .92em; font-weight: 600; word-break: break-word; }
+.prose code:not(pre code) { padding: 2px 6px; border-radius: var(--r-xs); background: var(--surface-2); font-size: .92em; font-weight: 600; overflow-wrap: break-word; }
 .prose pre {
   position: relative;
   overflow: auto;
@@ -51,6 +51,9 @@
 .mermaid-diagram .mermaid-output svg { max-width: 100%; height: auto; }
 .mermaid-diagram.has-error::before { content: 'This diagram could not be rendered. Its source is shown below.'; display: block; margin-bottom: var(--s-2); color: var(--fg-muted); font-size: var(--text-sm); }
 
+@media (min-width: 701px) {
+  .prose td:first-child code { white-space: nowrap; }
+}
 @media (max-width: 700px) {
   .prose table { display: block; overflow-x: auto; }
 }

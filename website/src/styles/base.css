@@ -33,7 +33,7 @@ button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 code, kbd { font-family: inherit; }
 pre { margin: 0; }
-img, video, svg { display: block; max-width: 100%; }
+img, video { display: block; max-width: 100%; }
 ul, ol { margin: 0; padding: 0; }
 dl, dd, figure { margin: 0; }
 
@@ -68,13 +68,16 @@ dl, dd, figure { margin: 0; }
 .skip-link:focus { transform: translateY(0); }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  html { scroll-behavior: auto; }
+  *:not(svg, svg *), *:not(svg, svg *)::before, *:not(svg, svg *)::after {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
-    scroll-behavior: auto !important;
   }
 }
 
 .will-reveal { opacity: 0; transform: translateY(16px); transition: opacity var(--t-slow) var(--ease-out), transform .4s var(--ease-out); }
 .will-reveal.is-visible { opacity: 1; transform: none; }
+
+.page-enter { animation: page-in var(--t-slow) var(--ease-out) both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
