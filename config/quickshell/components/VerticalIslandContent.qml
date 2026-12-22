@@ -25,12 +25,18 @@ Item {
     Component {
         id: workspacesItem
 
-        WorkspaceStrip {
+        Item {
             readonly property bool shown: bar.items.workspaces
-            x: Math.round((parent.width - width) / 2)
-            shellScreen: bar.shellScreen
-            theme: bar.theme
-            vertical: true
+            implicitWidth: strip.implicitWidth
+            implicitHeight: strip.implicitHeight
+
+            WorkspaceStrip {
+                id: strip
+                anchors.horizontalCenter: parent.horizontalCenter
+                shellScreen: bar.shellScreen
+                theme: bar.theme
+                vertical: true
+            }
         }
     }
 
