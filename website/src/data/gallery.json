@@ -6,7 +6,8 @@
       "caption": "Desktop and widgets",
       "description": "Clock, weather, performance, network, storage, system, sensors and services cards from the current source, Gruvbox palette.",
       "category": "Desktop",
-      "featured": true
+      "featured": true,
+      "split": false
     },
     {
       "src": "/media/screenshots/gruvbox-hub.webp",
@@ -14,14 +15,16 @@
       "caption": "The Hub",
       "description": "Quick controls and notification history, opened from the bar.",
       "category": "Shell",
-      "featured": true
+      "featured": true,
+      "split": false
     },
     {
       "src": "/media/screenshots/gruvbox-launcher.webp",
       "alt": "Atomsk Shell application launcher with a search field and installed applications",
       "caption": "App Launcher",
       "description": "Search and launch native and Flatpak applications.",
-      "category": "Shell"
+      "category": "Shell",
+      "split": false
     },
     {
       "src": "/media/screenshots/gruvbox-lockscreen.webp",
@@ -29,84 +32,96 @@
       "caption": "Lock screen",
       "description": "Native session lock at rest: clock, localized date, weather and battery. The password panel appears on the first key press.",
       "category": "Lock screen",
-      "featured": true
+      "featured": true,
+      "split": false
     },
     {
       "src": "/media/screenshots/island-expanded.webp",
       "alt": "Expanded Atomsk Shell island with workspace and application context",
       "caption": "Expanded island",
       "description": "The island expands to reveal more of the current session. Captured from an earlier release in dark and light appearance.",
-      "category": "Desktop"
+      "category": "Desktop",
+      "split": true
     },
     {
       "src": "/media/screenshots/desktop-widgets.webp",
       "alt": "Atomsk Shell desktop widget dashboard in dark and light themes",
       "caption": "Desktop widgets",
       "description": "A configurable collection of clock, weather, media, and system cards. Captured from an earlier release in dark and light appearance.",
-      "category": "Desktop"
+      "category": "Desktop",
+      "split": true
     },
     {
       "src": "/media/screenshots/notifications.webp",
       "alt": "Atomsk Shell notification history panel",
       "caption": "Notification history",
       "category": "Shell",
-      "description": "Captured from an earlier release in dark and light appearance."
+      "description": "Captured from an earlier release in dark and light appearance.",
+      "split": true
     },
     {
       "src": "/media/screenshots/network.webp",
       "alt": "Atomsk Shell NetworkManager connection panel",
       "caption": "Network panel",
       "category": "Shell",
-      "description": "Captured from an earlier release in dark and light appearance."
+      "description": "Captured from an earlier release in dark and light appearance.",
+      "split": true
     },
     {
       "src": "/media/screenshots/bluetooth.webp",
       "alt": "Atomsk Shell Bluetooth device panel",
       "caption": "Bluetooth panel",
       "category": "Shell",
-      "description": "Captured from an earlier release in dark and light appearance."
+      "description": "Captured from an earlier release in dark and light appearance.",
+      "split": true
     },
     {
       "src": "/media/screenshots/clipboard.webp",
       "alt": "Atomsk Shell clipboard history panel",
       "caption": "Clipboard",
       "category": "Shell",
-      "description": "Captured from an earlier release in dark and light appearance."
+      "description": "Captured from an earlier release in dark and light appearance.",
+      "split": true
     },
     {
       "src": "/media/screenshots/emoji-picker.webp",
       "alt": "Atomsk Shell emoji picker",
       "caption": "Emoji Picker",
       "category": "Shell",
-      "description": "Captured from an earlier release in dark and light appearance."
+      "description": "Captured from an earlier release in dark and light appearance.",
+      "split": true
     },
     {
       "src": "/media/screenshots/power-menu.webp",
       "alt": "Atomsk Shell power menu with session actions",
       "caption": "Power Menu",
       "category": "Shell",
-      "description": "Captured from an earlier release in dark and light appearance."
+      "description": "Captured from an earlier release in dark and light appearance.",
+      "split": true
     },
     {
       "src": "/media/screenshots/recording.webp",
       "alt": "Atomsk Shell screen recording selector",
       "caption": "Screen recording",
       "category": "Shell",
-      "description": "Captured from an earlier release in dark and light appearance."
+      "description": "Captured from an earlier release in dark and light appearance.",
+      "split": true
     },
     {
       "src": "/media/screenshots/wallpaper-picker.webp",
       "alt": "Atomsk Shell wallpaper picker",
       "caption": "Wallpaper Picker",
       "category": "Appearance",
-      "description": "Captured from an earlier release in dark and light appearance."
+      "description": "Captured from an earlier release in dark and light appearance.",
+      "split": true
     },
     {
       "src": "/media/screenshots/theme-options.webp",
       "alt": "Atomsk Shell theme settings for light temperature and appearance scheduling",
       "caption": "Theme settings",
       "category": "Appearance",
-      "description": "Captured from an earlier release in dark and light appearance."
+      "description": "Captured from an earlier release in dark and light appearance.",
+      "split": true
     }
   ],
   "videos": [
