@@ -280,6 +280,10 @@ ShellRoot {
         const incomingHyprland = parsed.hyprland || {}
         const incomingSchedule = incomingAppearance.schedule || {}
         const incomingTemperature = incomingAppearance.whiteTemperature
+        if (parsed.presetVersion !== Design.presetVersion && !shellController.presetMigrationRequested) {
+            shellController.migratePresets()
+            return
+        }
         const defaultShell = shellController.defaultShellConfig()
         const incomingOpacity = Number(incomingShell.surfaceOpacity)
         const incomingRadius = incomingShell.cornerRadiusPreset
@@ -289,7 +293,7 @@ ShellRoot {
             appearance: {
                 mode: incomingAppearance.mode === "light" ? "light" : "dark",
                 palette: shellController.themePalettes.indexOf(incomingAppearance.palette) >= 0 ? incomingAppearance.palette : "wallpaper",
-                whiteTemperature: Number.isInteger(incomingTemperature) && incomingTemperature >= 0 && incomingTemperature <= 3 ? incomingTemperature : incomingAppearance.warmWhite === true ? 2 : 0,
+                whiteTemperature: Design.finePreset(incomingTemperature, incomingAppearance.warmWhite === true ? 4 : 0),
                 schedule: {
                     enabled: incomingSchedule.enabled === true,
                     lightStart: Design.safeText(incomingSchedule.lightStart, "07:00"),
@@ -298,14 +302,14 @@ ShellRoot {
             },
             hyprland: {
                 layout: incomingHyprland.layout === "scrolling" ? "scrolling" : "dwindle",
-                gapsPreset: Design.barPreset(incomingHyprland.gapsPreset, 2),
-                borderPreset: Design.barPreset(incomingHyprland.borderPreset, 0),
+                gapsPreset: Design.finePreset(incomingHyprland.gapsPreset, 3),
+                borderPreset: Design.finePreset(incomingHyprland.borderPreset, 0),
                 windowAnimations: incomingHyprland.windowAnimations !== false
             },
             shell: Object.assign({}, defaultShell, incomingShell, {
                 surfaceOpacity: Number.isFinite(incomingOpacity) && incomingOpacity >= .5 && incomingOpacity <= 1 ? incomingOpacity : defaultShell.surfaceOpacity,
-                cornerRadiusPreset: Number.isInteger(incomingRadius) && incomingRadius >= 0 && incomingRadius <= 3 ? incomingRadius : defaultShell.cornerRadiusPreset,
-                blurPreset: Number.isInteger(incomingBlur) && incomingBlur >= 0 && incomingBlur <= 3 ? incomingBlur : defaultShell.blurPreset,
+                cornerRadiusPreset: Design.finePreset(incomingRadius, defaultShell.cornerRadiusPreset),
+                blurPreset: Design.finePreset(incomingBlur, defaultShell.blurPreset),
                 bar: shellController.barFromShell(incomingShell),
                 animationPreset: Design.barPreset(incomingShell.animationPreset, 2),
                 widgetLayout: Object.assign({}, defaultShell.widgetLayout, incomingShell.widgetLayout || {}),
@@ -322,7 +326,7 @@ ShellRoot {
     }
     function applyPresets(raw: string): void {
         const parsed = JSON.parse(raw)
-        if (!parsed || !Array.isArray(parsed.surfaceOpacity) || !Array.isArray(parsed.cornerRadius) || !Array.isArray(parsed.blur) || parsed.surfaceOpacity.length !== 4 || parsed.cornerRadius.length !== 4 || parsed.blur.length !== 4) throw new Error("invalid theme presets")
+        if (!parsed || !Array.isArray(parsed.surfaceOpacity) || !Array.isArray(parsed.cornerRadius) || !Array.isArray(parsed.blur) || parsed.version !== Design.presetVersion || ["surfaceOpacity", "cornerRadius", "blur", "gaps", "borders", "whiteTemperature"].some(name => !Array.isArray(parsed[name]) || parsed[name].length !== Design.fineLevels)) throw new Error("invalid theme presets")
         if (!shellController.applyBarPresets(parsed) || !shellController.validPresetValues(shellController.presetValues(parsed.animationSpeed, "scale"), 0)) throw new Error("invalid bar or animation presets")
         shellController.themePresets = parsed
         Design.radiusScales = parsed.cornerRadius.map(preset => preset.scale)

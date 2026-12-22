@@ -8,6 +8,7 @@ Rectangle {
     property string iconName: "settings"
     property var options: []
     property int value: 0
+    property bool sparseLabels: options.length > 5
     property int previewValue: bounded(value)
     readonly property int maximum: Math.max(0, options.length - 1)
     readonly property int visualIndex: previewValue
@@ -189,6 +190,7 @@ Rectangle {
             Text {
                 required property int index
                 readonly property real stopCenter: track.stopInset + track.stopRange * index / Math.max(1, pill.maximum)
+                visible: !pill.sparseLabels || index === 0 || index === pill.maximum || index === Math.round(pill.maximum / 2)
                 x: Math.max(0, Math.min(labels.width - width, stopCenter - width / 2))
                 text: pill.options[index] || ""
                 color: pill.theme.colors.mutedForeground

@@ -223,5 +223,47 @@ class GeneratorTests(unittest.TestCase):
                 self.assertEqual(THEME.appearance_settings()[1], 3)
 
 
+class ShellSourceTests(unittest.TestCase):
+    def read(self, relative):
+        return (ROOT / "config/quickshell" / relative).read_text(encoding="utf-8")
+
+    def test_design_constants_match_the_preset_files(self):
+        design = self.read("Design.qml")
+        self.assertEqual(int(re.search(r"readonly property int presetVersion: (\d+)", design).group(1)), PRESETS["version"])
+        self.assertEqual(int(re.search(r"readonly property int fineLevels: (\d+)", design).group(1)), 7)
+        self.assertEqual(int(re.search(r"readonly property int barPresetLevels: (\d+)", design).group(1)), 4)
+
+    def test_fine_settings_are_validated_with_the_seven_level_helper(self):
+        shell = self.read("shell.qml")
+        for field in ("whiteTemperature", "cornerRadiusPreset", "blurPreset", "gapsPreset", "borderPreset"):
+            with self.subTest(field=field):
+                self.assertRegex(shell, rf"{field}: Design\.finePreset\(")
+        self.assertNotRegex(shell, r"<= 3 \?")
+        self.assertIn('["surfaceOpacity", "cornerRadius", "blur", "gaps", "borders", "whiteTemperature"].some(', shell)
+        self.assertIn("parsed.version !== Design.presetVersion", shell)
+
+    def test_shell_requests_the_migration_once_and_skips_legacy_files(self):
+        shell = self.read("shell.qml")
+        self.assertIn("parsed.presetVersion !== Design.presetVersion && !shellController.presetMigrationRequested", shell)
+        controller = self.read("ShellController.qml")
+        self.assertIn('"settings", "migrate"', controller)
+        self.assertIn("if (presetMigrationRequested) return", controller)
+        self.assertIn("if (parsed.presetVersion !== Design.presetVersion) return", self.read("lockscreen.qml"))
+        self.assertIn("Design.finePreset(radius, defaults.cornerRadiusPreset)", self.read("lockscreen.qml"))
+
+    def test_sliders_show_sparse_labels_and_window_options_are_sliders(self):
+        pill = self.read("components/DiscreteLevelPill.qml")
+        self.assertIn("property bool sparseLabels: options.length > 5", pill)
+        panel = self.read("panels/SettingsPanel.qml")
+        for identifier in ("windowBorders", "windowGaps"):
+            block = panel[panel.index(f"id: {identifier}") - 40:panel.index(f"id: {identifier}")]
+            self.assertIn("DiscreteLevelPill", block)
+        for identifier in ("temperature", "opacity", "corners", "blur", "windowBorders", "windowGaps"):
+            start = panel.index(f"id: {identifier}\n")
+            block = panel[start:panel.index("value:", start)]
+            options = next(line for line in block.splitlines() if line.strip().startswith("options:"))
+            self.assertEqual(options.count("I18n.tr("), 7, identifier)
+
+
 if __name__ == "__main__":
     unittest.main()

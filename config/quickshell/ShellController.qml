@@ -56,11 +56,12 @@ Item {
     readonly property string themePalette: config.appearance && themePalettes.indexOf(config.appearance.palette) >= 0 ? config.appearance.palette : "wallpaper"
     property string appliedThemePalette: "wallpaper"
     property var paletteCatalog: ({})
-    readonly property int whiteTemperature: config.appearance ? Math.round(Design.clamp(config.appearance.whiteTemperature, 0, 3)) : 0
+    readonly property int whiteTemperature: config.appearance ? Math.round(Design.clamp(config.appearance.whiteTemperature, 0, Design.fineLevels - 1)) : 0
+    property bool presetMigrationRequested: false
     property var themePresets: ({ surfaceOpacity: [], cornerRadius: [], blur: [], animationSpeed: [] })
     readonly property var surfaceOpacityPresets: themePresets.surfaceOpacity.map(preset => preset.shell)
     readonly property int surfaceOpacityIndex: {
-        if (!surfaceOpacityPresets.length) return 2
+        if (!surfaceOpacityPresets.length) return 4
         const current = config.shell ? config.shell.surfaceOpacity : .9
         let closest = 0
         for (let index = 1; index < surfaceOpacityPresets.length; index++) {
@@ -68,10 +69,10 @@ Item {
         }
         return closest
     }
-    readonly property int cornerRadiusPreset: config.shell ? config.shell.cornerRadiusPreset : 1
-    readonly property int blurPreset: config.shell ? config.shell.blurPreset : 2
-    readonly property int gapsPreset: config.hyprland && Design.barPreset(config.hyprland.gapsPreset, -1) >= 0 ? config.hyprland.gapsPreset : 2
-    readonly property int borderPreset: config.hyprland && Design.barPreset(config.hyprland.borderPreset, -1) >= 0 ? config.hyprland.borderPreset : 0
+    readonly property int cornerRadiusPreset: config.shell ? config.shell.cornerRadiusPreset : 3
+    readonly property int blurPreset: config.shell ? config.shell.blurPreset : 4
+    readonly property int gapsPreset: config.hyprland && Design.finePreset(config.hyprland.gapsPreset, -1) >= 0 ? config.hyprland.gapsPreset : 3
+    readonly property int borderPreset: config.hyprland && Design.finePreset(config.hyprland.borderPreset, -1) >= 0 ? config.hyprland.borderPreset : 0
     readonly property bool windowAnimations: !config.hyprland || config.hyprland.windowAnimations !== false
     readonly property int animationPreset: config.shell && Design.barPreset(config.shell.animationPreset, -1) >= 0 ? config.shell.animationPreset : 2
     readonly property var bar: Design.barConfig(config.shell)
@@ -121,7 +122,7 @@ Item {
         tasks: { enabled: true, limit: 3 },
         processes: { enabled: true, limit: 3 }
     })
-    property var config: ({ paths: { wallpapers: "~/Pictures/Wallpapers", screenshots: "~/Pictures/Screenshots", recordings: "~/Videos/Recordings" }, appearance: { mode: "dark", palette: "wallpaper", whiteTemperature: 0, schedule: { enabled: false, lightStart: "07:00", darkStart: "18:00" } }, hyprland: { layout: "dwindle" }, shell: { primaryMonitor: "", islandWidth: 560, compactHeight: Design.compactBarHeight, topMargin: Design.shellTopMargin, reserveGap: Design.compactBottomGap, surfaceOpacity: .9, cornerRadiusPreset: 1, blurPreset: 2, animationFast: Design.animationFast, animationNormal: Design.animationMorph, widgetLayout: { side: "right", position: "legacy" }, widgets: widgetDefaults } })
+    property var config: ({ paths: { wallpapers: "~/Pictures/Wallpapers", screenshots: "~/Pictures/Screenshots", recordings: "~/Videos/Recordings" }, appearance: { mode: "dark", palette: "wallpaper", whiteTemperature: 0, schedule: { enabled: false, lightStart: "07:00", darkStart: "18:00" } }, hyprland: { layout: "dwindle" }, shell: { primaryMonitor: "", islandWidth: 560, compactHeight: Design.compactBarHeight, topMargin: Design.shellTopMargin, reserveGap: Design.compactBottomGap, surfaceOpacity: .9, cornerRadiusPreset: 3, blurPreset: 4, animationFast: Design.animationFast, animationNormal: Design.animationMorph, widgetLayout: { side: "right", position: "legacy" }, widgets: widgetDefaults } })
     property string rootDir: Quickshell.env("HYPRISM_ROOT") || Quickshell.shellDir + "/../.."
     readonly property bool developmentMode: Quickshell.env("HYPRISM_DEVELOPMENT") === "1"
     readonly property var panelModes: ["launcher", "wallpaper", "clipboard", "control", "network", "bluetooth", "settings", "power", "emoji", "switcher", "recordingSelector"]
@@ -136,8 +137,8 @@ Item {
             topMargin: Design.shellTopMargin,
             reserveGap: Design.compactBottomGap,
             surfaceOpacity: .9,
-            cornerRadiusPreset: 1,
-            blurPreset: 2,
+            cornerRadiusPreset: 3,
+            blurPreset: 4,
             animationFast: Design.animationFast,
             animationNormal: Design.animationMorph,
             bar: Design.barConfig(null),
@@ -365,7 +366,7 @@ Item {
     }
 
     function setWhiteTemperature(level) {
-        run([rootDir + "/scripts/hyprism-shell", "theme", "temperature", "set", String(Math.round(Design.clamp(level, 0, 3)))])
+        run([rootDir + "/scripts/hyprism-shell", "theme", "temperature", "set", String(Math.round(Design.clamp(level, 0, Design.fineLevels - 1)))])
     }
 
     function setThemePalette(palette) {
@@ -435,6 +436,12 @@ Item {
         Design.animationScale = validPresetValues(scales, 0) ? scales[animationPreset] : 1
     }
 
+    function migratePresets() {
+        if (presetMigrationRequested) return
+        presetMigrationRequested = true
+        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "settings", "migrate"])
+    }
+
     function barFromShell(incomingShell) {
         const source = incomingShell && typeof incomingShell === "object" ? incomingShell : {}
         const stored = source.bar && typeof source.bar === "object" ? source.bar : Design.barFromLegacy(source)
@@ -482,14 +489,14 @@ Item {
     }
 
     function setGapsPreset(level) {
-        const preset = Design.barPreset(level, -1)
+        const preset = Design.finePreset(level, -1)
         if (preset < 0 || preset === gapsPreset) return
         config = Object.assign({}, config, { hyprland: Object.assign({}, config.hyprland, { gapsPreset: preset }) })
         Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "gaps", "set", String(preset)])
     }
 
     function setBorderPreset(level) {
-        const preset = Design.barPreset(level, -1)
+        const preset = Design.finePreset(level, -1)
         if (preset < 0 || preset === borderPreset) return
         config = Object.assign({}, config, { hyprland: Object.assign({}, config.hyprland, { borderPreset: preset }) })
         Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "borders", "set", String(preset)])
@@ -525,7 +532,7 @@ Item {
     function resetAllSettings() {
         updateBar(Design.barConfig(null))
         config = Object.assign({}, config, {
-            hyprland: Object.assign({}, config.hyprland, { gapsPreset: 2, borderPreset: 0, windowAnimations: true }),
+            hyprland: Object.assign({}, config.hyprland, { gapsPreset: 3, borderPreset: 0, windowAnimations: true }),
             shell: Object.assign({}, config.shell, { animationPreset: 2 })
         })
         syncAnimationScale()

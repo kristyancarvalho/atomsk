@@ -261,7 +261,7 @@ FocusScope {
                     theme: panel.theme
                     label: I18n.tr("settings.whiteTemperature")
                     iconName: "whiteTemperature"
-                    options: [I18n.tr("settings.temperatureNeutral"), I18n.tr("settings.temperatureSoft"), I18n.tr("settings.temperatureWarm"), I18n.tr("settings.temperatureAmber")]
+                    options: [I18n.tr("settings.temperatureNeutral"), I18n.tr("settings.temperatureSlight"), I18n.tr("settings.temperatureSoft"), I18n.tr("settings.temperatureMild"), I18n.tr("settings.temperatureWarm"), I18n.tr("settings.temperatureRich"), I18n.tr("settings.temperatureAmber")]
                     value: panel.controller.whiteTemperature
                     onChanged: value => panel.controller.setWhiteTemperature(value)
                 }
@@ -279,7 +279,7 @@ FocusScope {
                     theme: panel.theme
                     label: I18n.tr("settings.surfaceOpacity")
                     iconName: "opacity"
-                    options: [I18n.tr("settings.opacitySolid"), I18n.tr("settings.opacitySoft"), I18n.tr("settings.opacityGlass"), I18n.tr("settings.opacityAiry")]
+                    options: [I18n.tr("settings.opacitySolid"), I18n.tr("settings.opacityFirm"), I18n.tr("settings.opacitySoft"), I18n.tr("settings.opacityMild"), I18n.tr("settings.opacityGlass"), I18n.tr("settings.opacityClear"), I18n.tr("settings.opacityAiry")]
                     value: panel.controller.surfaceOpacityIndex
                     onChanged: value => panel.controller.setSurfaceOpacityPreset(value)
                 }
@@ -291,7 +291,7 @@ FocusScope {
                     theme: panel.theme
                     label: I18n.tr("settings.cornerRadius")
                     iconName: "roundedCorner"
-                    options: [I18n.tr("settings.radiusSharp"), I18n.tr("settings.radiusDefault"), I18n.tr("settings.radiusSoft"), I18n.tr("settings.radiusRound")]
+                    options: [I18n.tr("settings.radiusSquare"), I18n.tr("settings.radiusSharp"), I18n.tr("settings.radiusCrisp"), I18n.tr("settings.radiusDefault"), I18n.tr("settings.radiusSoft"), I18n.tr("settings.radiusRound"), I18n.tr("settings.radiusPill")]
                     value: panel.controller.cornerRadiusPreset
                     onChanged: value => panel.controller.setCornerRadiusPreset(value)
                 }
@@ -303,7 +303,7 @@ FocusScope {
                     theme: panel.theme
                     label: I18n.tr("settings.blur")
                     iconName: "blur"
-                    options: [I18n.tr("settings.blurOff"), I18n.tr("settings.blurSoft"), I18n.tr("settings.blurDefault"), I18n.tr("settings.blurStrong")]
+                    options: [I18n.tr("settings.blurOff"), I18n.tr("settings.blurFaint"), I18n.tr("settings.blurSoft"), I18n.tr("settings.blurMedium"), I18n.tr("settings.blurDefault"), I18n.tr("settings.blurStrong"), I18n.tr("settings.blurHeavy")]
                     value: panel.controller.blurPreset
                     onChanged: value => panel.controller.setBlurPreset(value)
                 }
@@ -326,26 +326,26 @@ FocusScope {
                     onChanged: value => panel.controller.setNormalLayout(panel.controller.normalLayouts[value])
                 }
 
-                AppearanceChoice {
+                DiscreteLevelPill {
                     id: windowBorders
                     width: parent.width
-                    inline: true
+                    color: "transparent"
                     theme: panel.theme
                     label: I18n.tr("settings.windowBorders")
                     iconName: "borderOutside"
-                    options: [I18n.tr("settings.gapsNone"), I18n.tr("settings.borderThin"), I18n.tr("settings.borderMedium"), I18n.tr("settings.borderThick")]
+                    options: [I18n.tr("settings.gapsNone"), I18n.tr("settings.borderHairline"), I18n.tr("settings.borderThin"), I18n.tr("settings.borderMedium"), I18n.tr("settings.borderThick"), I18n.tr("settings.borderBold"), I18n.tr("settings.borderHeavy")]
                     value: panel.controller.borderPreset
                     onChanged: value => panel.controller.setBorderPreset(value)
                 }
 
-                AppearanceChoice {
+                DiscreteLevelPill {
                     id: windowGaps
                     width: parent.width
-                    inline: true
+                    color: "transparent"
                     theme: panel.theme
                     label: I18n.tr("settings.windowGaps")
                     iconName: "grid"
-                    options: [I18n.tr("settings.gapsNone"), I18n.tr("settings.gapsSmall"), I18n.tr("settings.gapsDefault"), I18n.tr("settings.gapsLarge")]
+                    options: [I18n.tr("settings.gapsNone"), I18n.tr("settings.gapsTiny"), I18n.tr("settings.gapsSmall"), I18n.tr("settings.gapsDefault"), I18n.tr("settings.gapsRoomy"), I18n.tr("settings.gapsLarge"), I18n.tr("settings.gapsHuge")]
                     value: panel.controller.gapsPreset
                     onChanged: value => panel.controller.setGapsPreset(value)
                 }

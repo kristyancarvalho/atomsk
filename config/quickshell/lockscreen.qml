@@ -42,6 +42,7 @@ ShellRoot {
         if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("the root must be a JSON object")
         I18n.locale = I18n.supportedLocales.indexOf(parsed.language) >= 0 ? parsed.language : "en"
         const incoming = parsed.shell || {}
+        if (parsed.presetVersion !== Design.presetVersion) return
         const defaults = controller.defaultShellConfig()
         const opacity = Number(incoming.surfaceOpacity)
         const radius = incoming.cornerRadiusPreset
@@ -50,7 +51,7 @@ ShellRoot {
         controller.config = Object.assign({}, controller.config, {
             shell: Object.assign({}, defaults, incoming, {
                 surfaceOpacity: Number.isFinite(opacity) && opacity >= .5 && opacity <= 1 ? opacity : defaults.surfaceOpacity,
-                cornerRadiusPreset: Number.isInteger(radius) && radius >= 0 && radius <= 3 ? radius : defaults.cornerRadiusPreset,
+                cornerRadiusPreset: Design.finePreset(radius, defaults.cornerRadiusPreset),
                 bar: controller.barFromShell(incoming),
                 animationPreset: Design.barPreset(incoming.animationPreset, 2),
                 widgets: controller.mergedWidgetConfig(incoming.widgets || {})

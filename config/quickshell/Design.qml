@@ -49,6 +49,8 @@ QtObject {
     readonly property var barItemNames: ["workspaces", "media", "clock", "weather", "network", "bluetooth", "battery"]
     readonly property int barExpandedThickness: 240
     readonly property int barPresetLevels: 4
+    readonly property int fineLevels: 7
+    readonly property int presetVersion: 2
     readonly property int barMediaCardHeight: 112
     readonly property real radiusScale: radiusScales[cornerRadiusPreset] || 1
     readonly property int radiusSmall: Math.max(2, Math.round(6 * radiusScale))
@@ -266,6 +268,10 @@ QtObject {
         const value = Math.max(0, Math.floor(safeNumber(count, 0)))
         if (value === 0) return I18n.tr("notifications.savedNone")
         return value === 1 ? I18n.tr("notifications.savedOne") : I18n.tr("notifications.savedMany", { count: value })
+    }
+
+    function finePreset(value, fallback) {
+        return Number.isInteger(value) && value >= 0 && value < fineLevels ? value : fallback
     }
 
     function barPreset(value, fallback) {
