@@ -4,7 +4,7 @@
       "src": "/media/screenshots/gruvbox-desktop.webp",
       "alt": "Atomsk Shell desktop with the compact bar and desktop widgets on the amber Ember wallpaper with the Gruvbox palette",
       "caption": "Desktop and widgets",
-      "description": "Clock, weather, performance, network, storage, system, sensors and services cards from the current source, Gruvbox palette.",
+      "description": "Clock, weather, performance, network, storage, system, sensors, services, processes and media cards, Gruvbox palette.",
       "category": "Desktop",
       "featured": true,
       "split": false
@@ -20,107 +20,171 @@
     },
     {
       "src": "/media/screenshots/gruvbox-launcher.webp",
-      "alt": "Atomsk Shell application launcher with a search field and installed applications",
+      "alt": "Atomsk Shell App Launcher listing applications",
       "caption": "App Launcher",
-      "description": "Search and launch native and Flatpak applications.",
+      "description": "Search and open applications from the island.",
       "category": "Shell",
       "split": false
     },
     {
       "src": "/media/screenshots/gruvbox-lockscreen.webp",
-      "alt": "Atomsk Shell lock screen with a large two-line clock, the date, weather in the bottom-left corner and battery in the bottom-right corner",
+      "alt": "Atomsk Shell lock screen with clock, date, weather and battery over a blurred wallpaper",
       "caption": "Lock screen",
-      "description": "Native session lock at rest: clock, localized date, weather and battery. The password panel appears on the first key press.",
+      "description": "A native session lock with PAM authentication.",
       "category": "Lock screen",
       "featured": true,
       "split": false
     },
     {
+      "src": "/media/screenshots/desktop.webp",
+      "alt": "Dark and light Atomsk Shell desktop with the compact bar, terminal windows and the new wallpaper",
+      "caption": "Desktop and compact bar",
+      "description": "The compact bar with workspaces, media, clock, weather, network, Bluetooth and battery, in dark and light appearance.",
+      "category": "Desktop",
+      "split": true
+    },
+    {
       "src": "/media/screenshots/island-expanded.webp",
-      "alt": "Expanded Atomsk Shell island with workspace and application context",
-      "caption": "Expanded island",
-      "description": "The island expands to reveal more of the current session. Captured from an earlier release in dark and light appearance.",
+      "alt": "Dark and light expanded Atomsk Shell bar with media controls",
+      "caption": "Expanded bar",
+      "description": "Hovering the bar reveals media controls and more of the current session.",
       "category": "Desktop",
       "split": true
     },
     {
       "src": "/media/screenshots/desktop-widgets.webp",
-      "alt": "Atomsk Shell desktop widget dashboard in dark and light themes",
+      "alt": "Dark and light desktop widget dashboard",
       "caption": "Desktop widgets",
-      "description": "A configurable collection of clock, weather, media, and system cards. Captured from an earlier release in dark and light appearance.",
+      "description": "Clock, weather, performance, network, storage, system, sensors, services, processes and media cards.",
       "category": "Desktop",
       "split": true
     },
     {
-      "src": "/media/screenshots/notifications.webp",
-      "alt": "Atomsk Shell notification history panel",
-      "caption": "Notification history",
+      "src": "/media/screenshots/bar-vertical.webp",
+      "alt": "Dark and light vertical bar on the left edge, expanded with media, clock, weather and connectivity",
+      "caption": "Vertical bar",
+      "description": "The bar can sit on any edge, and the side layout expands into a detail column.",
+      "category": "Desktop",
+      "split": true
+    },
+    {
+      "src": "/media/screenshots/launcher.webp",
+      "alt": "Dark and light App Launcher",
+      "caption": "App Launcher",
+      "description": "Search and open applications.",
       "category": "Shell",
-      "description": "Captured from an earlier release in dark and light appearance.",
+      "split": true
+    },
+    {
+      "src": "/media/screenshots/control-center.webp",
+      "alt": "Dark and light Atomsk Shell Hub with notifications",
+      "caption": "The Hub",
+      "description": "Quick controls, volume, brightness and saved notifications.",
+      "category": "Shell",
+      "split": true
+    },
+    {
+      "src": "/media/screenshots/notifications.webp",
+      "alt": "Dark and light notification popups stacked under the bar",
+      "caption": "Notifications",
+      "description": "Popups stack under the bar and keep a history in the Hub.",
+      "category": "Shell",
+      "split": true
+    },
+    {
+      "src": "/media/screenshots/window-switcher.webp",
+      "alt": "Dark and light window switcher listing three open windows",
+      "caption": "Window switcher",
+      "description": "Cycle through open windows with a keyboard shortcut.",
+      "category": "Shell",
       "split": true
     },
     {
       "src": "/media/screenshots/network.webp",
-      "alt": "Atomsk Shell NetworkManager connection panel",
+      "alt": "Dark and light NetworkManager panel listing Wi-Fi networks",
       "caption": "Network panel",
+      "description": "Connect to Wi-Fi networks without leaving the shell.",
       "category": "Shell",
-      "description": "Captured from an earlier release in dark and light appearance.",
       "split": true
     },
     {
       "src": "/media/screenshots/bluetooth.webp",
-      "alt": "Atomsk Shell Bluetooth device panel",
+      "alt": "Dark and light Bluetooth panel listing paired devices",
       "caption": "Bluetooth panel",
+      "description": "Connect and disconnect paired devices.",
       "category": "Shell",
-      "description": "Captured from an earlier release in dark and light appearance.",
       "split": true
     },
     {
       "src": "/media/screenshots/clipboard.webp",
-      "alt": "Atomsk Shell clipboard history panel",
+      "alt": "Dark and light clipboard history panel",
       "caption": "Clipboard",
+      "description": "Search and paste from the clipboard history.",
       "category": "Shell",
-      "description": "Captured from an earlier release in dark and light appearance.",
       "split": true
     },
     {
       "src": "/media/screenshots/emoji-picker.webp",
-      "alt": "Atomsk Shell emoji picker",
+      "alt": "Dark and light Emoji Picker",
       "caption": "Emoji Picker",
+      "description": "Search and copy emoji.",
       "category": "Shell",
-      "description": "Captured from an earlier release in dark and light appearance.",
       "split": true
     },
     {
       "src": "/media/screenshots/power-menu.webp",
-      "alt": "Atomsk Shell power menu with session actions",
+      "alt": "Dark and light session power menu",
       "caption": "Power Menu",
+      "description": "Lock, suspend, log out, restart or shut down.",
       "category": "Shell",
-      "description": "Captured from an earlier release in dark and light appearance.",
       "split": true
     },
     {
       "src": "/media/screenshots/recording.webp",
-      "alt": "Atomsk Shell screen recording selector",
+      "alt": "Dark and light screen recording selector",
       "caption": "Screen recording",
+      "description": "Record a region or the full screen.",
       "category": "Shell",
-      "description": "Captured from an earlier release in dark and light appearance.",
       "split": true
     },
     {
       "src": "/media/screenshots/wallpaper-picker.webp",
-      "alt": "Atomsk Shell wallpaper picker",
+      "alt": "Dark and light Wallpaper Picker with the bundled wallpapers",
       "caption": "Wallpaper Picker",
+      "description": "Pick a wallpaper and the whole desktop theme follows its colors.",
       "category": "Appearance",
-      "description": "Captured from an earlier release in dark and light appearance.",
       "split": true
     },
     {
       "src": "/media/screenshots/theme-options.webp",
-      "alt": "Atomsk Shell theme settings for light temperature and appearance scheduling",
+      "alt": "Dark and light Settings panel with the appearance mode and the palette picker",
       "caption": "Theme settings",
+      "description": "Appearance mode, wallpaper or preset palettes, and white temperature.",
       "category": "Appearance",
-      "description": "Captured from an earlier release in dark and light appearance.",
+      "split": true
+    },
+    {
+      "src": "/media/screenshots/settings-style.webp",
+      "alt": "Dark and light Settings panel with surface opacity, corner radius, blur and window options",
+      "caption": "Style and windows",
+      "description": "Surface opacity, corner radius, blur, window borders and gaps in seven steps.",
+      "category": "Appearance",
+      "split": true
+    },
+    {
+      "src": "/media/screenshots/settings-shadows.webp",
+      "alt": "Dark and light Settings panel with window shadows, bar shadow, shadow spread and animation styles",
+      "caption": "Shadows and animations",
+      "description": "Toggle window and bar shadows, set how far they spread, and choose an animation style.",
+      "category": "Appearance",
+      "split": true
+    },
+    {
+      "src": "/media/screenshots/settings-bar.webp",
+      "alt": "Dark and light Settings panel with the bar position, size and the draggable item zones",
+      "caption": "Bar and widget order",
+      "description": "Place the bar, then drag items between the start, center and end zones, and widgets between columns.",
+      "category": "Appearance",
       "split": true
     }
   ],
@@ -128,7 +192,7 @@
     {
       "src": "/media/demo/atomsk-tour.mp4",
       "poster": "/media/demo/atomsk-tour.webp",
-      "alt": "Atomsk Shell feature tour video",
+      "alt": "Atomsk Shell feature tour video covering the shell, panels, themes, animations and settings",
       "caption": "Atomsk Shell feature tour",
       "category": "Video",
       "featured": true
