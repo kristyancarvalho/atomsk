@@ -13,6 +13,7 @@ Item {
     readonly property int itemSpacing: Design.compactItemSpacing
 
     Column {
+        id: topGroup
         anchors.top: parent.top
         anchors.topMargin: Design.spacingMd
         anchors.horizontalCenter: parent.horizontalCenter
@@ -80,25 +81,41 @@ Item {
             }
         }
 
-        CompactBarItem {
+        Column {
             visible: bar.items.weather && bar.controller.weather.temperature !== null
             width: parent.width
-            theme: bar.theme
-            iconName: bar.controller.weatherIconName(bar.controller.weather.weatherCode)
-            iconOnly: true
-            filled: false
-            horizontalPadding: Design.compactPlainPadding
+            spacing: 0
+
+            CompactBarItem {
+                width: parent.width
+                theme: bar.theme
+                iconName: bar.controller.weatherIconName(bar.controller.weather.weatherCode)
+                iconOnly: true
+                filled: false
+                horizontalPadding: Design.compactPlainPadding
+            }
+
+            Text {
+                x: -bar.sidePadding
+                width: bar.width
+                text: Math.round(Design.safeNumber(bar.controller.weather.temperature, 0)) + "°C"
+                color: bar.theme.colors.foreground
+                font.family: Design.fontFamily
+                font.pixelSize: Design.fontSizeXs
+                font.weight: Design.fontWeightMedium
+                horizontalAlignment: Text.AlignHCenter
+            }
         }
     }
 
     Item {
         id: mediaTitle
         readonly property bool wanted: bar.items.media && bar.controller.mediaPlaying()
-        readonly property real room: bottomGroup.y - bar.itemSpacing - y
+        readonly property real room: centerGroup.y - bar.itemSpacing * 2 - y
         readonly property real textRoom: room - Design.compactItemHeight - bar.itemSpacing
         visible: wanted && room >= Design.compactItemHeight
         x: bar.sidePadding
-        y: centerGroup.y + centerGroup.height + bar.itemSpacing * 2
+        y: topGroup.y + topGroup.height + bar.itemSpacing * 2
         width: bar.rowWidth
         height: Math.max(0, room)
 
@@ -113,7 +130,7 @@ Item {
 
         RotatedMarquee {
             id: mediaText
-            visible: mediaTitle.textRoom >= 48
+            visible: mediaTitle.textRoom >= 28
             y: Design.compactItemHeight + bar.itemSpacing
             width: parent.width
             height: Math.max(0, Math.min(mediaTitle.textRoom, naturalLength))

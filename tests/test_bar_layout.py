@@ -186,6 +186,12 @@ class BarLayoutTests(unittest.TestCase):
         self.assertIn("!Design.reducedMotion", marquee)
         self.assertIn("Design.animationScale > 0", marquee)
 
+    def test_collapsed_side_bar_places_media_under_the_workspaces_and_shows_celsius(self):
+        content = self.read("components/VerticalIslandContent.qml")
+        self.assertIn("y: topGroup.y + topGroup.height + bar.itemSpacing * 2", content)
+        self.assertIn("readonly property real room: centerGroup.y - bar.itemSpacing * 2 - y", content)
+        self.assertIn('+ "°C"', content)
+
     def test_vertical_switcher_rows_center_their_content(self):
         switcher = self.read("panels/WindowSwitcher.qml")
         self.assertIn("y: panel.vertical ? Math.round((parent.height - implicitHeight) / 2) : 12", switcher)
