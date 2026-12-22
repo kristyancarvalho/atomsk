@@ -30,6 +30,11 @@ def main():
             raise SystemExit(f"missing screenshot: {source}")
         convert(source, args.output / f"{name}.webp", args.quality)
         print(args.output / f"{name}.webp")
+    for name in ("atomsk-tour.mp4", "atomsk-tour.webp"):
+        clip = c.CLIPS / name
+        if clip.is_file():
+            shutil.copyfile(clip, c.ROOT / "assets/demo" / name)
+            print(c.ROOT / "assets/demo" / name)
 
 
 if __name__ == "__main__":

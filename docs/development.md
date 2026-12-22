@@ -60,6 +60,23 @@ Troubleshooting: if the command refuses to start, make sure it is run from insid
 
 Logging out, from the power menu or `Super+M`, runs `scripts/system/logout`. It uses `hyprshutdown` when installed and otherwise the `hl.dsp.exit()` dispatcher; the legacy `hyprctl dispatch exit` is rejected by the Lua configuration. Test it only inside the nested session, which has its own runtime directory and Hyprland instance.
 
+## Capturing the gallery
+
+The screenshots in `assets/screenshots/` and the tour in `assets/demo/` come from a separate capture session, never from a personal desktop. `make media-session` opens it as a nested Hyprland window; put it fullscreen on a 1920x1080 monitor so every frame is exactly 1080p (`hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "fullscreen" })'`).
+
+What keeps the captures clean:
+
+- The session runs inside `bwrap` with its own process namespace, so the Processes widget, the window switcher and every `ps` only see the session, and the application list is replaced by a short demonstration list.
+- `scripts/dev/media/fixtures/` holds demonstration data: `nmcli`, `bluetoothctl`, `wpctl`, `brightnessctl` and `systemctl` shims on the `PATH`, a battery under `ATOMSK_POWER_SUPPLY_DIR`, a weather sample for `ATOMSK_WEATHER_FIXTURE` and the desktop entries.
+- `scripts/dev/media/fakeplayer.py` is a small MPRIS player for the media card, and a throwaway home directory holds the demo project used in the terminals.
+
+Steps:
+
+1. `make media-session`, then place the window on the capture monitor.
+2. `make media-shots` captures every dark and light pair and the Gruvbox set into `~/.cache/atomsk-media/shots`; pass `SHOTS="launcher desktop"` for a subset. The lock screen shot ends the session because it cannot be unlocked, so start it again afterward.
+3. `make media-tour` records the tour in clips (`SEGMENTS="themes bar"` for a subset) and assembles `atomsk-tour.mp4` and its teaser, with an intro made of the logo over a blurred first frame. Typing into the launcher, emoji picker and clipboard needs `wtype`; the pointer is a small virtual pointer client built by `scripts/dev/media/pointer/build`.
+4. `make media-publish` converts the screenshots to WebP and copies the video into `assets/`; then update `website/src/data/gallery.json` and `docs/gallery.md` for new images.
+
 ## Contributing
 
 Use the structured [issue chooser](https://github.com/kristyancarvalho/atomsk-shell/issues/new/choose) for reproducible bugs, feature requests, and installation problems. Remove credentials and personal data from logs or screenshots.

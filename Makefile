@@ -8,7 +8,7 @@ DESTDIR ?=
 PACKAGE_NAME ?= atomsk-shell
 WEBSITE_PORT ?= 4321
 
-.PHONY: install install-ptbr install-system update uninstall check test lint reload dev-session dev-session-stop website website-up website-down website-logs website-build website-releases-sync help
+.PHONY: install install-ptbr install-system update uninstall check test lint reload dev-session dev-session-stop media-session media-session-stop media-shots media-tour media-publish website website-up website-down website-logs website-build website-releases-sync help
 
 install:
 	$(SUDO) ./install.sh --user "$(USER_NAME)" --lang "$(LANG)"
@@ -57,6 +57,23 @@ reload:
 dev-session:
 	./scripts/dev/session start
 
+media-session:
+	@scripts/dev/media/pointer/build >/dev/null
+	@scripts/dev/media/session start
+
+media-session-stop:
+	@scripts/dev/media/session stop
+
+media-shots:
+	@python3 scripts/dev/media/shots.py $(SHOTS)
+
+media-tour:
+	@python3 scripts/dev/media/tour.py $(SEGMENTS)
+	@python3 scripts/dev/media/edit.py
+
+media-publish:
+	@python3 scripts/dev/media/publish.py
+
 dev-session-stop:
 	./scripts/dev/session stop
 
@@ -91,6 +108,7 @@ help:
 	  'reload        Reload the running Quickshell instance' \
 	  'dev-session   Run this checkout in a nested Hyprland window' \
 	  'dev-session-stop Stop the nested development session' \
+  'media-session Start the isolated capture session (then media-shots, media-tour, media-publish)' \
 	  'website       Run the docs website in the foreground (WEBSITE_PORT=4321)' \
 	  'website-up    Run the docs website in the background' \
 	  'website-down  Stop only the docs website containers' \
