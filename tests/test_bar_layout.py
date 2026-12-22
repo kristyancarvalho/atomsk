@@ -174,6 +174,21 @@ class BarLayoutTests(unittest.TestCase):
         self.assertIn("LockStatusChip {", surface)
         self.assertIn("panel: lockPanel", surface)
 
+    def test_collapsed_side_bar_shows_the_rotated_media_title(self):
+        content = self.read("components/VerticalIslandContent.qml")
+        self.assertIn("RotatedMarquee {", content)
+        self.assertIn('angle: bar.controller.barEdge === "right" ? 90 : -90', content)
+        self.assertIn("bar.controller.mediaArtist() + \" — \" + bar.controller.mediaTitle()", content)
+        marquee = self.read("components/RotatedMarquee.qml")
+        self.assertIn("rotation: marquee.angle", marquee)
+        self.assertIn("!Design.reducedMotion", marquee)
+        self.assertIn("Design.animationScale > 0", marquee)
+
+    def test_vertical_switcher_rows_center_their_content(self):
+        switcher = self.read("panels/WindowSwitcher.qml")
+        self.assertIn("y: panel.vertical ? Math.round((parent.height - implicitHeight) / 2) : 12", switcher)
+        self.assertNotIn("anchors.margins: 12\n                    columns", switcher)
+
     def test_side_bar_media_shows_only_while_playing(self):
         for relative in ("components/VerticalIslandContent.qml", "components/VerticalIslandDetails.qml"):
             with self.subTest(relative=relative):

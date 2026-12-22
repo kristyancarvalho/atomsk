@@ -100,8 +100,10 @@ Item {
                 }
 
                 GridLayout {
-                    anchors.fill: parent
-                    anchors.margins: 12
+                    x: 12
+                    y: panel.vertical ? Math.round((parent.height - implicitHeight) / 2) : 12
+                    width: parent.width - 24
+                    height: panel.vertical ? implicitHeight : parent.height - 24
                     columns: panel.vertical ? 2 : 1
                     rowSpacing: 7
                     columnSpacing: 12

@@ -26,19 +26,10 @@ Item {
             theme: bar.theme
             vertical: true
         }
-
-        CompactBarItem {
-            visible: bar.items.media && bar.controller.mediaPlaying()
-            width: parent.width
-            theme: bar.theme
-            iconName: "media"
-            iconOnly: true
-            filled: false
-            horizontalPadding: Design.compactPlainPadding
-        }
     }
 
     Column {
+        id: centerGroup
         anchors.centerIn: parent
         width: bar.rowWidth
         spacing: bar.itemSpacing
@@ -100,7 +91,39 @@ Item {
         }
     }
 
+    Item {
+        id: mediaTitle
+        readonly property bool wanted: bar.items.media && bar.controller.mediaPlaying()
+        readonly property real room: bottomGroup.y - bar.itemSpacing - y
+        readonly property real textRoom: room - Design.compactItemHeight - bar.itemSpacing
+        visible: wanted && room >= Design.compactItemHeight
+        x: bar.sidePadding
+        y: centerGroup.y + centerGroup.height + bar.itemSpacing * 2
+        width: bar.rowWidth
+        height: Math.max(0, room)
+
+        CompactBarItem {
+            width: parent.width
+            theme: bar.theme
+            iconName: "media"
+            iconOnly: true
+            filled: false
+            horizontalPadding: Design.compactPlainPadding
+        }
+
+        RotatedMarquee {
+            visible: mediaTitle.textRoom >= 48
+            y: Design.compactItemHeight + bar.itemSpacing
+            width: parent.width
+            height: Math.max(0, mediaTitle.textRoom)
+            angle: bar.controller.barEdge === "right" ? 90 : -90
+            text: bar.controller.mediaArtist() + " — " + bar.controller.mediaTitle()
+            color: bar.theme.colors.foreground
+        }
+    }
+
     Column {
+        id: bottomGroup
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Design.spacingMd
         anchors.horizontalCenter: parent.horizontalCenter
