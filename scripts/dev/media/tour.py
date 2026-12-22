@@ -138,6 +138,7 @@ def seg_themes(p):
 
 
 def seg_windows(p):
+    c.cli("widgets", "disable", "--all")
     open_terminals()
     wait(2)
     for level in (0, 6, 3):

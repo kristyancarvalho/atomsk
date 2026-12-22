@@ -10,6 +10,7 @@ ORDER = ("desktop", "panels", "themes", "windows", "bar", "outro")
 LOGO = c.ROOT / "assets/branding/logo-mark.png"
 FADE = 0.6
 INTRO = 4.0
+SPEED = {"themes": 1.4, "windows": 1.2, "bar": 1.15}
 TRIM = 1.2
 
 
@@ -24,7 +25,7 @@ def ffmpeg(*arguments):
 
 def intro_clip(first, target):
     ffmpeg(
-        "-i", str(first), "-i", str(LOGO),
+        "-i", str(first), "-loop", "1", "-framerate", "30", "-t", str(INTRO), "-i", str(LOGO),
         "-filter_complex",
         f"[0:v]trim=start={TRIM}:duration=1,setpts=PTS-STARTPTS,select=eq(n\\,0),loop=loop=-1:size=1:start=0,fps=30,trim=duration={INTRO},setpts=PTS-STARTPTS,gblur=sigma=34,eq=brightness=-0.12:saturation=1.1[bg];"
         "[1:v]scale=300:-1,format=rgba,fade=t=in:st=0.5:d=1.2:alpha=1[logo];"
@@ -33,8 +34,8 @@ def intro_clip(first, target):
     )
 
 
-def trimmed(source, target):
-    ffmpeg("-ss", str(TRIM), "-i", str(source), "-an", "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", str(target))
+def trimmed(source, target, speed=1.0):
+    ffmpeg("-ss", str(TRIM), "-i", str(source), "-an", "-vf", f"setpts=PTS/{speed},fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", str(target))
 
 
 def join(clips, target):
@@ -82,7 +83,7 @@ def main():
     prepared = [intro]
     for name, source in zip(ORDER, sources):
         target = work / f"{name}.mp4"
-        trimmed(source, target)
+        trimmed(source, target, SPEED.get(name, 1.0))
         prepared.append(target)
     total = join(prepared, args.output)
     teaser(args.output, args.teaser, total)
