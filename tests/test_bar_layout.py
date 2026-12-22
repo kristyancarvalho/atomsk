@@ -153,9 +153,26 @@ class BarLayoutTests(unittest.TestCase):
         self.assertIn("Math.round(110 * animationScale)", design)
         self.assertIn("function barEdgeMargin(shellConfig)", design)
 
+    def test_full_width_surfaces_are_square_on_the_edge_and_keep_the_bar_visible(self):
+        overlay = self.read("panels/MorphOverlay.qml")
+        self.assertIn("function cornerRadius(corner)", overlay)
+        for corner in ("topLeftRadius", "topRightRadius", "bottomLeftRadius", "bottomRightRadius"):
+            self.assertIn(corner, overlay)
+        self.assertIn("readonly property bool attachedStrip: fill && localMode !== \"compact\" && localMode !== \"hover\"", overlay)
+        self.assertIn("Region { item: barStrip }", overlay)
+
     def test_fill_label_depends_on_the_bar_orientation(self):
         panel = self.read("panels/SettingsPanel.qml")
         self.assertIn('panel.vertical ? I18n.tr("settings.barFillVertical") : I18n.tr("settings.barFill")', panel)
+
+    def test_lock_prompt_has_the_same_orientation_as_the_bar(self):
+        lock = self.read("lockscreen/LockPanel.qml")
+        self.assertIn("readonly property real restWidth: vertical ? thickness : restLength", lock)
+        self.assertIn("readonly property real restHeight: vertical ? restLength : thickness", lock)
+        self.assertIn("id: verticalContent", lock)
+        surface = self.read("lockscreen/LockSurface.qml")
+        self.assertIn("LockStatusChip {", surface)
+        self.assertIn("panel: lockPanel", surface)
 
     def test_side_bar_media_shows_only_while_playing(self):
         for relative in ("components/VerticalIslandContent.qml", "components/VerticalIslandDetails.qml"):

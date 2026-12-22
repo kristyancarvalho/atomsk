@@ -49,6 +49,7 @@ QtObject {
     readonly property var barItemNames: ["workspaces", "media", "clock", "weather", "network", "bluetooth", "battery"]
     readonly property int barExpandedThickness: 240
     readonly property int barPresetLevels: 4
+    readonly property int barMediaCardHeight: 112
     readonly property real radiusScale: radiusScales[cornerRadiusPreset] || 1
     readonly property int radiusSmall: Math.max(2, Math.round(6 * radiusScale))
     readonly property int radiusDefault: Math.max(3, Math.round(9 * radiusScale))

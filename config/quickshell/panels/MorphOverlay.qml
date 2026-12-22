@@ -37,6 +37,8 @@ PanelWindow {
     readonly property int compactWidth: vertical ? barThickness : barLength
     readonly property int compactHeight: vertical ? barLength : barThickness
     readonly property real compactRadius: Design.barRadius(controller.config.shell)
+    readonly property bool attachedStrip: fill && localMode !== "compact" && localMode !== "hover"
+    readonly property bool spansAlong: fill && (vertical ? morphHeight >= availableHeight - 1 : morphWidth >= availableWidth - 1)
     readonly property bool anchorTop: edge === "top" || vertical && (fill || align === "start")
     readonly property bool anchorBottom: edge === "bottom" || vertical && (fill || align === "end")
     readonly property bool anchorLeft: edge === "left" || !vertical && (fill || align === "start")
@@ -60,6 +62,12 @@ PanelWindow {
     readonly property alias surfaceItem: morphSurface
     readonly property real morphRadius: morphFrom.radius + (morphTarget.radius - morphFrom.radius) * morphProgress
 
+    function cornerRadius(corner) {
+        if (!fill) return morphRadius
+        const onEdge = edge === "top" && (corner === "tl" || corner === "tr") || edge === "bottom" && (corner === "bl" || corner === "br") || edge === "left" && (corner === "tl" || corner === "bl") || edge === "right" && (corner === "tr" || corner === "br")
+        return onEdge || spansAlong ? 0 : morphRadius
+    }
+
     function detailsHeight() {
         const items = barItems
         const weather = items.weather && controller.weather.temperature !== null
@@ -72,7 +80,7 @@ PanelWindow {
         if (controller.recording) rows.push(Design.compactItemHeight)
         if (notifications.doNotDisturb) rows.push(Design.compactItemHeight)
         if (hasTime) rows.push(items.clock ? 40 : Design.compactItemHeight)
-        if (media) rows.push(Design.compactItemHeight)
+        if (media) rows.push(Design.barMediaCardHeight)
         if (status && (hasTime || media || items.workspaces)) rows.push(1)
         if (items.network) rows.push(Design.compactItemHeight)
         if (items.bluetooth && controller.system.bluetooth.available) rows.push(Design.compactItemHeight)
@@ -176,7 +184,10 @@ PanelWindow {
     color: "transparent"
     surfaceFormat.opaque: false
     exclusionMode: ExclusionMode.Ignore
-    mask: Region { item: morphSurface }
+    mask: Region {
+        item: morphSurface
+        Region { item: barStrip }
+    }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: interactive ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
@@ -193,12 +204,36 @@ PanelWindow {
     }
 
     Glass {
+        id: barStrip
+        visible: window.attachedStrip
+        x: window.vertical ? (window.edge === "left" ? 0 : parent.width - width) : 0
+        y: window.vertical ? 0 : (window.edge === "top" ? 0 : parent.height - height)
+        width: window.compactWidth
+        height: window.compactHeight
+        radius: 0
+        theme: window.theme
+        surfaceOpacity: controller.config.shell.surfaceOpacity
+        outlined: false
+        z: 0
+
+        Loader {
+            anchors.fill: parent
+            active: window.attachedStrip
+            sourceComponent: window.vertical ? verticalCompact : compactContent
+        }
+    }
+
+    Glass {
         id: morphSurface
         x: window.glassLeft ? (window.edge === "left" ? window.shadowInset : window.alongInset) : window.glassRight ? parent.width - width - (window.edge === "right" ? window.shadowInset : window.alongInset) : Math.round((parent.width - width) / 2)
         y: window.glassTop ? (window.edge === "top" ? window.shadowInset : window.alongInset) : window.glassBottom ? parent.height - height - (window.edge === "bottom" ? window.shadowInset : window.alongInset) : Math.round((parent.height - height) / 2)
         width: Math.round(window.morphWidth)
         height: Math.round(window.morphHeight)
         radius: window.morphRadius
+        topLeftRadius: window.cornerRadius("tl")
+        topRightRadius: window.cornerRadius("tr")
+        bottomLeftRadius: window.cornerRadius("bl")
+        bottomRightRadius: window.cornerRadius("br")
         theme: window.theme
         surfaceOpacity: controller.config.shell.surfaceOpacity
         outlined: false

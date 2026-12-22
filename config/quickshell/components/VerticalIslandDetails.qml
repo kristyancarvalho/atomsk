@@ -36,16 +36,12 @@ Item {
             theme: details.theme
         }
 
-        CompactBarItem {
+        MediaPanel {
             visible: details.mediaShown
             Layout.fillWidth: true
+            Layout.preferredHeight: Design.barMediaCardHeight
+            controller: details.controller
             theme: details.theme
-            iconName: "media"
-            label: details.controller.mediaArtist() + " — " + details.controller.mediaTitle()
-            leading: true
-            labelMaximumWidth: Math.max(0, width - Design.compactIconSize - Design.compactItemSpacing)
-            filled: false
-            horizontalPadding: 0
         }
 
         Rectangle {

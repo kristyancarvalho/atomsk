@@ -105,11 +105,16 @@ WlSessionLockSurface {
         }
 
         LockPanel {
+            id: lockPanel
             session: surface.session
             controller: surface.controller
             theme: surface.theme
             screenWidth: root.width
             screenHeight: root.height
+        }
+
+        LockStatusChip {
+            panel: lockPanel
         }
     }
 }
