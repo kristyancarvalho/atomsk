@@ -73,6 +73,10 @@ Item {
     readonly property int blurPreset: config.shell ? config.shell.blurPreset : 4
     readonly property int windowOuterGap: themePresets.gaps && themePresets.gaps[gapsPreset] ? themePresets.gaps[gapsPreset].outer : 10
     onWindowOuterGapChanged: Design.windowOuterGap = windowOuterGap
+    readonly property int shadowPreset: config.shell ? Design.finePreset(config.shell.shadowPreset, 3) : 3
+    readonly property bool windowShadows: !config.hyprland || config.hyprland.windowShadows !== false
+    readonly property bool barShadow: !config.shell || config.shell.barShadow !== false
+    onShadowPresetChanged: Design.shadowLevel = shadowPreset
     readonly property int gapsPreset: config.hyprland && Design.finePreset(config.hyprland.gapsPreset, -1) >= 0 ? config.hyprland.gapsPreset : 3
     readonly property int borderPreset: config.hyprland && Design.finePreset(config.hyprland.borderPreset, -1) >= 0 ? config.hyprland.borderPreset : 0
     readonly property bool windowAnimations: !config.hyprland || config.hyprland.windowAnimations !== false
@@ -531,6 +535,25 @@ Item {
         Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "animations", "pack", "set", id])
     }
 
+    function setShadowPreset(level) {
+        const preset = Design.finePreset(level, -1)
+        if (preset < 0 || preset === shadowPreset) return
+        config = Object.assign({}, config, { shell: Object.assign({}, config.shell, { shadowPreset: preset }) })
+        Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "shadows", "spread", "set", String(preset)])
+    }
+
+    function setWindowShadows(enabled) {
+        if (enabled === windowShadows) return
+        config = Object.assign({}, config, { hyprland: Object.assign({}, config.hyprland, { windowShadows: enabled }) })
+        Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "shadows", "windows", "set", enabled ? "on" : "off"])
+    }
+
+    function setBarShadow(enabled) {
+        if (enabled === barShadow) return
+        config = Object.assign({}, config, { shell: Object.assign({}, config.shell, { barShadow: enabled }) })
+        Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "shadows", "bar", "set", enabled ? "on" : "off"])
+    }
+
     function setWindowAnimations(enabled) {
         if (enabled === windowAnimations) return
         config = Object.assign({}, config, { hyprland: Object.assign({}, config.hyprland, { windowAnimations: enabled }) })
@@ -561,8 +584,8 @@ Item {
     function resetAllSettings() {
         updateBar(Design.barConfig(null))
         config = Object.assign({}, config, {
-            hyprland: Object.assign({}, config.hyprland, { gapsPreset: 3, borderPreset: 0, windowAnimations: true }),
-            shell: Object.assign({}, config.shell, { animationPreset: 2, animationPack: "atomsk", widgetLayout: Object.assign({}, config.shell.widgetLayout, { columns: Design.defaultWidgetColumns }) })
+            hyprland: Object.assign({}, config.hyprland, { gapsPreset: 3, borderPreset: 0, windowAnimations: true, windowShadows: true }),
+            shell: Object.assign({}, config.shell, { shadowPreset: 3, barShadow: true, animationPreset: 2, animationPack: "atomsk", widgetLayout: Object.assign({}, config.shell.widgetLayout, { columns: Design.defaultWidgetColumns }) })
         })
         syncAnimation()
         updateWidgets(widgetNames, true)

@@ -33,7 +33,7 @@ icon: terminal
 | `theme schedule get\|set\|enable\|disable` | Automatic light and dark switching |
 | `--version`, `-V`, `-v` | Print the installed Atomsk Shell version |
 | `settings migrate` | Convert saved preset levels from the four level scale to the current one; runs by itself when needed |
-| `settings reset` | Restore the theme, windows (layout, gaps, borders), animations, bar and desktop widget visibility to their defaults in one step; the Reset to defaults button in Settings runs it |
+| `settings reset` | Restore the theme, windows (layout, gaps, borders, shadows), animations, bar and desktop widget visibility to their defaults in one step; the Reset to defaults button in Settings runs it |
 | `bar get\|reset` | Print or restore the bar configuration |
 | `bar edge\|align\|fill\|length\|thickness get\|set VALUE` | Bar edge, alignment, full width and size presets; see [Bar](configuration.md#bar) |
 | `bar margin get\|set 0-3` | Gap between the bar and the screen edge |
@@ -42,6 +42,9 @@ icon: terminal
 | `bar layout get\|reset` | Print the elements of each zone, or restore the default order |
 | `gaps get\|set 0-6` | Gaps between windows, from none to huge |
 | `borders get\|set 0-6` | Window border size: none, 1, 2, 3, 4, 6 or 8 px |
+| `shadows windows get\|set on\|off` | Hyprland window shadows |
+| `shadows bar get\|set on\|off` | Shadow under the bar and the panels that open from it |
+| `shadows spread get\|set 0-6` | How far every shadow spreads, from tight to huge; applies to windows, the bar and panels |
 | `animations speed get\|set 0-3` | Animation speed for the shell and Hyprland: off, fast, default, relaxed |
 | `animations pack get\|list\|set NAME` | Animation pack: `atomsk`, `snappy`, `playful`, `fluid` or `minimal` |
 | `animations windows get\|set on\|off` | Hyprland window animations |

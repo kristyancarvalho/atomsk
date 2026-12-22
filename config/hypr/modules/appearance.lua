@@ -36,6 +36,11 @@ appearance.gaps_in = type(appearance.gaps_in) == "number" and appearance.gaps_in
 appearance.gaps_out = type(appearance.gaps_out) == "number" and appearance.gaps_out or 10
 appearance.border_size = type(appearance.border_size) == "number" and appearance.border_size or 0
 appearance.animations = appearance.animations ~= false
+local generated_shadow = type(appearance.shadow) == "table" and appearance.shadow or {}
+appearance.shadow = {
+    enabled = generated_shadow.enabled ~= false,
+    range = type(generated_shadow.range) == "number" and generated_shadow.range or 30,
+}
 
 hl.config({
     animations = {
@@ -56,8 +61,8 @@ hl.config({
         active_opacity = 1.0,
         inactive_opacity = appearance.inactive_opacity,
         shadow = {
-            enabled = true,
-            range = 30,
+            enabled = appearance.shadow.enabled,
+            range = appearance.shadow.range,
             render_power = 2,
             color = palette.shadow,
             color_inactive = palette.shadow_inactive,

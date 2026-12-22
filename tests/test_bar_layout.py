@@ -36,6 +36,14 @@ class BarLayoutTests(unittest.TestCase):
         self.assertIn("anchors.left: timeRow.clockShown ? undefined : parent.left", details)
         self.assertIn("anchors.right: timeRow.clockShown ? parent.right : undefined", details)
 
+    def test_side_bar_workspaces_are_centered_inside_a_wrapper(self):
+        source = self.read("components/VerticalIslandContent.qml")
+        start = source.index("id: workspacesItem")
+        block = source[start:source.index("Component {", start)]
+        self.assertIn("implicitWidth: strip.implicitWidth", block)
+        self.assertIn("anchors.horizontalCenter: parent.horizontalCenter", block)
+        self.assertNotIn("x: Math.round", block)
+
     def test_floating_windows_use_bar_insets(self):
         for relative in ("osd/OsdWindow.qml", "panels/NotificationPopup.qml", "widgets/DesktopWidgets.qml"):
             with self.subTest(relative=relative):
@@ -156,7 +164,7 @@ class BarLayoutTests(unittest.TestCase):
     def test_settings_controls_use_distinct_icons_within_each_card(self):
         panel = self.read("panels/SettingsPanel.qml")
         cards = panel.split("SettingCard {")[1:]
-        self.assertEqual(len(cards), 6)
+        self.assertEqual(len(cards), 7)
         for card in cards[1:]:
             icons = re.findall(r'iconName: "([A-Za-z0-9]+)"', card)
             with self.subTest(card=card[:80]):

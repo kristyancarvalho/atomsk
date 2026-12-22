@@ -93,6 +93,7 @@ def values(config, definitions):
         "inactiveOpacity": opacity_preset["inactiveWindow"],
         "terminalOpacity": opacity_preset["shell"],
         "blur": definitions["blur"][blur],
+        "shadow": {"enabled": window_shadows(config), "range": definitions["shadows"][shadow_spread(config, definitions)]["range"]},
     }
 
 
@@ -137,6 +138,21 @@ def migrate_presets(config, definitions):
     return True
 
 
+def window_shadows(config):
+    return hyprland_section(config).get("windowShadows") is not False
+
+
+def bar_shadow(config):
+    shell = config.get("shell")
+    return not isinstance(shell, dict) or shell.get("barShadow") is not False
+
+
+def shadow_spread(config, definitions):
+    shell = config.get("shell")
+    shell = shell if isinstance(shell, dict) else {}
+    return preset_index(shell.get("shadowPreset"), len(definitions["shadows"]), definitions["defaults"]["shadowSpread"])
+
+
 def window_animations(config):
     return hyprland_section(config).get("windowAnimations") is not False
 
@@ -153,6 +169,7 @@ def set_hyprland_value(config, key, value):
 
 def render(value):
     blur = value["blur"]
+    shadow = value["shadow"]
     return (
         "return {\n"
         f'    rounding = {value["rounding"]},\n'
@@ -165,6 +182,10 @@ def render(value):
         f'        enabled = {str(blur["enabled"]).lower()},\n'
         f'        size = {blur["size"]},\n'
         f'        passes = {blur["passes"]},\n'
+        "    },\n"
+        "    shadow = {\n"
+        f'        enabled = {str(shadow["enabled"]).lower()},\n'
+        f'        range = {shadow["range"]},\n'
         "    },\n"
         "}\n"
     )
@@ -320,6 +341,8 @@ def apply_runtime(value):
     if power_path().is_file():
         blur = dict(blur, enabled=False)
     animations = value["animationsEnabled"] and not power_path().is_file()
+    shadow = value["shadow"]
+    shadows = shadow["enabled"] and not power_path().is_file()
     request = (
         "hl.config({ "
         f'general = {{ gaps_in = {value["gaps"]["inner"]}, gaps_out = {value["gaps"]["outer"]}, border_size = {value["borderSize"]} }}, '
@@ -327,6 +350,7 @@ def apply_runtime(value):
         "decoration = { "
         f'rounding = {value["rounding"]}, '
         f'inactive_opacity = {value["inactiveOpacity"]:.2f}, '
+        f'shadow = {{ enabled = {str(shadows).lower()}, range = {shadow["range"]} }}, '
         "blur = { "
         f'enabled = {str(blur["enabled"]).lower()}, '
         f'size = {blur["size"]}, '

@@ -162,8 +162,11 @@ QtObject {
     readonly property int separatorHeight: compactSeparatorHeight
     readonly property int separatorWidth: compactSeparatorWidth
     readonly property int outlineWidth: 1
-    readonly property int surfaceShadowExtent: 18
-    readonly property int surfaceShadowSlice: 30
+    readonly property int surfaceShadowRadius: 12
+    property var shadowExtents: [6, 10, 14, 18, 24, 30, 38]
+    property int shadowLevel: 3
+    readonly property int surfaceShadowExtent: shadowExtents[Math.max(0, Math.min(shadowExtents.length - 1, shadowLevel))]
+    readonly property int surfaceShadowSlice: surfaceShadowExtent + surfaceShadowRadius
     readonly property real surfaceShadowOpacity: .28
     readonly property int surfaceShadowTransition: animationFast
     readonly property int historyLimit: 60
@@ -266,7 +269,8 @@ QtObject {
         margin: "󰍓",
         speedometer: "󰓅",
         animation: "󰗘",
-        borderOutside: "󰃎"
+        borderOutside: "󰃎",
+        shadow: "󰘷"
     })
 
     function icon(name) {

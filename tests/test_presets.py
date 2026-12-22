@@ -307,7 +307,7 @@ class ShellSourceTests(unittest.TestCase):
             with self.subTest(field=field):
                 self.assertRegex(shell, rf"{field}: Design\.finePreset\(")
         self.assertNotRegex(shell, r"<= 3 \?")
-        self.assertIn('["surfaceOpacity", "cornerRadius", "blur", "gaps", "borders", "whiteTemperature"].some(', shell)
+        self.assertIn('["surfaceOpacity", "cornerRadius", "blur", "gaps", "borders", "whiteTemperature", "shadows"].some(', shell)
         self.assertIn("parsed.version !== Design.presetVersion", shell)
 
     def test_shell_requests_the_migration_once_and_skips_legacy_files(self):
@@ -331,6 +331,99 @@ class ShellSourceTests(unittest.TestCase):
             block = panel[start:panel.index("value:", start)]
             options = next(line for line in block.splitlines() if line.strip().startswith("options:"))
             self.assertEqual(options.count("I18n.tr("), 7, identifier)
+
+
+class ShadowTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        base = Path(self.directory.name)
+        self.config = base / "user.json"
+        self.config.write_text(json.dumps({"presetVersion": PRESETS["version"], "shell": {}, "hyprland": {}}), encoding="utf-8")
+        self.cache = base / "cache"
+        self.environment = dict(os.environ, ATOMSK_ROOT=str(ROOT), ATOMSK_CONFIG=str(self.config), ATOMSK_CACHE_DIR=str(self.cache))
+        self.environment.pop("HYPRLAND_INSTANCE_SIGNATURE", None)
+
+    def run_cli(self, *arguments):
+        return subprocess.run([str(CLI), *arguments], env=self.environment, text=True, capture_output=True, check=False)
+
+    def saved(self):
+        return json.loads(self.config.read_text(encoding="utf-8"))
+
+    def generated(self):
+        return (self.cache / "theme/appearance.lua").read_text(encoding="utf-8")
+
+    def test_levels_grow_and_the_default_is_the_old_shadow(self):
+        shadows = PRESETS["shadows"]
+        self.assertEqual(len(shadows), 7)
+        for key in ("range", "extent"):
+            self.assertEqual([entry[key] for entry in shadows], sorted(entry[key] for entry in shadows))
+        self.assertEqual(shadows[PRESETS["defaults"]["shadowSpread"]], {"range": 30, "extent": 18})
+
+    def test_every_level_has_an_image_sized_for_its_extent(self):
+        from PIL import Image
+
+        for level, entry in enumerate(PRESETS["shadows"]):
+            with self.subTest(level=level):
+                path = ROOT / f"config/quickshell/data/surface-shadow-{level}.png"
+                with Image.open(path) as image:
+                    self.assertEqual(image.size, (2 * (entry["extent"] + 12) + 4,) * 2)
+
+    def test_design_defaults_match_the_presets(self):
+        design = (ROOT / "config/quickshell/Design.qml").read_text(encoding="utf-8")
+        extents = [int(value) for value in re.search(r"property var shadowExtents: \[([^\]]+)\]", design).group(1).split(",")]
+        self.assertEqual(extents, [entry["extent"] for entry in PRESETS["shadows"]])
+        self.assertEqual(int(re.search(r"property int shadowLevel: (\d+)", design).group(1)), PRESETS["defaults"]["shadowSpread"])
+
+    def test_the_default_user_file_keeps_everything_on(self):
+        values = APPEARANCE.values({}, PRESETS)
+        self.assertEqual(values["shadow"], {"enabled": True, "range": 30})
+        self.assertTrue(APPEARANCE.bar_shadow({}))
+
+    def test_window_toggle_and_spread_reach_the_hyprland_cache(self):
+        self.assertEqual(self.run_cli("shadows", "windows", "set", "off").returncode, 0)
+        self.assertEqual(self.run_cli("shadows", "spread", "set", "6").returncode, 0)
+        self.assertEqual(self.saved()["hyprland"]["windowShadows"], False)
+        self.assertEqual(self.saved()["shell"]["shadowPreset"], 6)
+        self.assertRegex(self.generated(), r"shadow = \{\s+enabled = false,\s+range = 66,")
+        self.assertEqual(self.run_cli("shadows", "windows", "get").stdout, "off\n")
+        self.assertEqual(self.run_cli("shadows", "spread", "get").stdout, "6\n")
+        self.assertEqual(self.run_cli("shadows", "windows", "set", "on").returncode, 0)
+        self.assertRegex(self.generated(), r"shadow = \{\s+enabled = true,")
+
+    def test_bar_toggle_only_touches_the_shell(self):
+        self.assertEqual(self.run_cli("shadows", "bar", "set", "off").returncode, 0)
+        self.assertEqual(self.saved()["shell"]["barShadow"], False)
+        self.assertNotIn("windowShadows", self.saved()["hyprland"])
+        self.assertRegex(self.generated(), r"shadow = \{\s+enabled = true,")
+        self.assertEqual(self.run_cli("shadows", "bar", "get").stdout, "off\n")
+
+    def test_levels_are_validated(self):
+        self.assertNotEqual(self.run_cli("shadows", "spread", "set", "7").returncode, 0)
+        self.assertNotEqual(self.run_cli("shadows", "windows", "set", "maybe").returncode, 0)
+
+    def test_settings_reset_restores_the_shadows(self):
+        for arguments in (("windows", "set", "off"), ("bar", "set", "off"), ("spread", "set", "0")):
+            self.assertEqual(self.run_cli("shadows", *arguments).returncode, 0)
+        self.assertEqual(self.run_cli("settings", "reset").returncode, 0)
+        saved = self.saved()
+        self.assertEqual((saved["hyprland"]["windowShadows"], saved["shell"]["barShadow"], saved["shell"]["shadowPreset"]), (True, True, 3))
+
+    def test_hyprland_module_reads_the_generated_shadow(self):
+        module = (ROOT / "config/hypr/modules/appearance.lua").read_text(encoding="utf-8")
+        self.assertIn("enabled = appearance.shadow.enabled", module)
+        self.assertIn("range = appearance.shadow.range", module)
+
+    def test_settings_and_overlays_follow_the_toggles(self):
+        root = ROOT / "config/quickshell"
+        self.assertIn("controller.barShadow", (root / "panels/BarShadow.qml").read_text(encoding="utf-8"))
+        self.assertIn("overlay.controller.barShadow", (root / "panels/PanelShadow.qml").read_text(encoding="utf-8"))
+        panel = (root / "panels/SettingsPanel.qml").read_text(encoding="utf-8")
+        for name in ("windowShadows", "barShadow", "shadowSpread"):
+            self.assertIn(f"id: {name}\n", panel)
+        start = panel.index("id: shadowSpread\n")
+        options = next(line for line in panel[start:panel.index("value:", start)].splitlines() if line.strip().startswith("options:"))
+        self.assertEqual(options.count("I18n.tr("), 7)
 
 
 if __name__ == "__main__":

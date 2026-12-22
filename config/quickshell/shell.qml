@@ -304,13 +304,16 @@ ShellRoot {
                 layout: incomingHyprland.layout === "scrolling" ? "scrolling" : "dwindle",
                 gapsPreset: Design.finePreset(incomingHyprland.gapsPreset, 3),
                 borderPreset: Design.finePreset(incomingHyprland.borderPreset, 0),
-                windowAnimations: incomingHyprland.windowAnimations !== false
+                windowAnimations: incomingHyprland.windowAnimations !== false,
+                windowShadows: incomingHyprland.windowShadows !== false
             },
             shell: Object.assign({}, defaultShell, incomingShell, {
                 surfaceOpacity: Number.isFinite(incomingOpacity) && incomingOpacity >= .5 && incomingOpacity <= 1 ? incomingOpacity : defaultShell.surfaceOpacity,
                 cornerRadiusPreset: Design.finePreset(incomingRadius, defaultShell.cornerRadiusPreset),
                 blurPreset: Design.finePreset(incomingBlur, defaultShell.blurPreset),
                 bar: shellController.barFromShell(incomingShell),
+                shadowPreset: Design.finePreset(incomingShell.shadowPreset, 3),
+                barShadow: incomingShell.barShadow !== false,
                 animationPreset: Design.barPreset(incomingShell.animationPreset, 2),
                 animationPack: Design.safeText(incomingShell.animationPack, "atomsk"),
                 widgetLayout: Object.assign({}, defaultShell.widgetLayout, incomingShell.widgetLayout || {}),
@@ -327,11 +330,12 @@ ShellRoot {
     }
     function applyPresets(raw: string): void {
         const parsed = JSON.parse(raw)
-        if (!parsed || !Array.isArray(parsed.surfaceOpacity) || !Array.isArray(parsed.cornerRadius) || !Array.isArray(parsed.blur) || parsed.version !== Design.presetVersion || ["surfaceOpacity", "cornerRadius", "blur", "gaps", "borders", "whiteTemperature"].some(name => !Array.isArray(parsed[name]) || parsed[name].length !== Design.fineLevels)) throw new Error("invalid theme presets")
+        if (!parsed || !Array.isArray(parsed.surfaceOpacity) || !Array.isArray(parsed.cornerRadius) || !Array.isArray(parsed.blur) || parsed.version !== Design.presetVersion || ["surfaceOpacity", "cornerRadius", "blur", "gaps", "borders", "whiteTemperature", "shadows"].some(name => !Array.isArray(parsed[name]) || parsed[name].length !== Design.fineLevels)) throw new Error("invalid theme presets")
         if (!shellController.applyBarPresets(parsed) || !shellController.validPresetValues(shellController.presetValues(parsed.animationSpeed, "scale"), 0)) throw new Error("invalid bar or animation presets")
         if (!Array.isArray(parsed.animationPacks) || !parsed.animationPacks.length) throw new Error("invalid animation packs")
         shellController.themePresets = parsed
         Design.radiusScales = parsed.cornerRadius.map(preset => preset.scale)
+        Design.shadowExtents = parsed.shadows.map(preset => preset.extent)
         shellController.syncAnimation()
         presetError = ""
     }

@@ -254,7 +254,18 @@
     "gapsHuge": "Enorme",
     "borderHairline": "Fio",
     "borderBold": "Forte",
-    "borderHeavy": "Pesada"
+    "borderHeavy": "Pesada",
+    "sectionShadows": "Sombras",
+    "windowShadows": "Sombras das janelas",
+    "barShadow": "Sombra da barra",
+    "shadowSpread": "Propagação das sombras",
+    "spreadTight": "Justa",
+    "spreadClose": "Curta",
+    "spreadSoft": "Suave",
+    "spreadDefault": "Padrão",
+    "spreadWide": "Ampla",
+    "spreadBroad": "Larga",
+    "spreadHuge": "Enorme"
   },
   "notifications": {
     "notification": "Notificação",

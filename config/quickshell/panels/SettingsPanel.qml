@@ -77,7 +77,7 @@ FocusScope {
     }
 
     function initialFocusReady() {
-        return appearance.activeFocus || palette.activeFocus || temperature.activeFocus || opacity.activeFocus || corners.activeFocus || blur.activeFocus || layout.activeFocus || resetButton.activeFocus || barEdge.activeFocus || barAlign.activeFocus || barWidth.activeFocus || barHeight.activeFocus || barMargin.activeFocus || barFill.activeFocus || windowGaps.activeFocus || windowBorders.activeFocus || animationSpeed.activeFocus || windowAnimations.activeFocus || lightStart.inputActiveFocus || darkStart.inputActiveFocus
+        return appearance.activeFocus || palette.activeFocus || temperature.activeFocus || opacity.activeFocus || corners.activeFocus || blur.activeFocus || layout.activeFocus || resetButton.activeFocus || barEdge.activeFocus || barAlign.activeFocus || barWidth.activeFocus || barHeight.activeFocus || barMargin.activeFocus || barFill.activeFocus || windowGaps.activeFocus || windowBorders.activeFocus || windowShadows.activeFocus || barShadow.activeFocus || shadowSpread.activeFocus || animationSpeed.activeFocus || windowAnimations.activeFocus || lightStart.inputActiveFocus || darkStart.inputActiveFocus
     }
 
     focus: true
@@ -367,6 +367,44 @@ FocusScope {
                     options: [I18n.tr("settings.gapsNone"), I18n.tr("settings.gapsTiny"), I18n.tr("settings.gapsSmall"), I18n.tr("settings.gapsDefault"), I18n.tr("settings.gapsRoomy"), I18n.tr("settings.gapsLarge"), I18n.tr("settings.gapsHuge")]
                     value: panel.controller.gapsPreset
                     onChanged: value => panel.controller.setGapsPreset(value)
+                }
+            }
+
+            SettingCard {
+                Layout.fillWidth: true
+                theme: panel.theme
+                title: I18n.tr("settings.sectionShadows")
+
+                SwitchRow {
+                    id: windowShadows
+                    width: parent.width
+                    theme: panel.theme
+                    label: I18n.tr("settings.windowShadows")
+                    iconName: "apps"
+                    checked: panel.controller.windowShadows
+                    onToggled: panel.controller.setWindowShadows(!panel.controller.windowShadows)
+                }
+
+                SwitchRow {
+                    id: barShadow
+                    width: parent.width
+                    theme: panel.theme
+                    label: I18n.tr("settings.barShadow")
+                    iconName: "dockTop"
+                    checked: panel.controller.barShadow
+                    onToggled: panel.controller.setBarShadow(!panel.controller.barShadow)
+                }
+
+                DiscreteLevelPill {
+                    id: shadowSpread
+                    width: parent.width
+                    color: "transparent"
+                    theme: panel.theme
+                    label: I18n.tr("settings.shadowSpread")
+                    iconName: "shadow"
+                    options: [I18n.tr("settings.spreadTight"), I18n.tr("settings.spreadClose"), I18n.tr("settings.spreadSoft"), I18n.tr("settings.spreadDefault"), I18n.tr("settings.spreadWide"), I18n.tr("settings.spreadBroad"), I18n.tr("settings.spreadHuge")]
+                    value: panel.controller.shadowPreset
+                    onChanged: value => panel.controller.setShadowPreset(value)
                 }
             }
 

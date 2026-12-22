@@ -128,7 +128,7 @@ The QML shell keeps its data providers small and delegates system access to help
 
 ### Bar and panel shadows
 
-The shell runs on Qt Quick's software renderer, which does not draw shader effects, so shadows are a single nine-slice image (`data/surface-shadow.png`) drawn by `SurfaceShadow.qml`. The image has the surface footprint cut out, so nothing renders under translucent surfaces. Regenerate it with `scripts/theme/generate-surface-shadow.py`.
+The shell runs on Qt Quick's software renderer, which does not draw shader effects, so shadows are a nine-slice image drawn by `SurfaceShadow.qml`, one image per spread level (`data/surface-shadow-<level>.png`, sized by the `shadows` table in `config/theme/presets.json`). The images have the surface footprint cut out, so nothing renders under translucent surfaces. Regenerate them with `scripts/theme/generate-surface-shadow.py config/quickshell/data`. The spread slider also sets the Hyprland shadow range, and `shell.barShadow` hides the bar and panel shadows.
 
 Shadows live in their own layer-shell windows with the namespace `atomsk-shadow`: `BarShadow.qml` on the Bottom layer, behind application windows, and `PanelShadow.qml` on the Overlay layer, above them while a panel is open. The Hyprland layer rule that blurs the `quickshell` namespace does not match this namespace, so compositor blur never softens the shadows. Keep any custom blur rule from matching `atomsk-shadow`.
 

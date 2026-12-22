@@ -254,7 +254,18 @@
     "gapsHuge": "Huge",
     "borderHairline": "Hairline",
     "borderBold": "Bold",
-    "borderHeavy": "Heavy"
+    "borderHeavy": "Heavy",
+    "sectionShadows": "Shadows",
+    "windowShadows": "Window shadows",
+    "barShadow": "Bar shadow",
+    "shadowSpread": "Shadow spread",
+    "spreadTight": "Tight",
+    "spreadClose": "Close",
+    "spreadSoft": "Soft",
+    "spreadDefault": "Default",
+    "spreadWide": "Wide",
+    "spreadBroad": "Broad",
+    "spreadHuge": "Huge"
   },
   "notifications": {
     "notification": "Notification",

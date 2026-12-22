@@ -33,7 +33,7 @@ PanelWindow {
         y: overlay.surfaceItem.y
         width: overlay.morphWidthRounded
         height: overlay.morphHeightRounded
-        opacity: overlay.localMode === "compact" ? 0 : 1
+        opacity: overlay.localMode === "compact" || !overlay.controller.barShadow ? 0 : 1
 
         Behavior on opacity {
             NumberAnimation { duration: Design.surfaceShadowTransition; easing.type: Design.easingMorph }

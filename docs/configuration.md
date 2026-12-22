@@ -25,6 +25,7 @@ Every personal preference lives in one JSON file, `~/.config/atomsk/user.json`. 
 | `hyprland.layout` | `"dwindle"` | Layout of normal workspaces, `dwindle` or `scrolling` |
 | `hyprland.gapsPreset` | `3` | Gaps between windows and to the screen, `0..6`: 0/0, 1/2, 2/5, 4/10, 6/14, 8/20, 12/30 px (inner/outer) |
 | `hyprland.borderPreset` | `0` | Window border size, `0..6`: 0, 1, 2, 3, 4, 6 or 8 px; the colors follow the theme |
+| `hyprland.windowShadows` | `true` | Hyprland window shadows; always off while the power saver is active |
 | `hyprland.windowAnimations` | `true` | Hyprland window and workspace animations; always off while the power saver is active |
 | `keyboard.default` | `null` | Layout override for all keyboards; `null` keeps the detected system layout |
 | `keyboard.devices` | `{}` | Per-device layout overrides set by `atomsk-shell keyboard set` |
@@ -41,6 +42,8 @@ Every personal preference lives in one JSON file, `~/.config/atomsk/user.json`. 
 | `shell.surfaceOpacity` | `0.9` | Opacity of shell surfaces; `theme surface-opacity set 0..6` picks 1.0, 0.98, 0.96, 0.93, 0.9, 0.84, or 0.78 |
 | `shell.cornerRadiusPreset` | `3` | Corner radius preset `0..6`, also applied to windows (0 to 30 px) |
 | `shell.blurPreset` | `4` | Compositor blur preset `0..6`, from off to heavy; `0` disables blur |
+| `shell.barShadow` | `true` | Shadow under the bar and the panels that open from it |
+| `shell.shadowPreset` | `3` | How far every shadow spreads, `0..6`, from tight to huge; sets the Hyprland shadow range (6, 14, 22, 30, 40, 52, 66) and the size of the bar and panel shadows together |
 
 See [Theming](theming.md) for how these values reach each application.
 

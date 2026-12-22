@@ -19,7 +19,10 @@
     "borders": 0,
     "animationSpeed": 2,
     "animationPack": "atomsk",
-    "windowAnimations": true
+    "windowAnimations": true,
+    "shadowSpread": 3,
+    "windowShadows": true,
+    "barShadow": true
   },
   "legacy": {
     "whiteTemperature": [0, 2, 4, 6],
@@ -79,6 +82,15 @@
     { "inner": 6, "outer": 14 },
     { "inner": 8, "outer": 20 },
     { "inner": 12, "outer": 30 }
+  ],
+  "shadows": [
+    { "range": 6, "extent": 6 },
+    { "range": 14, "extent": 10 },
+    { "range": 22, "extent": 14 },
+    { "range": 30, "extent": 18 },
+    { "range": 40, "extent": 24 },
+    { "range": 52, "extent": 30 },
+    { "range": 66, "extent": 38 }
   ],
   "borders": [
     { "size": 0 },
