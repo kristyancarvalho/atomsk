@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import ".."
 
 Item {
@@ -8,43 +9,152 @@ Item {
     required property var theme
     required property var notifications
     readonly property var items: controller.barItems
+    readonly property var layout: controller.barLayout
+    function endMediaRoom() {
+        let others = 0
+        let count = 0
+        for (let index = 0; index < endRepeater.count; index++) {
+            const slot = endRepeater.itemAt(index)
+            if (slot && slot.visible && slot.modelData !== "media") {
+                others += slot.width
+                count++
+            }
+        }
+        const side = (width - Design.compactHorizontalPadding * 2 - centerGroup.width) / 2 - Design.compactGroupSpacing
+        return side - others - count * Design.compactItemSpacing - Design.compactIconSize - Design.compactItemSpacing - Design.compactPlainPadding * 2 - 2
+    }
+
+    readonly property var itemComponents: ({
+        workspaces: workspacesItem,
+        media: mediaItem,
+        clock: clockItem,
+        weather: weatherItem,
+        network: networkItem,
+        bluetooth: bluetoothItem,
+        battery: batteryItem
+    })
+
+    Component {
+        id: workspacesItem
+
+        WorkspaceStrip {
+            readonly property bool shown: compact.items.workspaces
+            shellScreen: compact.shellScreen
+            theme: compact.theme
+        }
+    }
+
+    Component {
+        id: mediaItem
+
+        CompactBarItem {
+            readonly property bool shown: compact.items.media && compact.controller.mediaAvailable()
+            readonly property bool stretch: parent && parent.stretch === true
+            width: stretch ? parent.width : implicitWidth
+            theme: compact.theme
+            iconName: "media"
+            label: compact.controller.mediaArtist() + " — " + compact.controller.mediaTitle()
+            labelMaximumWidth: stretch ? Math.max(0, Math.min(210, width - Design.compactIconSize - Design.compactItemSpacing - horizontalPadding * 2 - 2)) : Math.max(0, Math.min(210, compact.endMediaRoom()))
+            filled: false
+            horizontalPadding: Design.compactPlainPadding
+        }
+    }
+
+    Component {
+        id: clockItem
+
+        CompactBarItem {
+            readonly property bool shown: compact.items.clock
+            theme: compact.theme
+            filled: false
+            label: compact.controller.formattedDate("HH:mm")
+            horizontalPadding: Design.compactPlainPadding
+            labelWeight: Design.fontWeightSemibold
+        }
+    }
+
+    Component {
+        id: weatherItem
+
+        CompactBarItem {
+            readonly property bool shown: compact.items.weather && compact.controller.weather.temperature !== null
+            theme: compact.theme
+            iconName: compact.controller.weatherIconName(compact.controller.weather.weatherCode)
+            label: Math.round(Design.safeNumber(compact.controller.weather.temperature, 0)) + "°"
+            filled: false
+            horizontalPadding: Design.compactPlainPadding
+        }
+    }
+
+    Component {
+        id: networkItem
+
+        CompactBarItem {
+            readonly property bool shown: compact.items.network
+            theme: compact.theme
+            iconName: compact.controller.networkIconName()
+            iconSize: Design.compactConnectivityIconSize
+            labelSize: Design.compactConnectivityTextSize
+            label: compact.controller.networkLabel()
+            filled: false
+            horizontalPadding: Design.compactPlainPadding
+        }
+    }
+
+    Component {
+        id: bluetoothItem
+
+        CompactBarItem {
+            readonly property bool shown: compact.items.bluetooth && compact.controller.system.bluetooth.available
+            theme: compact.theme
+            iconName: compact.controller.bluetoothIconName()
+            iconSize: Design.compactConnectivityIconSize
+            iconOnly: true
+            filled: false
+            horizontalPadding: Design.compactPlainPadding
+        }
+    }
+
+    Component {
+        id: batteryItem
+
+        BatteryStatus {
+            readonly property bool shown: compact.items.battery && compact.controller.system.battery.available
+            theme: compact.theme
+            controller: compact.controller
+            showPercentage: false
+            filled: false
+            horizontalPadding: Design.compactPlainPadding
+        }
+    }
 
     Item {
         anchors.fill: parent
         anchors.leftMargin: Design.compactHorizontalPadding
         anchors.rightMargin: Design.compactHorizontalPadding
 
-        Item {
-            id: leftGroup
+        RowLayout {
+            id: startGroup
             anchors.left: parent.left
             anchors.right: centerGroup.left
             anchors.rightMargin: Design.compactGroupSpacing
             anchors.verticalCenter: parent.verticalCenter
             height: Design.compactItemHeight
+            spacing: Design.compactItemSpacing
 
-            WorkspaceStrip {
-                id: workspaces
-                visible: compact.items.workspaces
-                width: visible ? implicitWidth : 0
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                shellScreen: compact.shellScreen
-                theme: compact.theme
-            }
+            Repeater {
+                model: compact.layout.start
 
-            CompactBarItem {
-                id: mediaItem
-                visible: compact.items.media && compact.controller.mediaAvailable()
-                anchors.left: workspaces.right
-                anchors.leftMargin: workspaces.visible ? Design.compactItemSpacing : 0
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                theme: compact.theme
-                iconName: "media"
-                label: compact.controller.mediaArtist() + " — " + compact.controller.mediaTitle()
-                labelMaximumWidth: Math.max(0, Math.min(210, width - Design.compactIconSize - Design.compactItemSpacing - horizontalPadding * 2 - 2))
-                filled: false
-                horizontalPadding: Design.compactPlainPadding
+                Loader {
+                    required property string modelData
+                    readonly property bool stretch: modelData === "media"
+                    sourceComponent: compact.itemComponents[modelData]
+                    visible: item ? item.shown : false
+                    Layout.fillWidth: stretch
+                    Layout.preferredWidth: item ? item.implicitWidth : 0
+                    Layout.preferredHeight: item ? item.implicitHeight : 0
+                    Layout.alignment: Qt.AlignVCenter
+                }
             }
         }
 
@@ -81,60 +191,39 @@ Item {
                 notifications: compact.notifications
             }
 
-            CompactBarItem {
-                visible: compact.items.clock
-                theme: compact.theme
-                filled: false
-                label: compact.controller.formattedDate("HH:mm")
-                horizontalPadding: Design.compactPlainPadding
-                labelWeight: Design.fontWeightSemibold
-            }
+            Repeater {
+                model: compact.layout.center
 
-            CompactBarItem {
-                visible: compact.items.weather && compact.controller.weather.temperature !== null
-                theme: compact.theme
-                iconName: compact.controller.weatherIconName(compact.controller.weather.weatherCode)
-                label: Math.round(Design.safeNumber(compact.controller.weather.temperature, 0)) + "°"
-                filled: false
-                horizontalPadding: Design.compactPlainPadding
+                Loader {
+                    required property string modelData
+                    sourceComponent: compact.itemComponents[modelData]
+                    visible: item ? item.shown : false
+                    width: item ? item.implicitWidth : 0
+                    height: item ? item.implicitHeight : 0
+                    y: Math.round((Design.compactItemHeight - height) / 2)
+                }
             }
         }
 
         Row {
-            id: rightGroup
+            id: endGroup
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             height: Design.compactItemHeight
             spacing: Design.compactItemSpacing
 
-            CompactBarItem {
-                visible: compact.items.network
-                theme: compact.theme
-                iconName: compact.controller.networkIconName()
-                iconSize: Design.compactConnectivityIconSize
-                labelSize: Design.compactConnectivityTextSize
-                label: compact.controller.networkLabel()
-                filled: false
-                horizontalPadding: Design.compactPlainPadding
-            }
+            Repeater {
+                id: endRepeater
+                model: compact.layout.end
 
-            CompactBarItem {
-                visible: compact.items.bluetooth && compact.controller.system.bluetooth.available
-                theme: compact.theme
-                iconName: compact.controller.bluetoothIconName()
-                iconSize: Design.compactConnectivityIconSize
-                iconOnly: true
-                filled: false
-                horizontalPadding: Design.compactPlainPadding
-            }
-
-            BatteryStatus {
-                visible: compact.items.battery && compact.controller.system.battery.available
-                theme: compact.theme
-                controller: compact.controller
-                showPercentage: false
-                filled: false
-                horizontalPadding: Design.compactPlainPadding
+                Loader {
+                    required property string modelData
+                    sourceComponent: compact.itemComponents[modelData]
+                    visible: item ? item.shown : false
+                    width: item ? item.implicitWidth : 0
+                    height: item ? item.implicitHeight : 0
+                    y: Math.round((Design.compactItemHeight - height) / 2)
+                }
             }
         }
     }

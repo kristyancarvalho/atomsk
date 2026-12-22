@@ -75,11 +75,11 @@ class BarLayoutTests(unittest.TestCase):
             ("components/CompactIslandContent.qml", "compact.items."),
             ("components/VerticalIslandContent.qml", "bar.items."),
             ("components/VerticalIslandDetails.qml", "items."),
-            ("panels/MorphOverlay.qml", "window.barItems."),
+            ("components/ExpandedIslandContent.qml", "island.items."),
         ):
             source = self.read(relative)
             for name in names:
-                if relative.endswith("MorphOverlay.qml") and name in ("media", "clock"):
+                if relative.endswith("ExpandedIslandContent.qml") and name == "media":
                     continue
                 if relative.endswith("VerticalIslandDetails.qml") and name == "media":
                     continue
@@ -87,7 +87,23 @@ class BarLayoutTests(unittest.TestCase):
                     self.assertIn(prefix + name, source)
         overlay = self.read("panels/MorphOverlay.qml")
         self.assertIn("barItems.media && controller.mediaAvailable()", overlay)
-        self.assertIn("visible: window.barItems.clock", overlay)
+        self.assertIn("readonly property bool shown: island.items.clock", self.read("components/ExpandedIslandContent.qml"))
+
+    def test_every_bar_layout_renders_its_elements_by_zone(self):
+        for relative in ("components/CompactIslandContent.qml", "components/ExpandedIslandContent.qml", "components/VerticalIslandContent.qml", "components/VerticalIslandDetails.qml"):
+            source = self.read(relative)
+            with self.subTest(relative=relative):
+                self.assertIn("controller.barLayout", source)
+                self.assertIn("itemComponents", source)
+                self.assertIn("Loader {", self.read("components/BarDetailsZone.qml") if relative.endswith("VerticalIslandDetails.qml") else source)
+        for zone in ("start", "center", "end"):
+            self.assertIn(f"model: compact.layout.{zone}", self.read("components/CompactIslandContent.qml"))
+            self.assertIn(f"model: bar.layout.{zone}", self.read("components/VerticalIslandContent.qml"))
+        self.assertIn("model: Design.barZoneNames", self.read("components/ExpandedIslandContent.qml"))
+        details = self.read("components/VerticalIslandDetails.qml")
+        for zone in ("start", "center", "end"):
+            self.assertIn(f'BarDetailsZone {{ host: details; zone: "{zone}" }}', details)
+        self.assertIn("Design.barDetailRows(controller.barLayout", self.read("panels/MorphOverlay.qml"))
 
     def test_lock_prompt_follows_the_bar_and_lands_on_it(self):
         lock = self.read("lockscreen/LockPanel.qml")
@@ -137,9 +153,10 @@ class BarLayoutTests(unittest.TestCase):
 
     def test_full_width_hover_spreads_content_to_both_ends(self):
         overlay = self.read("panels/MorphOverlay.qml")
-        self.assertIn("Layout.fillWidth: window.fill", overlay)
-        self.assertIn("Layout.preferredWidth: window.fill ? 410 : -1", overlay)
-        self.assertIn("anchors.right: parent.right", overlay[overlay.index("id: rightGroup"):overlay.index("id: rightGroup") + 120])
+        expanded = self.read("components/ExpandedIslandContent.qml")
+        self.assertIn("Layout.fillWidth: elastic ? !island.fill : island.fill", expanded)
+        self.assertIn("Layout.preferredWidth: elastic ? (island.fill ? 410 : -1)", expanded)
+        self.assertIn('zoneItem.zone === "end" || zoneItem.elastic && island.mediaStage ? parent.right : undefined', expanded)
         self.assertIn("height = fill ? compactHeight : Math.min(compactHeight, detailsHeight())", overlay)
         details = self.read("components/VerticalIslandDetails.qml")
         self.assertIn("readonly property bool zoned: controller.barFill", details)
@@ -217,8 +234,8 @@ class BarLayoutTests(unittest.TestCase):
 
     def test_collapsed_side_bar_places_media_under_the_workspaces_and_shows_celsius(self):
         content = self.read("components/VerticalIslandContent.qml")
-        self.assertIn("y: topGroup.y + topGroup.height + bar.itemSpacing * 2", content)
-        self.assertIn("readonly property real room: centerGroup.y - bar.itemSpacing * 2 - y", content)
+        self.assertIn("topGroup.y + topGroup.height + bar.itemSpacing * 2", content)
+        self.assertIn("readonly property real room: (bar.mediaAtEnd ? bottomGroup.y : centerGroup.y) - bar.itemSpacing * 2 - y", content)
         self.assertIn('+ "°C"', content)
 
     def test_vertical_switcher_rows_center_their_content(self):

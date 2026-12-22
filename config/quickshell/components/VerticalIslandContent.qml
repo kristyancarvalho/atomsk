@@ -8,9 +8,135 @@ Item {
     required property var theme
     required property var notifications
     readonly property var items: controller.barItems
+    readonly property var layout: controller.barLayout
     readonly property int sidePadding: Design.spacingSm
     readonly property int rowWidth: width - sidePadding * 2
     readonly property int itemSpacing: Design.compactItemSpacing
+    readonly property bool mediaAtEnd: layout.end.indexOf("media") >= 0
+    readonly property var itemComponents: ({
+        workspaces: workspacesItem,
+        clock: clockItem,
+        weather: weatherItem,
+        network: networkItem,
+        bluetooth: bluetoothItem,
+        battery: batteryItem
+    })
+
+    Component {
+        id: workspacesItem
+
+        WorkspaceStrip {
+            readonly property bool shown: bar.items.workspaces
+            x: Math.round((parent.width - width) / 2)
+            shellScreen: bar.shellScreen
+            theme: bar.theme
+            vertical: true
+        }
+    }
+
+    Component {
+        id: clockItem
+
+        Column {
+            readonly property bool shown: bar.items.clock
+            width: parent.width
+            spacing: 0
+
+            Text {
+                width: parent.width
+                text: bar.controller.formattedDate("HH")
+                color: bar.theme.colors.foreground
+                font.family: Design.fontFamily
+                font.pixelSize: Design.compactTextSize
+                font.weight: Design.fontWeightSemibold
+                horizontalAlignment: Text.AlignHCenter
+            }
+
+            Text {
+                width: parent.width
+                text: bar.controller.formattedDate("mm")
+                color: bar.theme.colors.foreground
+                font.family: Design.fontFamily
+                font.pixelSize: Design.compactTextSize
+                font.weight: Design.fontWeightSemibold
+                horizontalAlignment: Text.AlignHCenter
+            }
+        }
+    }
+
+    Component {
+        id: weatherItem
+
+        Column {
+            readonly property bool shown: bar.items.weather && bar.controller.weather.temperature !== null
+            width: parent.width
+            spacing: 0
+
+            CompactBarItem {
+                width: parent.width
+                theme: bar.theme
+                iconName: bar.controller.weatherIconName(bar.controller.weather.weatherCode)
+                iconOnly: true
+                filled: false
+                horizontalPadding: Design.compactPlainPadding
+            }
+
+            Text {
+                x: -bar.sidePadding
+                width: bar.width
+                text: Math.round(Design.safeNumber(bar.controller.weather.temperature, 0)) + "°C"
+                color: bar.theme.colors.foreground
+                font.family: Design.fontFamily
+                font.pixelSize: Design.fontSizeXs
+                font.weight: Design.fontWeightMedium
+                horizontalAlignment: Text.AlignHCenter
+            }
+        }
+    }
+
+    Component {
+        id: networkItem
+
+        CompactBarItem {
+            readonly property bool shown: bar.items.network
+            width: parent.width
+            theme: bar.theme
+            iconName: bar.controller.networkIconName()
+            iconSize: Design.compactConnectivityIconSize
+            iconOnly: true
+            filled: false
+            horizontalPadding: Design.compactPlainPadding
+        }
+    }
+
+    Component {
+        id: bluetoothItem
+
+        CompactBarItem {
+            readonly property bool shown: bar.items.bluetooth && bar.controller.system.bluetooth.available
+            width: parent.width
+            theme: bar.theme
+            iconName: bar.controller.bluetoothIconName()
+            iconSize: Design.compactConnectivityIconSize
+            iconOnly: true
+            filled: false
+            horizontalPadding: Design.compactPlainPadding
+        }
+    }
+
+    Component {
+        id: batteryItem
+
+        BatteryStatus {
+            readonly property bool shown: bar.items.battery && bar.controller.system.battery.available
+            width: parent.width
+            theme: bar.theme
+            controller: bar.controller
+            showPercentage: false
+            filled: false
+            horizontalPadding: Design.compactPlainPadding
+        }
+    }
 
     Column {
         id: topGroup
@@ -20,12 +146,16 @@ Item {
         width: bar.rowWidth
         spacing: bar.itemSpacing
 
-        WorkspaceStrip {
-            visible: bar.items.workspaces
-            x: Math.round((parent.width - width) / 2)
-            shellScreen: bar.shellScreen
-            theme: bar.theme
-            vertical: true
+        Repeater {
+            model: bar.layout.start
+
+            Loader {
+                required property string modelData
+                sourceComponent: bar.itemComponents[modelData]
+                visible: item ? item.shown : false
+                width: bar.rowWidth
+                height: item ? item.implicitHeight : 0
+            }
         }
     }
 
@@ -55,55 +185,15 @@ Item {
             notifications: bar.notifications
         }
 
-        Column {
-            visible: bar.items.clock
-            width: parent.width
-            spacing: 0
+        Repeater {
+            model: bar.layout.center
 
-            Text {
-                width: parent.width
-                text: bar.controller.formattedDate("HH")
-                color: bar.theme.colors.foreground
-                font.family: Design.fontFamily
-                font.pixelSize: Design.compactTextSize
-                font.weight: Design.fontWeightSemibold
-                horizontalAlignment: Text.AlignHCenter
-            }
-
-            Text {
-                width: parent.width
-                text: bar.controller.formattedDate("mm")
-                color: bar.theme.colors.foreground
-                font.family: Design.fontFamily
-                font.pixelSize: Design.compactTextSize
-                font.weight: Design.fontWeightSemibold
-                horizontalAlignment: Text.AlignHCenter
-            }
-        }
-
-        Column {
-            visible: bar.items.weather && bar.controller.weather.temperature !== null
-            width: parent.width
-            spacing: 0
-
-            CompactBarItem {
-                width: parent.width
-                theme: bar.theme
-                iconName: bar.controller.weatherIconName(bar.controller.weather.weatherCode)
-                iconOnly: true
-                filled: false
-                horizontalPadding: Design.compactPlainPadding
-            }
-
-            Text {
-                x: -bar.sidePadding
-                width: bar.width
-                text: Math.round(Design.safeNumber(bar.controller.weather.temperature, 0)) + "°C"
-                color: bar.theme.colors.foreground
-                font.family: Design.fontFamily
-                font.pixelSize: Design.fontSizeXs
-                font.weight: Design.fontWeightMedium
-                horizontalAlignment: Text.AlignHCenter
+            Loader {
+                required property string modelData
+                sourceComponent: bar.itemComponents[modelData]
+                visible: item ? item.shown : false
+                width: bar.rowWidth
+                height: item ? item.implicitHeight : 0
             }
         }
     }
@@ -111,11 +201,11 @@ Item {
     Item {
         id: mediaTitle
         readonly property bool wanted: bar.items.media && bar.controller.mediaPlaying()
-        readonly property real room: centerGroup.y - bar.itemSpacing * 2 - y
+        readonly property real room: (bar.mediaAtEnd ? bottomGroup.y : centerGroup.y) - bar.itemSpacing * 2 - y
         readonly property real textRoom: room - Design.compactItemHeight - bar.itemSpacing
         visible: wanted && room >= Design.compactItemHeight
         x: bar.sidePadding
-        y: topGroup.y + topGroup.height + bar.itemSpacing * 2
+        y: bar.mediaAtEnd ? centerGroup.y + centerGroup.height + bar.itemSpacing * 2 : topGroup.y + topGroup.height + bar.itemSpacing * 2
         width: bar.rowWidth
         height: Math.max(0, room)
 
@@ -148,36 +238,16 @@ Item {
         width: bar.rowWidth
         spacing: bar.itemSpacing
 
-        CompactBarItem {
-            visible: bar.items.network
-            width: parent.width
-            theme: bar.theme
-            iconName: bar.controller.networkIconName()
-            iconSize: Design.compactConnectivityIconSize
-            iconOnly: true
-            filled: false
-            horizontalPadding: Design.compactPlainPadding
-        }
+        Repeater {
+            model: bar.layout.end
 
-        CompactBarItem {
-            visible: bar.items.bluetooth && bar.controller.system.bluetooth.available
-            width: parent.width
-            theme: bar.theme
-            iconName: bar.controller.bluetoothIconName()
-            iconSize: Design.compactConnectivityIconSize
-            iconOnly: true
-            filled: false
-            horizontalPadding: Design.compactPlainPadding
-        }
-
-        BatteryStatus {
-            visible: bar.items.battery && bar.controller.system.battery.available
-            width: parent.width
-            theme: bar.theme
-            controller: bar.controller
-            showPercentage: false
-            filled: false
-            horizontalPadding: Design.compactPlainPadding
+            Loader {
+                required property string modelData
+                sourceComponent: bar.itemComponents[modelData]
+                visible: item ? item.shown : false
+                width: bar.rowWidth
+                height: item ? item.implicitHeight : 0
+            }
         }
     }
 }

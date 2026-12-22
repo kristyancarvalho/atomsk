@@ -361,6 +361,48 @@ QtObject {
         return moved
     }
 
+    function barDetailSlots(names) {
+        const slots = []
+        for (let index = 0; index < names.length; index++) {
+            const name = names[index]
+            const next = names[index + 1]
+            if ((name === "clock" && next === "weather") || (name === "weather" && next === "clock")) {
+                slots.push({ key: "time", clock: true, weather: true })
+                index++
+            } else if (name === "clock" || name === "weather") {
+                slots.push({ key: "time", clock: name === "clock", weather: name === "weather" })
+            } else {
+                slots.push({ key: name })
+            }
+        }
+        return slots
+    }
+
+    function barDetailRows(layout, shown, recording, doNotDisturb) {
+        const rows = []
+        let previous = false
+        for (const zone of barZoneNames) {
+            const zoneRows = []
+            if (zone === "center") {
+                if (recording) zoneRows.push(compactItemHeight)
+                if (doNotDisturb) zoneRows.push(compactItemHeight)
+            }
+            for (const slot of barDetailSlots(layout[zone])) {
+                if (slot.key === "time") {
+                    const clock = slot.clock && shown.clock
+                    if (clock || slot.weather && shown.weather) zoneRows.push(clock ? 40 : compactItemHeight)
+                } else if (shown[slot.key]) {
+                    zoneRows.push(slot.key === "workspaces" ? workspaceCellSize : slot.key === "media" ? barMediaCardHeight : compactItemHeight)
+                }
+            }
+            if (!zoneRows.length) continue
+            if (previous) rows.push(1)
+            for (const height of zoneRows) rows.push(height)
+            previous = true
+        }
+        return rows
+    }
+
     function barConfig(shellConfig) {
         const stored = shellConfig && shellConfig.bar && typeof shellConfig.bar === "object" ? shellConfig.bar : {}
         const storedItems = stored.items && typeof stored.items === "object" ? stored.items : {}

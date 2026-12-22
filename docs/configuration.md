@@ -88,6 +88,8 @@ The bar is configured in Settings → Bar or with `atomsk-shell bar`. All fields
 | `shell.bar.items.<name>` | `true` | Show `workspaces`, `media`, `clock`, `weather`, `network`, `bluetooth` or `battery` |
 | `shell.bar.layout` | `{"start": ["workspaces", "media"], "center": ["clock", "weather"], "end": ["network", "bluetooth", "battery"]}` | Zone and order of each element, from the start of the bar to its end (top to bottom on a side bar). Unknown or repeated names are ignored, missing ones return to their default zone, and `media` cannot be in the center |
 
+
+The bar draws each zone in the order of `shell.bar.layout`, and the expanded bar (shown when the pointer rests on it) follows the same zones. While music plays, the expanded bar shows the player card in the middle of the center zone, in place of the clock; recording replaces the clock the same way. On a side bar, `start`, `center` and `end` are the top, the middle and the bottom, and the player title is drawn next to the zone that holds `media`. A clock and a weather element that are neighbors in a zone share one row in the side bar's expanded view.
 The Width and Height controls in Settings map to length and thickness depending on the edge: on a top or bottom bar, width is the length; on a left or right bar, width is the thickness. The preset sizes come from `config/theme/presets.json`.
 
 In full width mode (full height on a side bar) the bar sits flush against the edge and its corners are square. Menus replace the bar while they are open, as they do for a floating bar, but they stay flush with the edge: the corners touching the edge are square and only the far corners are rounded. The expanded hover state spreads workspaces, time and status to both ends of the bar.

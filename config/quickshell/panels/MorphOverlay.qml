@@ -68,22 +68,16 @@ PanelWindow {
     }
 
     function detailsHeight() {
-        const items = barItems
-        const weather = items.weather && controller.weather.temperature !== null
-        const hasTime = items.clock || weather
-        const media = items.media && controller.mediaPlaying()
-        const status = items.network || items.bluetooth && controller.system.bluetooth.available || items.battery && controller.system.battery.available
-        const rows = []
-        if (items.workspaces) rows.push(Design.workspaceCellSize)
-        if (items.workspaces && (hasTime || media || status)) rows.push(1)
-        if (controller.recording) rows.push(Design.compactItemHeight)
-        if (notifications.doNotDisturb) rows.push(Design.compactItemHeight)
-        if (hasTime) rows.push(items.clock ? 40 : Design.compactItemHeight)
-        if (media) rows.push(Design.barMediaCardHeight)
-        if (status && (hasTime || media || items.workspaces)) rows.push(1)
-        if (items.network) rows.push(Design.compactItemHeight)
-        if (items.bluetooth && controller.system.bluetooth.available) rows.push(Design.compactItemHeight)
-        if (items.battery && controller.system.battery.available) rows.push(Design.compactItemHeight)
+        const shown = {
+            workspaces: barItems.workspaces,
+            media: barItems.media && controller.mediaPlaying(),
+            clock: barItems.clock,
+            weather: barItems.weather && controller.weather.temperature !== null,
+            network: barItems.network,
+            bluetooth: barItems.bluetooth && controller.system.bluetooth.available,
+            battery: barItems.battery && controller.system.battery.available
+        }
+        const rows = Design.barDetailRows(controller.barLayout, shown, controller.recording, notifications.doNotDisturb)
         const content = rows.reduce((sum, row) => sum + row, 0) + Math.max(0, rows.length - 1) * Design.spacingSm
         return Math.max(minimumHeight, Math.round(content + Design.spacingLg * 2))
     }
@@ -377,188 +371,13 @@ PanelWindow {
     Component {
         id: expanded
 
-        Item {
-            anchors.fill: parent
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: Design.spacingLg
-                anchors.rightMargin: Design.spacingLg
-                spacing: Design.spacingSm
-
-            Item {
-                Layout.fillWidth: window.fill
-                Layout.preferredWidth: window.fill ? 1 : leftWorkspaces.width
-                Layout.preferredHeight: 60
-
-                WorkspaceStrip {
-                    id: leftWorkspaces
-                    visible: window.barItems.workspaces
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    shellScreen: window.shellScreen
-                    theme: window.theme
-                }
-            }
-
-            Item {
-                Layout.fillWidth: !window.fill
-                Layout.preferredWidth: window.fill ? 410 : -1
-                Layout.minimumWidth: 80
-                Layout.maximumWidth: 410
-                Layout.preferredHeight: 60
-                clip: true
-
-                MediaStrip {
-                    visible: window.mediaShown && !controller.recording
-                    anchors {
-                        left: mediaDnd.right
-                        right: parent.right
-                        top: parent.top
-                        bottom: parent.bottom
-                        leftMargin: mediaDnd.visible ? Design.compactItemSpacing : 0
-                    }
-                    controller: window.controller
-                    theme: window.theme
-                }
-
-                DndIndicator {
-                    id: mediaDnd
-                    visible: window.mediaShown && !controller.recording && (active || opacity > 0)
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    theme: window.theme
-                    notifications: window.notifications
-                }
-
-                Row {
-                    visible: !window.mediaShown && !controller.recording
-                    anchors.centerIn: parent
-                    spacing: Design.compactItemSpacing
-
-                    DndIndicator {
-                        anchors.verticalCenter: parent.verticalCenter
-                        theme: window.theme
-                        notifications: window.notifications
-                    }
-
-                    Column {
-                        visible: window.barItems.clock
-
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: controller.formattedDate("HH:mm")
-                            color: theme.colors.foreground
-                            font.family: Design.fontFamily
-                            font.pixelSize: Design.fontSizeLg
-                            font.weight: Design.fontWeightSemibold
-                        }
-
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: controller.formattedDate("ddd, dd MMM")
-                            color: theme.colors.mutedForeground
-                            font.family: Design.fontFamily
-                            font.pixelSize: Design.fontSizeXs
-                        }
-                    }
-                }
-
-                Row {
-                    visible: controller.recording
-                    anchors.centerIn: parent
-                    spacing: Design.spacingSm
-
-                    DndIndicator {
-                        anchors.verticalCenter: parent.verticalCenter
-                        theme: window.theme
-                        notifications: window.notifications
-                    }
-
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        color: theme.colors.error
-                        width: 7
-                        height: 7
-                        radius: 3.5
-                    }
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: controller.recordingElapsedText()
-                        color: theme.colors.foreground
-                        font.family: Design.fontFamily
-                        font.pixelSize: Design.fontSizeSm
-                        font.weight: Design.fontWeightSemibold
-                    }
-
-                    ShellButton {
-                        theme: window.theme
-                        text: I18n.tr("common.stop")
-                        iconName: "close"
-                        compact: true
-                        warning: true
-                        onClicked: controller.stopRecording()
-                    }
-                }
-            }
-
-            Item {
-                Layout.fillWidth: window.fill
-                Layout.preferredWidth: window.fill ? 1 : rightGroup.implicitWidth
-                Layout.preferredHeight: 60
-
-            RowLayout {
-                id: rightGroup
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Design.compactItemSpacing
-
-                CompactBarItem {
-                    visible: window.barItems.weather && controller.weather.temperature !== null
-                    theme: window.theme
-                    iconName: controller.weatherIconName(controller.weather.weatherCode)
-                    label: Math.round(Design.safeNumber(controller.weather.temperature, 0)) + "°"
-                    iconOnly: window.morphWidth < 720
-                    labelMaximumWidth: 48
-                    filled: false
-                }
-
-                CompactBarItem {
-                    visible: window.barItems.network
-                    theme: window.theme
-                    iconName: controller.networkIconName()
-                    iconSize: Design.compactConnectivityIconSize
-                    labelSize: Design.compactConnectivityTextSize
-                    label: controller.networkLabel()
-                    iconOnly: window.morphWidth < 760
-                    labelMaximumWidth: 110
-                    filled: false
-                }
-
-                CompactBarItem {
-                    visible: window.barItems.bluetooth && controller.system.bluetooth.available
-                    theme: window.theme
-                    iconName: controller.bluetoothIconName()
-                    iconSize: Design.compactConnectivityIconSize
-                    labelSize: Design.compactConnectivityTextSize
-                    label: controller.bluetoothExpandedText()
-                    iconOnly: window.morphWidth < 840
-                    labelMaximumWidth: 130
-                    filled: false
-                }
-
-                BatteryStatus {
-                    visible: window.barItems.battery && controller.system.battery.available
-                    theme: window.theme
-                    controller: window.controller
-                    showPercentage: window.morphWidth >= 800
-                    labelMaximumWidth: 105
-                    filled: false
-                }
-            }
-            }
-            }
+        ExpandedIslandContent {
+            shellScreen: window.shellScreen
+            controller: window.controller
+            theme: window.theme
+            notifications: window.notifications
+            fill: window.fill
+            morphWidth: window.morphWidth
         }
     }
 
