@@ -1,0 +1,5 @@
+---
+interface Props { label?: string; class?: string }
+const { label, class: className } = Astro.props;
+---
+<div class:list={['ui-island-demo', className]} role="img" aria-label={label ?? 'Shell bar'}><slot /></div>

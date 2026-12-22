@@ -1,0 +1,15 @@
+---
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'tonal' | 'ghost';
+  size?: 'md' | 'lg';
+  external?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { href, variant = 'primary', size = 'md', external = false, class: className, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+const attributes = href ? { href, ...(external ? { target: '_blank', rel: 'noreferrer' } : {}) } : { type: 'button' };
+---
+<Tag class:list={['ui-button', `ui-button--${variant}`, { 'ui-button--lg': size === 'lg' }, className]} {...attributes} {...rest}><slot name="icon" /><slot /><slot name="trailing" /></Tag>

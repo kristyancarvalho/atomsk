@@ -8,6 +8,7 @@ FORMER = "hypr" + "ism"
 
 CONTENT_ALLOWED = {
     "website/src/data/releases.json",
+    "website/src/data/notices.json",
     "scripts/hyprism-shell",
     "scripts/system/migrate-legacy",
     "vercel.json",

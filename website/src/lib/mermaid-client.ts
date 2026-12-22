@@ -10,7 +10,7 @@ async function render() {
   if (!figures.length) return;
   const { default: mermaid } = await import('mermaid');
   const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'base', themeVariables: { ...palettes[theme], fontFamily: 'IBM Plex Sans Variable, sans-serif' } });
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'base', themeVariables: { ...palettes[theme], fontFamily: 'Google Sans Flex Variable, sans-serif' } });
   for (const figure of figures) {
     if (figure.dataset.renderedTheme === theme) continue;
     const source = figure.dataset.source ?? '';
