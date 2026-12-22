@@ -94,6 +94,7 @@ button.ui-chip:hover, a.ui-chip:hover { color: var(--fg); background: var(--surf
   background: var(--surface-1);
   transition: background var(--t-base) var(--ease-out), transform var(--t-base) var(--ease-out);
 }
+.ui-card > .ui-chip { align-self: flex-start; }
 .ui-card h3 { font-size: var(--text-h3); }
 .ui-card p { color: var(--fg-muted); font-size: var(--text-sm); line-height: 1.6; }
 .ui-card--raised { background: var(--surface-2); }
@@ -237,8 +238,8 @@ kbd, .ui-kbd {
 .ui-menu-button[aria-expanded='true'] .menu-close { display: block; }
 
 .ui-footer {
-  max-width: var(--max);
-  margin: clamp(56px, 8vw, var(--s-8)) auto var(--gutter);
+  width: min(calc(100% - var(--gutter) * 2), calc(var(--max) - var(--gutter) * 2));
+  margin: clamp(48px, 7vw, 80px) auto var(--gutter);
   padding: clamp(28px, 5vw, var(--s-7));
   border-radius: var(--r-lg);
   background: var(--surface-1);

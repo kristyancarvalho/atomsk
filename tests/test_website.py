@@ -140,7 +140,7 @@ class WebsiteDesignSystemTests(unittest.TestCase):
                     self.assertRegex(notice["href"], r"^(/|https://)")
 
     def test_components_exist(self):
-        for name in ("Button", "Chip", "IconTile", "Card", "Frame", "Callout", "Section", "Island", "Notices"):
+        for name in ("Button", "Chip", "IconTile", "Card", "Frame", "Callout", "Section", "Notices"):
             with self.subTest(name=name):
                 self.assertTrue((SRC / "components" / f"{name}.astro").is_file())
 

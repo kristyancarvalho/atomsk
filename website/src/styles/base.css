@@ -75,3 +75,6 @@ dl, dd, figure { margin: 0; }
     scroll-behavior: auto !important;
   }
 }
+
+.will-reveal { opacity: 0; transform: translateY(16px); transition: opacity var(--t-slow) var(--ease-out), transform .4s var(--ease-out); }
+.will-reveal.is-visible { opacity: 1; transform: none; }
