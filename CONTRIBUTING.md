@@ -1,6 +1,6 @@
-# Contributing to Hyprism
+# Contributing to Atomsk Shell
 
-Thanks for helping improve Hyprism. Start with the [development guide](docs/development.md) for setup and test commands, and the [architecture guide](docs/architecture.md) for how the shell is organized.
+Thanks for helping improve Atomsk Shell. Start with the [development guide](docs/development.md) for setup and test commands, and the [architecture guide](docs/architecture.md) for how the shell is organized.
 
 ## Development workflow
 
@@ -27,7 +27,7 @@ Common types are `feat`, `fix`, `docs`, `test`, `refactor`, `style`, and `chore`
 
 ## Versions and releases
 
-Stable versions use Git tags in the form `vX.Y.Z`. Hyprism is in the `0.x` series: additive features increment the minor number and reset the patch number; compatible fixes and documentation-only updates increment the patch number. The `0.x` series does not promise a stable compatibility contract. See [Releases and packaging](docs/maintenance.md) for the release and AUR workflow.
+Stable versions use Git tags in the form `vX.Y.Z`. Atomsk Shell is in the `0.x` series: additive features increment the minor number and reset the patch number; compatible fixes and documentation-only updates increment the patch number. The `0.x` series does not promise a stable compatibility contract. See [Releases and packaging](docs/maintenance.md) for the release and AUR workflow.
 
 Do not bump a version in source files. The latest published GitHub Release is the stable version source used by the AUR publisher.
 

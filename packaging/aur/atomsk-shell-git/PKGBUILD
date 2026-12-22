@@ -1,9 +1,9 @@
-pkgname=hyprism-shell
-pkgver=@PKGVER@
-pkgrel=@PKGREL@
-pkgdesc='Hyprland and Quickshell desktop environment with dynamic theming'
+pkgname=atomsk-shell-git
+pkgver=0.1.2
+pkgrel=1
+pkgdesc='Hyprland and Quickshell desktop environment with dynamic theming (development version)'
 arch=('any')
-url='https://github.com/kristyancarvalho/hyprism'
+url='https://github.com/kristyancarvalho/atomsk-shell'
 license=('MIT')
 depends=(
   'awww'
@@ -67,12 +67,30 @@ optdepends=(
   'zathura: generated document viewer theme'
   'zathura-pdf-mupdf: PDF support for Zathura'
 )
-backup=('etc/pam.d/hyprism-lock')
-source=("hyprism-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
-sha256sums=('@SHA256@')
+backup=('etc/pam.d/atomsk-lock')
+makedepends=('git')
+provides=("atomsk-shell=${pkgver}")
+conflicts=('atomsk-shell' 'hyprism-shell' 'hyprism-shell-git')
+replaces=('hyprism-shell-git')
+source=("git+${url}.git#branch=main")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd atomsk-shell
+  local tag version distance revision
+  tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*')
+  version=${tag#v}
+  distance=$(git rev-list --count "${tag}..HEAD")
+  revision=$(git rev-parse --short=7 HEAD)
+  if ((distance == 0)); then
+    printf '%s' "$version"
+  else
+    printf '%s.r%s.g%s' "$version" "$distance" "$revision"
+  fi
+}
 
 package() {
-  cd "hyprism-${pkgver}"
+  cd atomsk-shell
   make install-system PREFIX=/usr DESTDIR="$pkgdir" PACKAGE_NAME="$pkgname"
-  printf '%s\n' "$pkgver" >"$pkgdir/usr/share/hyprism/VERSION"
+  printf '%s\n' "$pkgver" >"$pkgdir/usr/share/atomsk/VERSION"
 }

@@ -11,7 +11,7 @@ from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = ROOT / "scripts/hyprism-shell"
+CLI = ROOT / "scripts/atomsk-shell"
 
 
 def load(name, relative):
@@ -21,8 +21,8 @@ def load(name, relative):
     return module
 
 
-APPEARANCE = load("hyprism_presets_appearance", "scripts/theme/hyprland_appearance.py")
-THEME = load("hyprism_presets_theme", "scripts/theme/generate-theme.py")
+APPEARANCE = load("atomsk_presets_appearance", "scripts/theme/hyprland_appearance.py")
+THEME = load("atomsk_presets_theme", "scripts/theme/generate-theme.py")
 PRESETS = json.loads((ROOT / "config/theme/presets.json").read_text(encoding="utf-8"))
 
 OLD = {
@@ -154,7 +154,7 @@ class MigrationCommandTests(unittest.TestCase):
         self.real.write_text(json.dumps(legacy_config()), encoding="utf-8")
         self.link = self.base / "user.json"
         self.link.symlink_to(self.real)
-        self.environment = dict(os.environ, HYPRISM_ROOT=str(runtime), HYPRISM_CONFIG=str(self.link), HYPRISM_CACHE_DIR=str(self.base / "cache"))
+        self.environment = dict(os.environ, ATOMSK_ROOT=str(runtime), ATOMSK_CONFIG=str(self.link), ATOMSK_CACHE_DIR=str(self.base / "cache"))
 
     def run_cli(self, *arguments, environment=None):
         return subprocess.run([str(CLI), *arguments], env=environment or self.environment, text=True, capture_output=True, check=False)
@@ -184,7 +184,7 @@ class MigrationCommandTests(unittest.TestCase):
         existing = self.base / "existing.json"
         existing.write_text(json.dumps(legacy_config()), encoding="utf-8")
         destination = self.base / "fresh.json"
-        environment = dict(self.environment, HYPRISM_CONFIG=str(destination))
+        environment = dict(self.environment, ATOMSK_CONFIG=str(destination))
         result = self.run_cli("_migrate", "--language", "en", "--existing", str(existing), environment=environment)
         self.assertEqual(result.returncode, 0, result.stderr)
         saved = json.loads(destination.read_text(encoding="utf-8"))
@@ -215,11 +215,11 @@ class GeneratorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "user.json"
             path.write_text(json.dumps(legacy_config()), encoding="utf-8")
-            with mock.patch.dict(os.environ, {"HYPRISM_CONFIG": str(path)}):
+            with mock.patch.dict(os.environ, {"ATOMSK_CONFIG": str(path)}):
                 mode, temperature, palette = THEME.appearance_settings()
             self.assertEqual((mode, temperature, palette), ("light", 6, "nord"))
             path.write_text(json.dumps(dict(legacy_config(), presetVersion=2)), encoding="utf-8")
-            with mock.patch.dict(os.environ, {"HYPRISM_CONFIG": str(path)}):
+            with mock.patch.dict(os.environ, {"ATOMSK_CONFIG": str(path)}):
                 self.assertEqual(THEME.appearance_settings()[1], 3)
 
 

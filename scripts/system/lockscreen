@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-root_dir="${HYPRISM_ROOT:-$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../.." && pwd)}"
-cache_dir="${HYPRISM_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/hyprism}"
+root_dir="${ATOMSK_ROOT:-$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../.." && pwd)}"
+cache_dir="${ATOMSK_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/atomsk}"
 pam_directory="/etc/pam.d"
-pam_service="hyprism-lock"
+pam_service="atomsk-lock"
 entrypoint="$root_dir/config/quickshell/lockscreen.qml"
 
 runtime_base="${XDG_RUNTIME_DIR:-}"
 [[ -n $runtime_base && -d $runtime_base ]] || { printf 'XDG_RUNTIME_DIR is required.\n' >&2; exit 1; }
-runtime_dir="$runtime_base/hyprism"
+runtime_dir="$runtime_base/atomsk"
 state_file="$runtime_dir/lockscreen.state"
 lock_file="$runtime_dir/lockscreen.lock"
 
@@ -53,8 +53,8 @@ lock() {
     utf8_locale="$(locale -a 2>/dev/null | awk 'BEGIN { IGNORECASE=1 } /^C\.UTF-?8$|^C\.utf8$|^en_US\.UTF-?8$/ { print; exit }')"
     [[ -n $utf8_locale ]] && export LC_ALL="$utf8_locale"
   fi
-  export HYPRISM_ROOT="$root_dir" HYPRISM_LOCK_STATE="$state_file" HYPRISM_LOCK_BACKGROUND="$background"
-  unset QS_CONFIG_NAME QS_CONFIG_PATH QS_MANIFEST HYPRISM_QS_PATH
+  export ATOMSK_ROOT="$root_dir" ATOMSK_LOCK_STATE="$state_file" ATOMSK_LOCK_BACKGROUND="$background"
+  unset QS_CONFIG_NAME QS_CONFIG_PATH QS_MANIFEST ATOMSK_QS_PATH
   local code=0
   flock -n -E 75 "$lock_file" qs -p "$entrypoint" --no-duplicate >>"$cache_dir/lockscreen.log" 2>&1 || code=$?
   ((code == 75)) && exit 0

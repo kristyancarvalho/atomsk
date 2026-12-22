@@ -5,7 +5,7 @@ website_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "$website_dir/.." && pwd)"
 action="${1:-up}"
 port="${WEBSITE_PORT:-4321}"
-compose=(docker compose --project-name hyprism-docs --file "$website_dir/compose.yaml")
+compose=(docker compose --project-name atomsk-docs --file "$website_dir/compose.yaml")
 
 check_port() {
   current="$(WEBSITE_PORT="$port" "${compose[@]}" ps -q website 2>/dev/null || true)"
@@ -61,7 +61,7 @@ case "$action" in
     check_port
     cd "$repo_root"
     WEBSITE_PORT="$port" "${compose[@]}" up --build --detach website
-    printf 'Hyprism docs is running at http://localhost:%s\n' "$port"
+    printf 'Atomsk Shell docs is running at http://localhost:%s\n' "$port"
     ;;
   down)
     "${compose[@]}" down

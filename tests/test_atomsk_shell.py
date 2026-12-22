@@ -7,16 +7,16 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = ROOT / "scripts/hyprism-shell"
+CLI = ROOT / "scripts/atomsk-shell"
 
 
-class HyprismShellTests(unittest.TestCase):
+class AtomskShellTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.config = Path(self.temporary.name) / "user.json"
         self.config.write_text((ROOT / "config/user.json").read_text(encoding="utf-8"), encoding="utf-8")
         self.sddm_state = Path(self.temporary.name) / "sddm"
-        self.environment = dict(os.environ, HYPRISM_ROOT=str(ROOT), HYPRISM_CONFIG=str(self.config), HYPRISM_SDDM_STATE_DIR=str(self.sddm_state))
+        self.environment = dict(os.environ, ATOMSK_ROOT=str(ROOT), ATOMSK_CONFIG=str(self.config), ATOMSK_SDDM_STATE_DIR=str(self.sddm_state))
 
     def tearDown(self):
         self.temporary.cleanup()
@@ -43,8 +43,8 @@ class HyprismShellTests(unittest.TestCase):
         presets.parent.mkdir(parents=True)
         presets.write_text((ROOT / "config/theme/presets.json").read_text(encoding="utf-8"), encoding="utf-8")
         (presets.parent / "palettes.json").write_text((ROOT / "config/theme/palettes.json").read_text(encoding="utf-8"), encoding="utf-8")
-        self.environment["HYPRISM_ROOT"] = str(runtime)
-        self.environment["HYPRISM_CACHE_DIR"] = str(runtime / "cache")
+        self.environment["ATOMSK_ROOT"] = str(runtime)
+        self.environment["ATOMSK_CACHE_DIR"] = str(runtime / "cache")
         self.environment.pop("HYPRLAND_INSTANCE_SIGNATURE", None)
 
     def use_fake_systemctl(self):
@@ -81,9 +81,9 @@ from pathlib import Path
 import sys
 
 name = Path(sys.argv[0]).name
-log = Path(os.environ["HYPRISM_TEST_SCREENSHOT_LOG"])
+log = Path(os.environ["ATOMSK_TEST_SCREENSHOT_LOG"])
 if name == "slurp":
-    if os.environ.get("HYPRISM_TEST_SLURP_CANCEL") == "1":
+    if os.environ.get("ATOMSK_TEST_SLURP_CANCEL") == "1":
         raise SystemExit(1)
     print("1919,40 202x303")
 elif name == "hyprctl":
@@ -106,7 +106,7 @@ elif name == "satty":
             (directory / name).symlink_to(command)
         log = Path(self.temporary.name) / "screenshot-log"
         log.mkdir()
-        self.environment["HYPRISM_TEST_SCREENSHOT_LOG"] = str(log)
+        self.environment["ATOMSK_TEST_SCREENSHOT_LOG"] = str(log)
         self.environment["PATH"] = str(directory) + os.pathsep + self.environment["PATH"]
         return log
 
@@ -335,7 +335,7 @@ elif name == "satty":
 
     def test_theme_reset_uses_immutable_preset_defaults(self):
         self.use_fake_theme_runtime()
-        runtime_config = Path(self.environment["HYPRISM_ROOT"]) / "config/user.json"
+        runtime_config = Path(self.environment["ATOMSK_ROOT"]) / "config/user.json"
         configured = self.read_config()
         configured["appearance"] = {
             "mode": "light",
@@ -349,7 +349,7 @@ elif name == "satty":
         configured["weather"]["location"] = "Preserve Me"
         runtime_config.write_text(json.dumps(configured), encoding="utf-8")
         self.config = runtime_config
-        self.environment["HYPRISM_CONFIG"] = str(runtime_config)
+        self.environment["ATOMSK_CONFIG"] = str(runtime_config)
 
         reset = self.run_cli("theme", "reset")
 
@@ -368,7 +368,7 @@ elif name == "satty":
 
     def test_settings_reset_restores_theme_bar_and_widgets_together(self):
         self.use_fake_theme_runtime()
-        runtime_config = Path(self.environment["HYPRISM_ROOT"]) / "config/user.json"
+        runtime_config = Path(self.environment["ATOMSK_ROOT"]) / "config/user.json"
         configured = self.read_config()
         configured["appearance"].update({"mode": "light", "palette": "nord", "whiteTemperature": 2})
         configured["shell"]["cornerRadiusPreset"] = 6
@@ -379,7 +379,7 @@ elif name == "satty":
         configured["weather"]["location"] = "Preserve Me"
         runtime_config.write_text(json.dumps(configured), encoding="utf-8")
         self.config = runtime_config
-        self.environment["HYPRISM_CONFIG"] = str(runtime_config)
+        self.environment["ATOMSK_CONFIG"] = str(runtime_config)
 
         result = self.run_cli("settings", "reset")
 
@@ -398,14 +398,14 @@ elif name == "satty":
         self.use_fake_theme_runtime()
         log = self.use_fake_hyprctl()
         self.environment["HYPRLAND_INSTANCE_SIGNATURE"] = "test"
-        self.environment["HYPRISM_TEST_HYPRCTL_LOG"] = str(log)
+        self.environment["ATOMSK_TEST_HYPRCTL_LOG"] = str(log)
         for level, inner, outer in ((0, 0, 0), (1, 1, 2), (2, 2, 5), (3, 4, 10), (4, 6, 14), (5, 8, 20), (6, 12, 30)):
             with self.subTest(level=level):
                 result = self.run_cli("gaps", "set", str(level))
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(self.read_config()["hyprland"]["gapsPreset"], level)
                 self.assertEqual(self.run_cli("gaps", "get").stdout.strip(), str(level))
-                generated = (Path(self.environment["HYPRISM_CACHE_DIR"]) / "theme/appearance.lua").read_text(encoding="utf-8")
+                generated = (Path(self.environment["ATOMSK_CACHE_DIR"]) / "theme/appearance.lua").read_text(encoding="utf-8")
                 self.assertIn(f"gaps_in = {inner},", generated)
                 self.assertIn(f"gaps_out = {outer},", generated)
         self.assertIn("gaps_in = 12, gaps_out = 30", log.read_text(encoding="utf-8"))
@@ -416,14 +416,14 @@ elif name == "satty":
                 self.assertEqual(self.run_cli("borders", "set", str(level)).returncode, 0)
                 self.assertEqual(self.read_config()["hyprland"]["borderPreset"], level)
                 self.assertEqual(self.run_cli("borders", "get").stdout.strip(), str(level))
-                generated = (Path(self.environment["HYPRISM_CACHE_DIR"]) / "theme/appearance.lua").read_text(encoding="utf-8")
+                generated = (Path(self.environment["ATOMSK_CACHE_DIR"]) / "theme/appearance.lua").read_text(encoding="utf-8")
                 self.assertIn(f"border_size = {size},", generated)
         self.assertIn("border_size = 8 }", log.read_text(encoding="utf-8"))
         self.assertNotEqual(self.run_cli("borders", "set", "7").returncode, 0)
 
         self.assertEqual(self.run_cli("animations", "windows", "set", "off").returncode, 0)
         self.assertIs(self.read_config()["hyprland"]["windowAnimations"], False)
-        generated = (Path(self.environment["HYPRISM_CACHE_DIR"]) / "theme/appearance.lua").read_text(encoding="utf-8")
+        generated = (Path(self.environment["ATOMSK_CACHE_DIR"]) / "theme/appearance.lua").read_text(encoding="utf-8")
         self.assertIn("animations = false,", generated)
         self.assertIn("animations = { enabled = false }", [line for line in log.read_text(encoding="utf-8").splitlines() if "gaps_in" in line][-1])
         self.assertEqual(self.run_cli("animations", "windows", "get").stdout.strip(), "off")
@@ -439,8 +439,8 @@ elif name == "satty":
         self.use_fake_theme_runtime()
         log = self.use_fake_hyprctl()
         self.environment["HYPRLAND_INSTANCE_SIGNATURE"] = "test"
-        self.environment["HYPRISM_TEST_HYPRCTL_LOG"] = str(log)
-        power = Path(self.environment["HYPRISM_CACHE_DIR"]) / "theme/power.lua"
+        self.environment["ATOMSK_TEST_HYPRCTL_LOG"] = str(log)
+        power = Path(self.environment["ATOMSK_CACHE_DIR"]) / "theme/power.lua"
         power.parent.mkdir(parents=True, exist_ok=True)
         power.write_text("", encoding="utf-8")
         self.assertEqual(self.run_cli("animations", "windows", "set", "on").returncode, 0)
@@ -448,14 +448,14 @@ elif name == "satty":
 
     def test_settings_reset_restores_gaps_and_animations(self):
         self.use_fake_theme_runtime()
-        runtime_config = Path(self.environment["HYPRISM_ROOT"]) / "config/user.json"
+        runtime_config = Path(self.environment["ATOMSK_ROOT"]) / "config/user.json"
         configured = self.read_config()
         configured["hyprland"].update({"gapsPreset": 6, "borderPreset": 6, "windowAnimations": False})
         configured["shell"]["animationPreset"] = 0
         configured["shell"]["bar"]["marginPreset"] = 0
         runtime_config.write_text(json.dumps(configured), encoding="utf-8")
         self.config = runtime_config
-        self.environment["HYPRISM_CONFIG"] = str(runtime_config)
+        self.environment["ATOMSK_CONFIG"] = str(runtime_config)
         result = self.run_cli("settings", "reset")
         self.assertEqual(result.returncode, 0, result.stderr)
         updated = self.read_config()
@@ -469,29 +469,29 @@ elif name == "satty":
         runtime = Path(self.temporary.name) / "packaged"
         runtime.mkdir()
         (runtime / "VERSION").write_text("1.2.3\n", encoding="utf-8")
-        self.environment["HYPRISM_ROOT"] = str(runtime)
+        self.environment["ATOMSK_ROOT"] = str(runtime)
         for flag in ("--version", "-V", "-v"):
             with self.subTest(flag=flag):
                 result = self.run_cli(flag)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual(result.stdout, "hyprism-shell 1.2.3\n")
+                self.assertEqual(result.stdout, "atomsk-shell 1.2.3\n")
 
     def test_version_flag_describes_a_git_checkout_without_a_recorded_version(self):
         result = self.run_cli("--version")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertRegex(result.stdout, r"^hyprism-shell (\d+\.\d+\.\d+\S*|[0-9a-f]{7,}\S*)\n$")
+        self.assertRegex(result.stdout, r"^atomsk-shell (\d+\.\d+\.\d+\S*|[0-9a-f]{7,}\S*)\n$")
         self.assertNotIn("unknown", result.stdout)
 
     def test_version_flag_reports_unknown_outside_a_checkout_or_package(self):
         empty = Path(self.temporary.name) / "bare"
         (empty / "scripts").mkdir(parents=True)
-        copied = empty / "scripts/hyprism-shell"
-        copied.write_text((ROOT / "scripts/hyprism-shell").read_text(encoding="utf-8"), encoding="utf-8")
+        copied = empty / "scripts/atomsk-shell"
+        copied.write_text((ROOT / "scripts/atomsk-shell").read_text(encoding="utf-8"), encoding="utf-8")
         copied.chmod(0o755)
-        self.environment["HYPRISM_ROOT"] = str(empty)
+        self.environment["ATOMSK_ROOT"] = str(empty)
         result = subprocess.run([str(copied), "--version"], env=self.environment, text=True, capture_output=True, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, "hyprism-shell unknown\n")
+        self.assertEqual(result.stdout, "atomsk-shell unknown\n")
 
     def use_fake_hyprctl(self):
         directory = Path(self.temporary.name) / "hyprctl-bin"
@@ -501,7 +501,7 @@ elif name == "satty":
 import json
 import os
 import sys
-with open(os.environ["HYPRISM_TEST_HYPRCTL_LOG"], "a", encoding="utf-8") as log:
+with open(os.environ["ATOMSK_TEST_HYPRCTL_LOG"], "a", encoding="utf-8") as log:
     log.write(json.dumps(sys.argv[1:]) + "\\n")
 print("ok")
 """, encoding="utf-8")
@@ -510,19 +510,19 @@ print("ok")
 import json
 import os
 import sys
-with open(os.environ["HYPRISM_TEST_HYPRCTL_LOG"] + ".qs", "a", encoding="utf-8") as log:
+with open(os.environ["ATOMSK_TEST_HYPRCTL_LOG"] + ".qs", "a", encoding="utf-8") as log:
     log.write(json.dumps(sys.argv[1:]) + "\\n")
 """, encoding="utf-8")
         (directory / "qs").chmod(0o755)
         log = Path(self.temporary.name) / "hyprctl.log"
-        self.environment["HYPRISM_TEST_HYPRCTL_LOG"] = str(log)
+        self.environment["ATOMSK_TEST_HYPRCTL_LOG"] = str(log)
         self.environment["HYPRLAND_INSTANCE_SIGNATURE"] = "test"
         self.environment["PATH"] = str(directory) + os.pathsep + self.environment["PATH"]
         return log
 
     def test_layout_get_set_toggle_persist_and_generate(self):
         self.use_fake_theme_runtime()
-        generated = Path(self.environment["HYPRISM_CACHE_DIR"]) / "theme/layout.lua"
+        generated = Path(self.environment["ATOMSK_CACHE_DIR"]) / "theme/layout.lua"
         self.assertEqual(self.run_cli("layout", "get").stdout, "dwindle\n")
 
         toggled = self.run_cli("layout", "toggle")
@@ -563,7 +563,7 @@ with open(os.environ["HYPRISM_TEST_HYPRCTL_LOG"] + ".qs", "a", encoding="utf-8")
         self.use_fake_theme_runtime()
         log = self.use_fake_hyprctl()
         osd = Path(str(log) + ".qs")
-        helper = Path(self.environment["HYPRISM_ROOT"]) / "scripts/system/shell-ipc"
+        helper = Path(self.environment["ATOMSK_ROOT"]) / "scripts/system/shell-ipc"
         helper.parent.mkdir(parents=True, exist_ok=True)
         helper.write_text((ROOT / "scripts/system/shell-ipc").read_text(encoding="utf-8"), encoding="utf-8")
         helper.chmod(0o755)
@@ -577,7 +577,7 @@ with open(os.environ["HYPRISM_TEST_HYPRCTL_LOG"] + ".qs", "a", encoding="utf-8")
 
     def test_terminal_opacity_follows_shell_surface_opacity(self):
         self.use_fake_theme_runtime()
-        cache = Path(self.environment["HYPRISM_CACHE_DIR"]) / "theme"
+        cache = Path(self.environment["ATOMSK_CACHE_DIR"]) / "theme"
         for level, expected in ((0, "1.00"), (1, "0.98"), (2, "0.96"), (3, "0.93"), (5, "0.84"), (6, "0.78"), (4, "0.90")):
             with self.subTest(level=level):
                 result = self.run_cli("theme", "surface-opacity", "set", str(level))
@@ -587,8 +587,8 @@ with open(os.environ["HYPRISM_TEST_HYPRCTL_LOG"] + ".qs", "a", encoding="utf-8")
         kitty = (ROOT / "config/kitty/kitty.conf").read_text(encoding="utf-8")
         self.assertNotRegex(kitty, r"(?m)^background_opacity")
         self.assertIn("dynamic_background_opacity yes", kitty)
-        self.assertIn("include ~/.cache/hyprism/theme/kitty-opacity.conf", kitty)
-        self.assertIn("include=~/.cache/hyprism/theme/foot-opacity.ini", (ROOT / "config/foot/foot.ini").read_text(encoding="utf-8"))
+        self.assertIn("include ~/.cache/atomsk/theme/kitty-opacity.conf", kitty)
+        self.assertIn("include=~/.cache/atomsk/theme/foot-opacity.ini", (ROOT / "config/foot/foot.ini").read_text(encoding="utf-8"))
 
     def test_theme_sync_and_reset_apply_persisted_layout(self):
         self.use_fake_theme_runtime()
@@ -652,8 +652,8 @@ with open(os.environ["HYPRISM_TEST_HYPRCTL_LOG"] + ".qs", "a", encoding="utf-8")
     def test_fresh_migration_uses_requested_language(self):
         home = Path(self.temporary.name) / "home"
         self.environment["HOME"] = str(home)
-        self.environment["HYPRISM_PICTURES_DIR"] = str(home / "Imagens")
-        self.environment["HYPRISM_VIDEOS_DIR"] = str(home / "Vídeos")
+        self.environment["ATOMSK_PICTURES_DIR"] = str(home / "Imagens")
+        self.environment["ATOMSK_VIDEOS_DIR"] = str(home / "Vídeos")
         result = self.run_cli("_migrate", "--language", "pt-BR")
         self.assertEqual(result.returncode, 0)
         self.assertEqual(self.read_config()["language"], "pt-BR")
@@ -667,13 +667,13 @@ with open(os.environ["HYPRISM_TEST_HYPRCTL_LOG"] + ".qs", "a", encoding="utf-8")
 
     def test_init_creates_user_state_and_preserves_explicit_values(self):
         home = Path(self.temporary.name) / "home"
-        config = home / ".config/hyprism/user.json"
+        config = home / ".config/atomsk/user.json"
         self.environment.update({
             "HOME": str(home),
             "XDG_CACHE_HOME": str(home / ".cache"),
             "XDG_CONFIG_HOME": str(home / ".config"),
-            "HYPRISM_CONFIG": str(config),
-            "HYPRISM_SKIP_SERVICE_ENABLE": "1",
+            "ATOMSK_CONFIG": str(config),
+            "ATOMSK_SKIP_SERVICE_ENABLE": "1",
         })
         initialized = self.run_cli("init", "--lang", "pt-BR")
         self.assertEqual(initialized.returncode, 0, initialized.stderr)
@@ -705,8 +705,8 @@ with open(os.environ["HYPRISM_TEST_HYPRCTL_LOG"] + ".qs", "a", encoding="utf-8")
             "HOME": str(home),
             "XDG_CACHE_HOME": str(home / ".cache"),
             "XDG_CONFIG_HOME": str(home / ".config"),
-            "HYPRISM_CONFIG": str(home / ".config/hyprism/user.json"),
-            "HYPRISM_SKIP_SERVICE_ENABLE": "1",
+            "ATOMSK_CONFIG": str(home / ".config/atomsk/user.json"),
+            "ATOMSK_SKIP_SERVICE_ENABLE": "1",
         })
         initialized = self.run_cli("init")
         self.assertEqual(initialized.returncode, 0, initialized.stderr)
@@ -755,7 +755,7 @@ with open(os.environ["HYPRISM_TEST_HYPRCTL_LOG"] + ".qs", "a", encoding="utf-8")
 
     def test_screenshot_region_cancellation_is_silent_and_does_not_launch_editor(self):
         log = self.use_fake_screenshot_commands()
-        self.environment["HYPRISM_TEST_SLURP_CANCEL"] = "1"
+        self.environment["ATOMSK_TEST_SLURP_CANCEL"] = "1"
         result = self.run_cli("screenshot", "region")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse((log / "grim.json").exists())
@@ -787,7 +787,7 @@ with open(os.environ["HYPRISM_TEST_HYPRCTL_LOG"] + ".qs", "a", encoding="utf-8")
             script.parent.mkdir(parents=True, exist_ok=True)
             script.write_text("#!/usr/bin/env bash\nprintf '%s\\n' \"$*\"\n", encoding="utf-8")
             script.chmod(0o755)
-        self.environment["HYPRISM_ROOT"] = str(fake_root)
+        self.environment["ATOMSK_ROOT"] = str(fake_root)
         cases = {
             ("wallpaper", "random"): "random\n",
             ("wallpaper", "set", "/tmp/image.png"): "set /tmp/image.png\n",

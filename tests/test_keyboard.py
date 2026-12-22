@@ -9,7 +9,7 @@ from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = ROOT / "scripts/hyprism-shell"
+CLI = ROOT / "scripts/atomsk-shell"
 BACKEND_PATH = ROOT / "scripts/system/keyboard_backend.py"
 SPEC = importlib.util.spec_from_file_location("keyboard_backend", BACKEND_PATH)
 BACKEND = importlib.util.module_from_spec(SPEC)
@@ -99,17 +99,17 @@ class KeyboardCliTests(unittest.TestCase):
             "if sys.argv[1:] == ['devices', '-j']:\n"
             " print(json.dumps({'keyboards': [{'name': 'test-keyboard', 'model': 'Test Keyboard', 'layout': 'br', 'variant': '', 'active_keymap': 'Portuguese (Brazil)', 'main': True}]}))\n"
             "else:\n"
-            " open(os.environ['HYPRISM_TEST_LOG'], 'a').write(' '.join(sys.argv[1:]) + '\\n')\n"
+            " open(os.environ['ATOMSK_TEST_LOG'], 'a').write(' '.join(sys.argv[1:]) + '\\n')\n"
             " print('ok')\n",
             encoding="utf-8",
         )
         self.hyprctl.chmod(0o755)
         self.environment = {
             **os.environ,
-            "HYPRISM_ROOT": str(ROOT),
-            "HYPRISM_CONFIG": str(self.config),
-            "HYPRISM_HYPRCTL": str(self.hyprctl),
-            "HYPRISM_TEST_LOG": str(self.log),
+            "ATOMSK_ROOT": str(ROOT),
+            "ATOMSK_CONFIG": str(self.config),
+            "ATOMSK_HYPRCTL": str(self.hyprctl),
+            "ATOMSK_TEST_LOG": str(self.log),
             "XDG_CACHE_HOME": str(root / "cache"),
         }
 
@@ -124,7 +124,7 @@ class KeyboardCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         config = json.loads(self.config.read_text(encoding="utf-8"))
         self.assertEqual(config["keyboard"]["devices"]["test-keyboard"], {"layout": "us", "variant": "intl"})
-        generated = Path(self.environment["XDG_CACHE_HOME"]) / "hyprism/state/keyboard.lua"
+        generated = Path(self.environment["XDG_CACHE_HOME"]) / "atomsk/state/keyboard.lua"
         self.assertIn('name = "test-keyboard"', generated.read_text(encoding="utf-8"))
         self.assertIn('kb_variant = "intl"', self.log.read_text(encoding="utf-8"))
 

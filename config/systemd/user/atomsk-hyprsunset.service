@@ -1,5 +1,5 @@
 [Unit]
-Description=Hyprism night color temperature
+Description=Atomsk Shell night color temperature
 PartOf=graphical-session.target
 After=graphical-session.target
 

@@ -5,7 +5,7 @@ import QtQuick.Effects
 import QtQuick.VirtualKeyboard
 import QtQuick.VirtualKeyboard.Settings
 import "components"
-import "imports/HyprismPixie"
+import "imports/AtomskPixie"
 
 FocusScope {
     id: root
@@ -83,7 +83,7 @@ FocusScope {
     readonly property color mutedColor: config.mutedColor || "#bdae93"
     readonly property color errorColor: config.errorColor || "#fb4934"
     readonly property color accentForeground: config.accentForegroundColor || backgroundColor
-    readonly property string wallpaperSource: config.background || "file:///var/lib/hyprism/sddm/current-wallpaper.jpg"
+    readonly property string wallpaperSource: config.background || "file:///var/lib/atomsk/sddm/current-wallpaper.jpg"
     readonly property real contentWidth: Math.min(430, width - 70)
     readonly property real cardPadding: 17
     readonly property real cardVerticalPadding: 25
@@ -745,7 +745,7 @@ FocusScope {
     }
 
     Component.onCompleted: {
-        VirtualKeyboardSettings.styleName = "hyprism"
+        VirtualKeyboardSettings.styleName = "atomsk"
         introduced = true
     }
 }

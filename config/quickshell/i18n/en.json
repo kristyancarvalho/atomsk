@@ -338,7 +338,7 @@
     "color": "Color"
   },
   "keyboard": {
-    "setupTitle": "Hyprism Keyboard Setup",
+    "setupTitle": "Atomsk Shell Keyboard Setup",
     "detectedCount": "{count} keyboards detected",
     "builtIn": "Built-in",
     "external": "External",

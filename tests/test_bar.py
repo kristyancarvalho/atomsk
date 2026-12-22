@@ -7,7 +7,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = ROOT / "scripts/hyprism-shell"
+CLI = ROOT / "scripts/atomsk-shell"
 ITEMS = ("workspaces", "media", "clock", "weather", "network", "bluetooth", "battery")
 
 
@@ -18,7 +18,7 @@ class BarConfigurationTests(unittest.TestCase):
         self.config = Path(temporary.name) / "user.json"
         self.cache = Path(temporary.name) / "cache"
         self.write(json.loads((ROOT / "config/user.json").read_text(encoding="utf-8")))
-        self.environment = dict(os.environ, HYPRISM_ROOT=str(ROOT), HYPRISM_CONFIG=str(self.config), HYPRISM_CACHE_DIR=str(self.cache))
+        self.environment = dict(os.environ, ATOMSK_ROOT=str(ROOT), ATOMSK_CONFIG=str(self.config), ATOMSK_CACHE_DIR=str(self.cache))
 
     def write(self, value):
         self.config.write_text(json.dumps(value), encoding="utf-8")

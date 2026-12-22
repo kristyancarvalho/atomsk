@@ -54,10 +54,12 @@ class BrandingTests(unittest.TestCase):
                 self.assertEqual(png_size(BRANDING / name), size)
 
     def test_old_brand_is_gone(self):
+        former = "hypr" + "ism"
         for path in BRANDING.iterdir():
             if path.suffix == ".svg":
-                self.assertNotIn("refracted", path.read_text(encoding="utf-8").lower())
-                self.assertNotIn("hyprism", path.read_text(encoding="utf-8").lower())
+                text = path.read_text(encoding="utf-8").lower()
+                self.assertNotIn("refracted", text)
+                self.assertNotIn(former, text)
 
 
 if __name__ == "__main__":

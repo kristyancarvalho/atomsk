@@ -1,4 +1,4 @@
-local paths = require("hyprism.programs")
+local paths = require("atomsk.programs")
 local mod = paths.modifier
 local scripts = paths.scripts
 local exec = hl.dsp.exec_cmd

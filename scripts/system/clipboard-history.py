@@ -30,7 +30,7 @@ MESSAGES = {
 
 
 def messages():
-    path = Path(os.environ.get("HYPRISM_CONFIG", Path.home() / ".config/hyprism/user.json"))
+    path = Path(os.environ.get("ATOMSK_CONFIG", Path.home() / ".config/atomsk/user.json"))
     try:
         language = json.loads(path.read_text(encoding="utf-8")).get("language", "en")
     except (OSError, ValueError):
@@ -40,7 +40,7 @@ def messages():
 
 def cache_directory():
     cache_home = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
-    directory = cache_home / "hyprism" / "clipboard"
+    directory = cache_home / "atomsk" / "clipboard"
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
     return directory
 

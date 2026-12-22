@@ -16,7 +16,7 @@ const previous = docs[currentIndex - 1];
 const next = docs[currentIndex + 1];
 const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 ---
-<Base title={doc.data.title ?? doc.id} active={doc.id} docsPage description={doc.data.description ?? 'Hyprism documentation.'}>
+<Base title={doc.data.title ?? doc.id} active={doc.id} docsPage description={doc.data.description ?? 'Atomsk Shell documentation.'}>
   <div class="doc-page page-enter">
     <div class="doc-content-column">
       <div class="breadcrumbs"><a href="/"><House size={13} aria-hidden="true" />Home</a><span>/</span><a href="/docs/"><BookOpen size={13} aria-hidden="true" />Documentation</a><span>/</span><span>{doc.data.title ?? doc.id}</span></div>

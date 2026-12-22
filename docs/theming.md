@@ -12,7 +12,7 @@ Wallpaper color and appearance mode are inputs to one coordinated theme pipeline
 
 ```mermaid
 flowchart LR
-    W[Wallpaper] --> E[Hyprism theme generator]
+    W[Wallpaper] --> E[Atomsk Shell theme generator]
     M[Dark or light mode] --> E
     T[Light temperature] --> E
     E --> Q[Quickshell]
@@ -30,18 +30,18 @@ Settings → Theme chooses where the palette comes from. **Wallpaper** is the de
 
 | Theme | Dark | Light |
 | --- | --- | --- |
-| Nord | Nord | Hyprism light variant built from the Nord palette |
+| Nord | Nord | Atomsk Shell light variant built from the Nord palette |
 | Tokyo Night | Storm | Day |
 | Catppuccin | Mocha | Latte |
 | Gruvbox | Dark | Light |
 | Everforest | Dark (medium) | Light (medium) |
 | Rosé Pine | Moon | Dawn |
 | Solarized | Dark | Light |
-| Dracula | Dracula | Hyprism light variant built from the Dracula hues |
+| Dracula | Dracula | Atomsk Shell light variant built from the Dracula hues |
 | One | One Dark | One Light |
 | Kanagawa | Wave | Lotus |
 | Oxocarbon | Dark | Light |
 | Ayu | Mirage | Light |
 | Black & White | Black surfaces, grayscale accents | White surfaces, grayscale accents |
 
-Every output listed above follows the preset, including GTK through Colloid and the Hyprism-Papirus folder icons. White temperature applies to the Wallpaper theme only. Use `hyprism-shell theme palette set NAME` from a terminal.
+Every output listed above follows the preset, including GTK through Colloid and the Atomsk-Papirus folder icons. White temperature applies to the Wallpaper theme only. Use `atomsk-shell theme palette set NAME` from a terminal.

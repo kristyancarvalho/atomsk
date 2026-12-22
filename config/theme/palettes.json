@@ -3,7 +3,7 @@
   "palettes": {
     "nord": {
       "name": "Nord",
-      "source": "https://www.nordtheme.com (MIT); light variant curated by Hyprism from the Nord palette",
+      "source": "https://www.nordtheme.com (MIT); light variant curated by Atomsk Shell from the Nord palette",
       "dark": {
         "background": "#2e3440", "surface": "#3b4252", "surfaceVariant": "#434c5e", "surfaceHigh": "#4c566a",
         "foreground": "#eceff4", "muted": "#d8dee9", "outline": "#616e88",
@@ -115,7 +115,7 @@
     },
     "dracula": {
       "name": "Dracula",
-      "source": "https://github.com/dracula/dracula-theme (MIT): Dracula; light variant curated by Hyprism from the Dracula hues",
+      "source": "https://github.com/dracula/dracula-theme (MIT): Dracula; light variant curated by Atomsk Shell from the Dracula hues",
       "dark": {
         "background": "#282a36", "surface": "#333644", "surfaceVariant": "#44475a", "surfaceHigh": "#4e5674",
         "foreground": "#f8f8f2", "muted": "#bcc2d9", "outline": "#6272a4",
@@ -195,7 +195,7 @@
     },
     "monochrome": {
       "name": "Black & White",
-      "source": "Hyprism",
+      "source": "Atomsk Shell",
       "dark": {
         "background": "#000000", "surface": "#0f0f0f", "surfaceVariant": "#1c1c1c", "surfaceHigh": "#2a2a2a",
         "foreground": "#f5f5f5", "muted": "#a6a6a6", "outline": "#4d4d4d",

@@ -8,12 +8,12 @@ const allMedia = [...gallery.screenshots, ...gallery.videos];
 const categories = [...new Set(allMedia.map((item) => item.category))];
 const categoryIcons = { Desktop: Monitor, Shell: Images, Appearance: Palette, Video: Film };
 ---
-<Base title="Gallery" active="gallery" description="Screenshots and video of Hyprism shell surfaces, widgets, and appearance settings.">
+<Base title="Gallery" active="gallery" description="Screenshots and video of Atomsk Shell shell surfaces, widgets, and appearance settings.">
   <section class="gallery-page page-enter">
     <header class="gallery-heading">
       <p class="eyebrow"><Camera size={15} aria-hidden="true" /> Interface / In use</p>
       <h1>Gallery</h1>
-      <p>Screen captures from the current Hyprism interface, showing the shell, desktop widgets, and appearance settings.</p>
+      <p>Screen captures from the current Atomsk Shell interface, showing the shell, desktop widgets, and appearance settings.</p>
       <div class="gallery-count"><span>{screenshots.length} screenshots</span><span>{gallery.videos.length} video</span><a href="/docs/gallery/">Media notes <ArrowUpRight size={13} aria-hidden="true" /></a></div>
     </header>
     <div class="gallery-toolbar"><span>Browse by area</span><div class="gallery-filter" role="group" aria-label="Filter gallery media">

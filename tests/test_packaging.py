@@ -17,7 +17,7 @@ class PackagingTests(unittest.TestCase):
     def test_installer_invalidates_colloid_when_source_patch_changes(self):
         installer = (ROOT / "install.sh").read_text(encoding="utf-8")
         self.assertIn('colloid_patch_hash=$(sha256sum "$runtime_root/config/matugen/colloid-matugen.patch"', installer)
-        self.assertIn('$(cat "$colloid_theme/.hyprism-patch.sha256" 2>/dev/null || true) != "$colloid_patch_hash"', installer)
+        self.assertIn('$(cat "$colloid_theme/.atomsk-patch.sha256" 2>/dev/null || true) != "$colloid_patch_hash"', installer)
 
     def test_system_install_is_home_independent(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -30,19 +30,20 @@ class PackagingTests(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertTrue((stage / "usr/bin/hyprism-shell").is_file())
-            self.assertTrue(os.access(stage / "usr/bin/hyprism-shell", os.X_OK))
-            self.assertTrue((stage / "usr/bin/hyprism-media-lock-indicator").is_file())
-            self.assertTrue(os.access(stage / "usr/bin/hyprism-media-lock-indicator", os.X_OK))
-            self.assertTrue((stage / "usr/share/hyprism/config/quickshell/shell.qml").is_file())
-            self.assertTrue((stage / "usr/share/hyprism/scripts/system/keyboard_backend.py").is_file())
-            self.assertTrue((stage / "usr/share/hyprism/scripts/system/media-lock-indicator.py").is_file())
-            self.assertTrue((stage / "usr/share/applications/hyprism-keyboard-setup.desktop").is_file())
-            self.assertTrue((stage / "usr/share/applications/hyprism-screenshot.desktop").is_file())
-            self.assertTrue((stage / "usr/share/licenses/hyprism-shell/LICENSE").is_file())
-            self.assertTrue((stage / "usr/share/hyprism/config/quickshell/lockscreen.qml").is_file())
-            self.assertTrue((stage / "usr/share/hyprism/config/lockscreen/widgets.json").is_file())
-            pixie = stage / "usr/share/hyprism/themes/hyprism-pixie"
+            self.assertTrue((stage / "usr/bin/atomsk-shell").is_file())
+            self.assertEqual(os.readlink(stage / "usr/bin" / ("hypr" + "ism-shell")), "atomsk-shell")
+            self.assertTrue(os.access(stage / "usr/bin/atomsk-shell", os.X_OK))
+            self.assertTrue((stage / "usr/bin/atomsk-media-lock-indicator").is_file())
+            self.assertTrue(os.access(stage / "usr/bin/atomsk-media-lock-indicator", os.X_OK))
+            self.assertTrue((stage / "usr/share/atomsk/config/quickshell/shell.qml").is_file())
+            self.assertTrue((stage / "usr/share/atomsk/scripts/system/keyboard_backend.py").is_file())
+            self.assertTrue((stage / "usr/share/atomsk/scripts/system/media-lock-indicator.py").is_file())
+            self.assertTrue((stage / "usr/share/applications/atomsk-keyboard-setup.desktop").is_file())
+            self.assertTrue((stage / "usr/share/applications/atomsk-screenshot.desktop").is_file())
+            self.assertTrue((stage / "usr/share/licenses/atomsk-shell/LICENSE").is_file())
+            self.assertTrue((stage / "usr/share/atomsk/config/quickshell/lockscreen.qml").is_file())
+            self.assertTrue((stage / "usr/share/atomsk/config/lockscreen/widgets.json").is_file())
+            pixie = stage / "usr/share/atomsk/themes/atomsk-pixie"
             self.assertTrue((pixie / "Main.qml").is_file())
             self.assertTrue((pixie / "components/Clock.qml").is_file())
             self.assertTrue((pixie / "components/PowerBar.qml").is_file())
@@ -50,23 +51,23 @@ class PackagingTests(unittest.TestCase):
             self.assertTrue((pixie / "assets/logos/hyprland.svg").is_file())
             self.assertTrue((pixie / "assets/logos/qtile.png").is_file())
             self.assertTrue((pixie / "ORIGIN.md").is_file())
-            self.assertTrue(os.access(stage / "usr/share/hyprism/scripts/system/lockscreen", os.X_OK))
-            pam = stage / "etc/pam.d/hyprism-lock"
+            self.assertTrue(os.access(stage / "usr/share/atomsk/scripts/system/lockscreen", os.X_OK))
+            pam = stage / "etc/pam.d/atomsk-lock"
             self.assertEqual(pam.stat().st_mode & 0o777, 0o644)
             self.assertIn("auth       include      system-auth", pam.read_text(encoding="utf-8"))
             self.assertFalse(any(stage.rglob("__pycache__")))
             self.assertFalse((stage / "home").exists())
 
     def test_lock_pam_service_is_a_protected_backup_file_in_every_package(self):
-        for recipe in ("packaging/aur/hyprism-shell/PKGBUILD.in", "packaging/aur/hyprism-shell-git/PKGBUILD"):
+        for recipe in ("packaging/aur/atomsk-shell/PKGBUILD.in", "packaging/aur/atomsk-shell-git/PKGBUILD"):
             text = (ROOT / recipe).read_text(encoding="utf-8")
-            self.assertIn("backup=('etc/pam.d/hyprism-lock')", text, recipe)
+            self.assertIn("backup=('etc/pam.d/atomsk-lock')", text, recipe)
             self.assertIn("'hyprlock'", text, recipe)
         installer = (ROOT / "install.sh").read_text(encoding="utf-8")
         self.assertIn('if [[ ! -e $lock_pam_service ]]; then', installer)
 
     def test_pixie_sddm_preserves_keyboard_authentication_and_logo_contracts(self):
-        theme = ROOT / "themes/hyprism-pixie"
+        theme = ROOT / "themes/atomsk-pixie"
         main = (theme / "Main.qml").read_text(encoding="utf-8")
         self.assertIn("import QtQuick.VirtualKeyboard", main)
         self.assertIn("InputPanel {", main)
@@ -101,14 +102,14 @@ class PackagingTests(unittest.TestCase):
                 "HOME": str(home),
                 "XDG_CACHE_HOME": str(home / ".cache"),
                 "XDG_CONFIG_HOME": str(home / ".config"),
-                "HYPRISM_ROOT": str(stage / "usr/share/hyprism"),
-                "HYPRISM_CONFIG": str(home / ".config/hyprism/user.json"),
-                "HYPRISM_SKIP_SERVICE_ENABLE": "1",
+                "ATOMSK_ROOT": str(stage / "usr/share/atomsk"),
+                "ATOMSK_CONFIG": str(home / ".config/atomsk/user.json"),
+                "ATOMSK_SKIP_SERVICE_ENABLE": "1",
             }
-            cli = stage / "usr/bin/hyprism-shell"
+            cli = stage / "usr/bin/atomsk-shell"
             initialized = subprocess.run([cli, "init"], env=environment, text=True, capture_output=True, check=False)
             self.assertEqual(initialized.returncode, 0, initialized.stderr)
-            config = json.loads((home / ".config/hyprism/user.json").read_text(encoding="utf-8"))
+            config = json.loads((home / ".config/atomsk/user.json").read_text(encoding="utf-8"))
             self.assertEqual(config["language"], "en")
             keyboard_help = subprocess.run([cli, "keyboard", "--help"], env=environment, text=True, capture_output=True, check=False)
             services_help = subprocess.run([cli, "services", "--help"], env=environment, text=True, capture_output=True, check=False)
@@ -118,12 +119,12 @@ class PackagingTests(unittest.TestCase):
             self.assertIn("add", services_help.stdout)
             self.assertIn("remove", services_help.stdout)
             self.assertTrue((home / ".config/hypr").is_symlink())
-            self.assertTrue((home / ".local/share/applications/hyprism-keyboard-setup.desktop").is_symlink())
-            self.assertTrue((home / ".local/share/applications/hyprism-screenshot.desktop").is_symlink())
+            self.assertTrue((home / ".local/share/applications/atomsk-keyboard-setup.desktop").is_symlink())
+            self.assertTrue((home / ".local/share/applications/atomsk-screenshot.desktop").is_symlink())
 
     def test_aur_channels_share_runtime_dependencies(self):
-        stable = (ROOT / "packaging/aur/hyprism-shell/PKGBUILD.in").read_text(encoding="utf-8")
-        vcs = (ROOT / "packaging/aur/hyprism-shell-git/PKGBUILD").read_text(encoding="utf-8")
+        stable = (ROOT / "packaging/aur/atomsk-shell/PKGBUILD.in").read_text(encoding="utf-8")
+        vcs = (ROOT / "packaging/aur/atomsk-shell-git/PKGBUILD").read_text(encoding="utf-8")
         stable_dependencies = stable[stable.index("depends=("):stable.index("\n)\n", stable.index("depends=("))]
         vcs_dependencies = vcs[vcs.index("depends=("):vcs.index("\n)\n", vcs.index("depends=("))]
         self.assertEqual(stable_dependencies, vcs_dependencies)
@@ -131,9 +132,16 @@ class PackagingTests(unittest.TestCase):
         self.assertIn("archive/refs/tags/v${pkgver}.tar.gz", stable)
         self.assertNotIn("'SKIP'", stable)
         self.assertIn("git+${url}.git#branch=main", vcs)
-        self.assertIn("provides=(\"hyprism-shell=${pkgver}\")", vcs)
-        self.assertIn("conflicts=('hyprism-shell')", vcs)
-        record = "printf '%s\\n' \"$pkgver\" >\"$pkgdir/usr/share/hyprism/VERSION\""
+        self.assertIn("provides=(\"atomsk-shell=${pkgver}\")", vcs)
+        former = "hypr" + "ism"
+        self.assertIn(f"conflicts=('atomsk-shell' '{former}-shell' '{former}-shell-git')", vcs)
+        self.assertIn(f"replaces=('{former}-shell-git')", vcs)
+        self.assertIn(f"conflicts=('{former}-shell' '{former}-shell-git')", stable)
+        self.assertIn(f"replaces=('{former}-shell')", stable)
+        self.assertIn('source=("atomsk-shell-${pkgver}.tar.gz::', stable)
+        self.assertIn('cd "atomsk-shell-${pkgver}"', stable)
+        self.assertIn("  cd atomsk-shell\n", vcs)
+        record = "printf '%s\\n' \"$pkgver\" >\"$pkgdir/usr/share/atomsk/VERSION\""
         self.assertIn(record, stable)
         self.assertIn(record, vcs)
 

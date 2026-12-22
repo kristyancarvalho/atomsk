@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import json, os, pathlib, subprocess, time, urllib.parse, urllib.request
-home = pathlib.Path.home(); cache = pathlib.Path(os.environ.get('HYPRISM_CACHE_DIR', home/'.cache/hyprism'))/'state/weather.json'
-config = pathlib.Path(os.environ.get('HYPRISM_CONFIG', home/'.config/hyprism/user.json'))
+home = pathlib.Path.home(); cache = pathlib.Path(os.environ.get('ATOMSK_CACHE_DIR', home/'.cache/atomsk'))/'state/weather.json'
+config = pathlib.Path(os.environ.get('ATOMSK_CONFIG', home/'.config/atomsk/user.json'))
 try: configuration=json.loads(config.read_text())
 except (OSError, ValueError): configuration={}
 language=configuration.get('language', 'en')

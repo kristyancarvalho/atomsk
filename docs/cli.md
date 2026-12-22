@@ -1,14 +1,14 @@
 ---
 title: Command line
-description: "Use hyprism-shell to manage widgets, themes, keyboard preferences, and desktop actions."
+description: "Use atomsk-shell to manage widgets, themes, keyboard preferences, and desktop actions."
 category: Guides
 order: 6
 icon: terminal
 ---
 
-# hyprism-shell
+# atomsk-shell
 
-`hyprism-shell` is Hyprism's stable user-facing command interface. Query commands print plain values, mutations return a non-zero status for invalid input, and configuration changes are written atomically to `~/.config/hyprism/user.json`.
+`atomsk-shell` is Atomsk Shell's stable user-facing command interface. Query commands print plain values, mutations return a non-zero status for invalid input, and configuration changes are written atomically to `~/.config/atomsk/user.json`.
 
 ## Command index
 
@@ -29,7 +29,7 @@ icon: terminal
 | `theme sync` | Apply the saved compositor appearance to the running Hyprland |
 | `theme reset` | Restore every theme setting to its default |
 | `theme schedule get\|set\|enable\|disable` | Automatic light and dark switching |
-| `--version`, `-V`, `-v` | Print the installed Hyprism version |
+| `--version`, `-V`, `-v` | Print the installed Atomsk Shell version |
 | `settings migrate` | Convert saved preset levels from the four level scale to the current one; runs by itself when needed |
 | `settings reset` | Restore the theme, windows (layout, gaps, borders), animations, bar and desktop widget visibility to their defaults in one step; the Reset to defaults button in Settings runs it |
 | `bar get\|reset` | Print or restore the bar configuration |
@@ -53,84 +53,84 @@ icon: terminal
 | `reload` | Reload the running shell |
 | `open PANEL` | Open `hub`, `launcher`, `clipboard`, `wallpapers`, `network`, `bluetooth`, `power`, `emoji`, or `recording` |
 
-Run `hyprism-shell COMMAND --help` for the exact arguments of any command.
+Run `atomsk-shell COMMAND --help` for the exact arguments of any command.
 
 ## Configuration
 
 Initialize a packaged installation once after installing either AUR package:
 
 ```bash
-hyprism-shell init
-hyprism-shell init --lang pt-BR
+atomsk-shell init
+atomsk-shell init --lang pt-BR
 ```
 
-The command merges system defaults into `~/.config/hyprism/user.json`, keeps explicit user values such as disabled widgets, copies bundled wallpapers only when missing, and leaves unrelated existing paths untouched. It is safe to run again after an update.
+The command merges system defaults into `~/.config/atomsk/user.json`, keeps explicit user values such as disabled widgets, copies bundled wallpapers only when missing, and leaves unrelated existing paths untouched. It is safe to run again after an update.
 
 ```bash
-hyprism-shell language
-hyprism-shell language set en
-hyprism-shell language set pt-BR
+atomsk-shell language
+atomsk-shell language set en
+atomsk-shell language set pt-BR
 
-hyprism-shell keyboard setup
-hyprism-shell keyboard devices
-hyprism-shell keyboard devices --json
-hyprism-shell keyboard devices --all
-hyprism-shell keyboard get
-hyprism-shell keyboard set built-in br-abnt2
-hyprism-shell keyboard set external us-intl
-hyprism-shell keyboard set default system
+atomsk-shell keyboard setup
+atomsk-shell keyboard devices
+atomsk-shell keyboard devices --json
+atomsk-shell keyboard devices --all
+atomsk-shell keyboard get
+atomsk-shell keyboard set built-in br-abnt2
+atomsk-shell keyboard set external us-intl
+atomsk-shell keyboard set default system
 
-hyprism-shell services list
-hyprism-shell services list --json
-hyprism-shell services add bluetooth
-hyprism-shell services add pipewire.service --user
-hyprism-shell services remove bluetooth.service
-hyprism-shell services remove pipewire.service --user
+atomsk-shell services list
+atomsk-shell services list --json
+atomsk-shell services add bluetooth
+atomsk-shell services add pipewire.service --user
+atomsk-shell services remove bluetooth.service
+atomsk-shell services remove pipewire.service --user
 
-hyprism-shell widgets list
-hyprism-shell widgets enable clock
-hyprism-shell widgets disable weather
-hyprism-shell widgets toggle system
-hyprism-shell widgets enable --all
-hyprism-shell widgets disable --all
-hyprism-shell widgets toggle --all
+atomsk-shell widgets list
+atomsk-shell widgets enable clock
+atomsk-shell widgets disable weather
+atomsk-shell widgets toggle system
+atomsk-shell widgets enable --all
+atomsk-shell widgets disable --all
+atomsk-shell widgets toggle --all
 
-hyprism-shell weather location
-hyprism-shell weather location "São Paulo"
+atomsk-shell weather location
+atomsk-shell weather location "São Paulo"
 
-hyprism-shell theme get
-hyprism-shell theme set light
-hyprism-shell theme set dark
-hyprism-shell theme toggle
-hyprism-shell theme palette get
-hyprism-shell theme palette set nord
-hyprism-shell theme palette set wallpaper
-hyprism-shell theme temperature get
-hyprism-shell theme temperature set 0
-hyprism-shell theme temperature set 1
-hyprism-shell theme temperature set 2
-hyprism-shell theme temperature set 6
-hyprism-shell theme surface-opacity set 4
-hyprism-shell theme radius set 3
-hyprism-shell theme blur set 0
-hyprism-shell theme sync
-hyprism-shell theme reset
-hyprism-shell theme schedule set 07:00 18:30
-hyprism-shell theme schedule get
-hyprism-shell theme schedule enable
-hyprism-shell theme schedule disable
+atomsk-shell theme get
+atomsk-shell theme set light
+atomsk-shell theme set dark
+atomsk-shell theme toggle
+atomsk-shell theme palette get
+atomsk-shell theme palette set nord
+atomsk-shell theme palette set wallpaper
+atomsk-shell theme temperature get
+atomsk-shell theme temperature set 0
+atomsk-shell theme temperature set 1
+atomsk-shell theme temperature set 2
+atomsk-shell theme temperature set 6
+atomsk-shell theme surface-opacity set 4
+atomsk-shell theme radius set 3
+atomsk-shell theme blur set 0
+atomsk-shell theme sync
+atomsk-shell theme reset
+atomsk-shell theme schedule set 07:00 18:30
+atomsk-shell theme schedule get
+atomsk-shell theme schedule enable
+atomsk-shell theme schedule disable
 
-hyprism-shell layout get
-hyprism-shell layout set scrolling
-hyprism-shell layout set dwindle
-hyprism-shell layout toggle
+atomsk-shell layout get
+atomsk-shell layout set scrolling
+atomsk-shell layout set dwindle
+atomsk-shell layout toggle
 ```
 
-`keyboard setup` is an arrow-key interface for selecting a detected physical keyboard, previewing a layout live, and saving it only after confirmation. `Esc` restores the previous layout. Composite HID interfaces are grouped, and pointer receivers that expose auxiliary keyboard endpoints are omitted from the setup; `devices --all` includes them for diagnostics. Hyprism preserves detected system behavior by default and does not infer a layout from whether a keyboard is built in or external. Overrides are stored per Hyprland device identifier. Common presets are `system`, `us`, `us-intl`, `br-abnt2`, `pt`, `es`, `de`, and `fr`; any installed layout is available as `xkb:LAYOUT`.
+`keyboard setup` is an arrow-key interface for selecting a detected physical keyboard, previewing a layout live, and saving it only after confirmation. `Esc` restores the previous layout. Composite HID interfaces are grouped, and pointer receivers that expose auxiliary keyboard endpoints are omitted from the setup; `devices --all` includes them for diagnostics. Atomsk Shell preserves detected system behavior by default and does not infer a layout from whether a keyboard is built in or external. Overrides are stored per Hyprland device identifier. Common presets are `system`, `us`, `us-intl`, `br-abnt2`, `pt`, `es`, `de`, and `fr`; any installed layout is available as `xkb:LAYOUT`.
 
 `services list` reports the scope, unit, and current state of everything observed by the Services desktop widget. `add` and `remove` use the system manager by default; pass `--user` for a user unit. A name without a suffix is normalized to `.service`, while explicit unit types such as `.timer` and `.socket` are preserved. Adding validates that the unit exists but does not require it to be active. These commands only configure monitoring and never start, stop, enable, or disable units. Removing every entry leaves an explicit empty list and hides the Services card.
 
-Weather locations are resolved through Open-Meteo's geocoding service. Hyprism stores the resolved display name, coordinates, and timezone, then refreshes the running weather service.
+Weather locations are resolved through Open-Meteo's geocoding service. Atomsk Shell stores the resolved display name, coordinates, and timezone, then refreshes the running weather service.
 
 Desktop widget names are `clock`, `weather`, `media`, `system`, `network`, `storage`, `sensors`, `uptime`, `services`, `tasks`, and `processes`. All-widget operations affect only these desktop widgets.
 
@@ -143,46 +143,46 @@ Temperature levels range from neutral (`0`) to amber (`3`) and affect only light
 ## Shell actions
 
 ```bash
-hyprism-shell open hub
-hyprism-shell open launcher
-hyprism-shell open clipboard
-hyprism-shell open wallpapers
-hyprism-shell open network
-hyprism-shell open bluetooth
-hyprism-shell open power
-hyprism-shell open settings
-hyprism-shell open emoji
-hyprism-shell open recording
+atomsk-shell open hub
+atomsk-shell open launcher
+atomsk-shell open clipboard
+atomsk-shell open wallpapers
+atomsk-shell open network
+atomsk-shell open bluetooth
+atomsk-shell open power
+atomsk-shell open settings
+atomsk-shell open emoji
+atomsk-shell open recording
 
-hyprism-shell wallpaper set IMAGE
-hyprism-shell wallpaper random
-hyprism-shell wallpaper current
-hyprism-shell wallpaper list
+atomsk-shell wallpaper set IMAGE
+atomsk-shell wallpaper random
+atomsk-shell wallpaper current
+atomsk-shell wallpaper list
 
-hyprism-shell screenshot region
-hyprism-shell screenshot window
-hyprism-shell screenshot monitor
-hyprism-shell screenshot full
-hyprism-shell recording
-hyprism-shell color
-hyprism-shell night-mode on
-hyprism-shell night-mode off
-hyprism-shell night-mode toggle
-hyprism-shell lock
-hyprism-shell lock --hyprlock
-hyprism-shell lockscreen lock
-hyprism-shell lockscreen status
-hyprism-shell lockscreen widgets list
-hyprism-shell lockscreen widgets enable system
-hyprism-shell lockscreen widgets disable weather
-hyprism-shell lockscreen widgets enable --all
-hyprism-shell lockscreen widgets reset
-hyprism-shell lockscreen widgets disable --all
-hyprism-shell lockscreen widgets reset
-hyprism-shell reload
+atomsk-shell screenshot region
+atomsk-shell screenshot window
+atomsk-shell screenshot monitor
+atomsk-shell screenshot full
+atomsk-shell recording
+atomsk-shell color
+atomsk-shell night-mode on
+atomsk-shell night-mode off
+atomsk-shell night-mode toggle
+atomsk-shell lock
+atomsk-shell lock --hyprlock
+atomsk-shell lockscreen lock
+atomsk-shell lockscreen status
+atomsk-shell lockscreen widgets list
+atomsk-shell lockscreen widgets enable system
+atomsk-shell lockscreen widgets disable weather
+atomsk-shell lockscreen widgets enable --all
+atomsk-shell lockscreen widgets reset
+atomsk-shell lockscreen widgets disable --all
+atomsk-shell lockscreen widgets reset
+atomsk-shell reload
 ```
 
-The `open` and `recording` commands require a running Quickshell instance. Screenshot modes capture a selected region, active window, focused monitor, or complete desktop with Grim and open the result directly in a floating Satty window. Satty provides drawing, annotations, crop, undo, clipboard copy, direct save, and Save As. Direct save defaults to `paths.screenshots` from `~/.config/hyprism/user.json`; Save As selects a one-time destination, and the next editor starts from the configured default again. No unedited intermediate image is stored. Color-picker commands are interactive. `lock` locks the current session with the Quickshell lock screen (`--hyprlock` selects the legacy fallback), and `reload` reloads only Quickshell.
+The `open` and `recording` commands require a running Quickshell instance. Screenshot modes capture a selected region, active window, focused monitor, or complete desktop with Grim and open the result directly in a floating Satty window. Satty provides drawing, annotations, crop, undo, clipboard copy, direct save, and Save As. Direct save defaults to `paths.screenshots` from `~/.config/atomsk/user.json`; Save As selects a one-time destination, and the next editor starts from the configured default again. No unedited intermediate image is stored. Color-picker commands are interactive. `lock` locks the current session with the Quickshell lock screen (`--hyprlock` selects the legacy fallback), and `reload` reloads only Quickshell.
 
 ## Lock screen
 

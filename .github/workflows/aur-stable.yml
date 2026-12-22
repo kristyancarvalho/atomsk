@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: aur-hyprism-shell
+  group: aur-atomsk-shell
   cancel-in-progress: false
 
 jobs:
@@ -52,4 +52,4 @@ jobs:
         env:
           AUR_PUSH: '1'
           GITHUB_TOKEN: ${{ github.token }}
-        run: runuser -u aurbuilder -- env AUR_PUSH="$AUR_PUSH" GITHUB_TOKEN="$GITHUB_TOKEN" "$GITHUB_WORKSPACE/scripts/aur/publish" stable /home/aurbuilder/hyprism-shell
+        run: runuser -u aurbuilder -- env AUR_PUSH="$AUR_PUSH" GITHUB_TOKEN="$GITHUB_TOKEN" "$GITHUB_WORKSPACE/scripts/aur/publish" stable /home/aurbuilder/atomsk-shell

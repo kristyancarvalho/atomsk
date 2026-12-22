@@ -116,7 +116,7 @@ def render(value):
 
 
 def cache_dir():
-    return Path(os.environ.get("HYPRISM_CACHE_DIR", Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "hyprism"))
+    return Path(os.environ.get("ATOMSK_CACHE_DIR", Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "atomsk"))
 
 
 def generated_path():

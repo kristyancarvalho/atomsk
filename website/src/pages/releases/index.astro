@@ -11,15 +11,15 @@ const markdown = new Marked({ gfm: true, renderer });
 const notes = await Promise.all(releases.map(async (release) => ({ release, html: await markdown.parse(release.body) })));
 const releaseDate = (value: string) => new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(value));
 ---
-<Base title="Release notes" active="releases" description="Published Hyprism release notes and source tags, ordered by their original publication dates.">
+<Base title="Release notes" active="releases" description="Published Atomsk Shell release notes and source tags, ordered by their original publication dates.">
   <section class="release-page">
     <header class="release-intro">
       <p class="eyebrow"><Tag size={15} aria-hidden="true" /> Project archive <span class="intro-rule"></span> {releases.length} releases</p>
       <h1>Release notes</h1>
-      <p>Published changes to Hyprism, in release order. Every release has its own page with the original GitHub release notes and links to its source.</p>
+      <p>Published changes to Atomsk Shell, in release order. Every release has its own page with the original GitHub release notes and links to its source.</p>
       <a class="latest-link" href={`/releases/${latest.tag}/`}><span>Latest release</span><strong>{latest.version}</strong><ArrowRight size={16} aria-hidden="true" /></a>
     </header>
-    <div class="release-timeline" aria-label="Hyprism releases">
+    <div class="release-timeline" aria-label="Atomsk Shell releases">
       {notes.map(({ release, html }, index) => (
         <article id={release.tag} class:list={['release-entry', { 'release-latest': index === 0 }]} data-reveal>
           <div class="release-marker"><span>{String(releases.length - index).padStart(2, '0')}</span></div>

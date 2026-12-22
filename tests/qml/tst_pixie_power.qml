@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../../themes/hyprism-pixie/components"
+import "../../themes/atomsk-pixie/components"
 
 Item {
     id: root

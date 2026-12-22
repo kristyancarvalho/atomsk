@@ -25,7 +25,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     mask: Region { width: 0; height: 0 }
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "hyprism-shadow"
+    WlrLayershell.namespace: "atomsk-shadow"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     SurfaceShadow {

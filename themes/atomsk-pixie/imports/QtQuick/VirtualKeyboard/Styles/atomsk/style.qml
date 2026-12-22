@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.VirtualKeyboard
 import QtQuick.VirtualKeyboard.Styles
-import HyprismPixie
+import AtomskPixie
 
 KeyboardStyle {
     id: currentStyle

@@ -235,7 +235,7 @@ def launch_desktop_entry(desktop_id):
                     raise ValueError(f'target executable not found: {command[0]}')
                 launch = kitty_arguments(command)
             except ValueError as error:
-                print(f'hyprism launcher: {entry["name"]}: {error}', file=sys.stderr)
+                print(f'atomsk launcher: {entry["name"]}: {error}', file=sys.stderr)
                 return 1
         else:
             launch = ['gio', 'launch', entry['path']]
@@ -251,10 +251,10 @@ def launch_desktop_entry(desktop_id):
                 start_new_session=True,
             )
         except OSError as error:
-            print(f'hyprism launcher: {entry["name"]}: process spawning failed: {error}', file=sys.stderr)
+            print(f'atomsk launcher: {entry["name"]}: process spawning failed: {error}', file=sys.stderr)
             return 1
         return 0
-    print(f'hyprism launcher: desktop entry not found: {desktop_id}', file=sys.stderr)
+    print(f'atomsk launcher: desktop entry not found: {desktop_id}', file=sys.stderr)
     return 1
 
 

@@ -16,10 +16,10 @@ import json
 import os
 import sys
 
-players = json.loads(os.environ.get("HYPRISM_TEST_PLAYERS", "[]"))
+players = json.loads(os.environ.get("ATOMSK_TEST_PLAYERS", "[]"))
 arguments = sys.argv[1:]
 if arguments[-1:] == ["status"]:
-    if os.environ.get("HYPRISM_TEST_STATUS_ERROR"):
+    if os.environ.get("ATOMSK_TEST_STATUS_ERROR"):
         raise SystemExit(1)
     template = arguments[arguments.index("--format") + 1]
     for player in players:
@@ -53,8 +53,8 @@ class HyprlockMediaTests(unittest.TestCase):
         environment = {
             **os.environ,
             "PATH": f"{self.bin}:/usr/bin:/bin",
-            "HYPRISM_TEST_PLAYERS": self.fixture.read_text(encoding="utf-8"),
-            "HYPRISM_CACHE_DIR": str(self.directory / "cache"),
+            "ATOMSK_TEST_PLAYERS": self.fixture.read_text(encoding="utf-8"),
+            "ATOMSK_CACHE_DIR": str(self.directory / "cache"),
         }
         environment.update(extra)
         return subprocess.run(
@@ -115,11 +115,11 @@ class HyprlockMediaTests(unittest.TestCase):
         self.assertEqual(paused.stdout, "")
 
     def test_missing_playerctl_and_command_failures_are_silent(self):
-        environment = {**os.environ, "PATH": "", "HYPRISM_TEST_PLAYERS": "[]"}
+        environment = {**os.environ, "PATH": "", "ATOMSK_TEST_PLAYERS": "[]"}
         result = subprocess.run([sys.executable, str(SCRIPT)], env=environment, text=True, capture_output=True, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, "")
-        result = self.run_indicator([], HYPRISM_TEST_STATUS_ERROR="1")
+        result = self.run_indicator([], ATOMSK_TEST_STATUS_ERROR="1")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, "")
 

@@ -8,7 +8,7 @@ Item {
     visible: false
     required property var controller
     property bool refreshPending: false
-    readonly property string eventPath: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/hyprism/state/clipboard-event"
+    readonly property string eventPath: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/atomsk/state/clipboard-event"
     function refresh() {
         if (entries.running) {
             refreshPending = true

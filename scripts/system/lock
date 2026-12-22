@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-root_dir="${HYPRISM_ROOT:-$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../.." && pwd)}"
+root_dir="${ATOMSK_ROOT:-$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../.." && pwd)}"
 case "${1:-}" in
   --hyprlock) shift; exec "$root_dir/scripts/system/lock-hyprlock" "$@" ;;
   "") exec "$root_dir/scripts/system/lockscreen" lock ;;

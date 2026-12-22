@@ -17,7 +17,7 @@ renderer.html = ({ text }) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt
 const html = await new Marked({ gfm: true, renderer }).parse(release.body);
 const releaseDate = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(release.publishedAt));
 ---
-<Base title={release.title} active="releases" description={`Release notes for Hyprism ${release.version}, published ${releaseDate}.`}>
+<Base title={release.title} active="releases" description={`Release notes for Atomsk Shell ${release.version}, published ${releaseDate}.`}>
   <article class="release-page release-single page-enter">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/releases/"><List size={13} aria-hidden="true" />Release notes</a><span>/</span><span>{release.tag}</span></nav>
     <header class="release-intro">

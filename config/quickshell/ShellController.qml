@@ -123,8 +123,8 @@ Item {
         processes: { enabled: true, limit: 3 }
     })
     property var config: ({ paths: { wallpapers: "~/Pictures/Wallpapers", screenshots: "~/Pictures/Screenshots", recordings: "~/Videos/Recordings" }, appearance: { mode: "dark", palette: "wallpaper", whiteTemperature: 0, schedule: { enabled: false, lightStart: "07:00", darkStart: "18:00" } }, hyprland: { layout: "dwindle" }, shell: { primaryMonitor: "", islandWidth: 560, compactHeight: Design.compactBarHeight, topMargin: Design.shellTopMargin, reserveGap: Design.compactBottomGap, surfaceOpacity: .9, cornerRadiusPreset: 3, blurPreset: 4, animationFast: Design.animationFast, animationNormal: Design.animationMorph, widgetLayout: { side: "right", position: "legacy" }, widgets: widgetDefaults } })
-    property string rootDir: Quickshell.env("HYPRISM_ROOT") || Quickshell.shellDir + "/../.."
-    readonly property bool developmentMode: Quickshell.env("HYPRISM_DEVELOPMENT") === "1"
+    property string rootDir: Quickshell.env("ATOMSK_ROOT") || Quickshell.shellDir + "/../.."
+    readonly property bool developmentMode: Quickshell.env("ATOMSK_DEVELOPMENT") === "1"
     readonly property var panelModes: ["launcher", "wallpaper", "clipboard", "control", "network", "bluetooth", "settings", "power", "emoji", "switcher", "recordingSelector"]
 
     ListModel { id: switcherWindowModel }
@@ -182,12 +182,12 @@ Item {
     function setWidgetEnabled(name, enabled) {
         if (widgetNames.indexOf(name) < 0 || widgetEnabled(name) === enabled) return
         updateWidgets([name], enabled)
-        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "widgets", enabled ? "enable" : "disable", name])
+        Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "widgets", enabled ? "enable" : "disable", name])
     }
 
     function setAllWidgets(enabled) {
         updateWidgets(widgetNames, enabled)
-        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "widgets", enabled ? "enable" : "disable", "--all"])
+        Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "widgets", enabled ? "enable" : "disable", "--all"])
     }
 
     function widgetEnabled(name) {
@@ -358,26 +358,26 @@ Item {
     }
 
     function toggleLightTheme() {
-        run([rootDir + "/scripts/hyprism-shell", "theme", "toggle"])
+        run([rootDir + "/scripts/atomsk-shell", "theme", "toggle"])
     }
 
     function setThemeSchedule(lightStart, darkStart, enabled) {
-        run([rootDir + "/scripts/hyprism-shell", "theme", "schedule", "set", lightStart, darkStart, enabled ? "--enable" : "--disable"])
+        run([rootDir + "/scripts/atomsk-shell", "theme", "schedule", "set", lightStart, darkStart, enabled ? "--enable" : "--disable"])
     }
 
     function setWhiteTemperature(level) {
-        run([rootDir + "/scripts/hyprism-shell", "theme", "temperature", "set", String(Math.round(Design.clamp(level, 0, Design.fineLevels - 1)))])
+        run([rootDir + "/scripts/atomsk-shell", "theme", "temperature", "set", String(Math.round(Design.clamp(level, 0, Design.fineLevels - 1)))])
     }
 
     function setThemePalette(palette) {
         if (themePalettes.indexOf(palette) < 0 || palette === themePalette) return
         config = Object.assign({}, config, { appearance: Object.assign({}, config.appearance, { palette: palette }) })
-        run([rootDir + "/scripts/hyprism-shell", "theme", "palette", "set", palette])
+        run([rootDir + "/scripts/atomsk-shell", "theme", "palette", "set", palette])
     }
 
     function setAppearanceMode(mode) {
-        if (mode === "auto") run([rootDir + "/scripts/hyprism-shell", "theme", "schedule", "enable"])
-        else if (mode === "light" || mode === "dark") run([rootDir + "/scripts/hyprism-shell", "theme", "set", mode])
+        if (mode === "auto") run([rootDir + "/scripts/atomsk-shell", "theme", "schedule", "enable"])
+        else if (mode === "light" || mode === "dark") run([rootDir + "/scripts/atomsk-shell", "theme", "set", mode])
     }
 
     function setSurfaceOpacityPreset(index) {
@@ -386,7 +386,7 @@ Item {
         const shell = Object.assign({}, config.shell, { surfaceOpacity: surfaceOpacityPresets[preset] })
         config = Object.assign({}, config, { shell: shell })
         Design.shellSurfaceOpacity = shell.surfaceOpacity
-        run([rootDir + "/scripts/hyprism-shell", "theme", "surface-opacity", "set", String(preset)])
+        run([rootDir + "/scripts/atomsk-shell", "theme", "surface-opacity", "set", String(preset)])
     }
 
     function setCornerRadiusPreset(index) {
@@ -395,7 +395,7 @@ Item {
         const shell = Object.assign({}, config.shell, { cornerRadiusPreset: preset })
         config = Object.assign({}, config, { shell: shell })
         Design.cornerRadiusPreset = preset
-        run([rootDir + "/scripts/hyprism-shell", "theme", "radius", "set", String(preset)])
+        run([rootDir + "/scripts/atomsk-shell", "theme", "radius", "set", String(preset)])
     }
 
     function setBlurPreset(index) {
@@ -403,13 +403,13 @@ Item {
         const preset = Math.round(Design.clamp(index, 0, themePresets.blur.length - 1))
         const shell = Object.assign({}, config.shell, { blurPreset: preset })
         config = Object.assign({}, config, { shell: shell })
-        run([rootDir + "/scripts/hyprism-shell", "theme", "blur", "set", String(preset)])
+        run([rootDir + "/scripts/atomsk-shell", "theme", "blur", "set", String(preset)])
     }
 
     function setNormalLayout(layout) {
         if (normalLayouts.indexOf(layout) < 0) return
         config = Object.assign({}, config, { hyprland: Object.assign({}, config.hyprland, { layout: layout }) })
-        run([rootDir + "/scripts/hyprism-shell", "layout", "set", layout])
+        run([rootDir + "/scripts/atomsk-shell", "layout", "set", layout])
     }
 
     function presetValues(list, key) {
@@ -439,7 +439,7 @@ Item {
     function migratePresets() {
         if (presetMigrationRequested) return
         presetMigrationRequested = true
-        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "settings", "migrate"])
+        Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "settings", "migrate"])
     }
 
     function barFromShell(incomingShell) {
@@ -449,7 +449,7 @@ Item {
     }
 
     function barCommand(parts) {
-        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "bar"].concat(parts))
+        Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "bar"].concat(parts))
     }
 
     function updateBar(change) {
@@ -492,14 +492,14 @@ Item {
         const preset = Design.finePreset(level, -1)
         if (preset < 0 || preset === gapsPreset) return
         config = Object.assign({}, config, { hyprland: Object.assign({}, config.hyprland, { gapsPreset: preset }) })
-        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "gaps", "set", String(preset)])
+        Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "gaps", "set", String(preset)])
     }
 
     function setBorderPreset(level) {
         const preset = Design.finePreset(level, -1)
         if (preset < 0 || preset === borderPreset) return
         config = Object.assign({}, config, { hyprland: Object.assign({}, config.hyprland, { borderPreset: preset }) })
-        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "borders", "set", String(preset)])
+        Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "borders", "set", String(preset)])
     }
 
     function setAnimationPreset(level) {
@@ -507,13 +507,13 @@ Item {
         if (preset < 0 || preset === animationPreset) return
         config = Object.assign({}, config, { shell: Object.assign({}, config.shell, { animationPreset: preset }) })
         syncAnimationScale()
-        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "animations", "speed", "set", String(preset)])
+        Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "animations", "speed", "set", String(preset)])
     }
 
     function setWindowAnimations(enabled) {
         if (enabled === windowAnimations) return
         config = Object.assign({}, config, { hyprland: Object.assign({}, config.hyprland, { windowAnimations: enabled }) })
-        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "animations", "windows", "set", enabled ? "on" : "off"])
+        Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "animations", "windows", "set", enabled ? "on" : "off"])
     }
 
     function setBarThickness(level) {
@@ -537,11 +537,11 @@ Item {
         })
         syncAnimationScale()
         updateWidgets(widgetNames, true)
-        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "settings", "reset"])
+        Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "settings", "reset"])
     }
 
     function powerSaverCommand(action) {
-        Quickshell.execDetached([rootDir + "/scripts/hyprism-shell", "power-saver", action])
+        Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "power-saver", action])
     }
 
     function togglePowerSaver() {
@@ -659,7 +659,7 @@ Item {
             status: Design.safeText(value.status, "running"),
             startedAt: Math.max(0, Design.safeNumber(value.startedAt, Date.now())),
             eta: Math.max(0, Design.safeNumber(value.eta, 0)),
-            source: Design.safeText(value.source, "Hyprism"),
+            source: Design.safeText(value.source, "Atomsk Shell"),
             removeAt: Math.max(0, Design.safeNumber(value.removeAt, 0))
         }
     }

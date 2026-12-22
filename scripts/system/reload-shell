@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-root_dir="${HYPRISM_ROOT:-$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../.." && pwd)}"
+root_dir="${ATOMSK_ROOT:-$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../.." && pwd)}"
 if "$root_dir/scripts/system/shell-ipc" shell reload >/dev/null 2>&1; then
   exit 0
 fi
 config_name="${QS_CONFIG_NAME:-default}"
-config_path="${HYPRISM_QS_PATH:-}"
+config_path="${ATOMSK_QS_PATH:-}"
 selector=(-c "$config_name")
 if [[ -n $config_path ]]; then
   selector=(-p "$config_path")

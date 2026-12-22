@@ -91,7 +91,7 @@ def indicator():
 
 
 def cache_directory():
-    cache = Path(os.environ.get("HYPRISM_CACHE_DIR", Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "hyprism"))
+    cache = Path(os.environ.get("ATOMSK_CACHE_DIR", Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "atomsk"))
     state = cache / "state"
     state.mkdir(parents=True, exist_ok=True, mode=0o700)
     os.chmod(state, 0o700)
@@ -99,7 +99,7 @@ def cache_directory():
 
 
 def write_png(path, image):
-    descriptor, temporary = tempfile.mkstemp(prefix=".hyprism-cover-", suffix=".png", dir=path.parent)
+    descriptor, temporary = tempfile.mkstemp(prefix=".atomsk-cover-", suffix=".png", dir=path.parent)
     os.close(descriptor)
     try:
         image.save(temporary, format="PNG")
@@ -155,7 +155,7 @@ def cover_bytes(url):
         with path.open("rb") as image_file:
             data = image_file.read(MAX_COVER_BYTES + 1)
     elif parsed.scheme == "https" and public_https_url(url):
-        request = Request(url, headers={"User-Agent": "Hyprism/1.0"})
+        request = Request(url, headers={"User-Agent": "Atomsk/1.0"})
         opener = build_opener(HTTPSRedirectHandler())
         with opener.open(request, timeout=2.5) as response:
             if urlsplit(response.geturl()).scheme != "https":
@@ -214,7 +214,7 @@ def media_cover():
 
 
 def write_state(path, state):
-    descriptor, temporary = tempfile.mkstemp(prefix=".hyprism-cover-", suffix=".json", dir=path.parent)
+    descriptor, temporary = tempfile.mkstemp(prefix=".atomsk-cover-", suffix=".json", dir=path.parent)
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
             json.dump(state, handle)

@@ -4,13 +4,13 @@ set -Eeuo pipefail
 mode=${1:-}
 output=${2:-}
 target=${3:-}
-config_file="${HYPRISM_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/hyprism/user.json}"
+config_file="${ATOMSK_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/atomsk/user.json}"
 configured_recordings_dir=$(jq -r '.paths.recordings // empty' "$config_file" 2>/dev/null || true)
 configured_recordings_dir=${configured_recordings_dir/#\~/$HOME}
-recordings_dir="${HYPRISM_RECORDINGS_DIR:-${configured_recordings_dir:-$HOME/Videos/Recordings}}"
-runtime_dir="${HYPRISM_RECORDING_RUNTIME_DIR:-${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}/hyprism-runtime-$UID}/hyprism}"
+recordings_dir="${ATOMSK_RECORDINGS_DIR:-${configured_recordings_dir:-$HOME/Videos/Recordings}}"
+runtime_dir="${ATOMSK_RECORDING_RUNTIME_DIR:-${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}/atomsk-runtime-$UID}/atomsk}"
 lock_file="$runtime_dir/recording.lock"
-log_dir="${XDG_CACHE_HOME:-$HOME/.cache}/hyprism"
+log_dir="${XDG_CACHE_HOME:-$HOME/.cache}/atomsk"
 selector_pid=
 recorder_pid=
 forwarded=0
@@ -32,7 +32,7 @@ mkdir -p "$recordings_dir" || { printf 'Could not create the recordings director
   || { printf 'The recording output path is invalid.\n' >&2; exit 2; }
 
 exec 9>"$lock_file"
-flock -n 9 || { printf 'A Hyprism recording is already in progress.\n' >&2; exit 24; }
+flock -n 9 || { printf 'An Atomsk Shell recording is already in progress.\n' >&2; exit 24; }
 
 arguments=(-f "$output" -c libx264)
 case "$mode" in

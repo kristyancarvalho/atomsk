@@ -1,6 +1,6 @@
-//@ pragma ShellId hyprism
+//@ pragma ShellId atomsk
 //@ pragma DefaultEnv QT_QUICK_BACKEND = software
-//@ pragma IconTheme Hyprism-Papirus
+//@ pragma IconTheme Atomsk-Papirus
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -23,7 +23,7 @@ ShellRoot {
     property string themeError: ""
     property string presetError: ""
     readonly property bool hyprlandAvailable: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
-    readonly property bool developmentMode: Quickshell.env("HYPRISM_DEVELOPMENT") === "1"
+    readonly property bool developmentMode: Quickshell.env("ATOMSK_DEVELOPMENT") === "1"
     property string notificationScreenName: ""
     property var notificationHistory: []
     property int popupOverflowCount: 0
@@ -205,7 +205,7 @@ ShellRoot {
             tracked: true,
             lastGeneration: true,
             expireTimeout: 10000,
-            appName: index % 2 === 0 ? "Hyprism" : I18n.tr("development.testApplication"),
+            appName: index % 2 === 0 ? "Atomsk Shell" : I18n.tr("development.testApplication"),
             appIcon: "",
             desktopEntry: "",
             summary: summary,
@@ -350,7 +350,7 @@ ShellRoot {
         try { applyConfig(configFile.text()) }
         catch (error) {
             const message = String(error)
-            if (message !== configError) console.warn("invalid Hyprism configuration; retaining the last valid state:", message)
+            if (message !== configError) console.warn("invalid Atomsk Shell configuration; retaining the last valid state:", message)
             configError = message
         }
     }
@@ -358,7 +358,7 @@ ShellRoot {
         try { applyTheme(themeFile.text()) }
         catch (error) {
             const message = String(error)
-            if (message !== themeError) console.warn("invalid Hyprism theme; retaining the last valid state:", message)
+            if (message !== themeError) console.warn("invalid Atomsk Shell theme; retaining the last valid state:", message)
             themeError = message
         }
     }
@@ -376,7 +376,7 @@ ShellRoot {
                 reloadConfig()
             }
         } catch (error) {
-            console.warn("invalid Hyprism theme palettes; retaining the last valid state:", String(error))
+            console.warn("invalid Atomsk Shell theme palettes; retaining the last valid state:", String(error))
         }
     }
     function reloadPresets(): void {
@@ -385,7 +385,7 @@ ShellRoot {
         try { applyPresets(source) }
         catch (error) {
             const message = String(error)
-            if (message !== presetError) console.warn("invalid Hyprism theme presets; retaining the last valid state:", message)
+            if (message !== presetError) console.warn("invalid Atomsk Shell theme presets; retaining the last valid state:", message)
             presetError = message
         }
     }
@@ -602,7 +602,7 @@ ShellRoot {
         }
         function mockTask(): void {
             if (!root.developmentMode) return
-            shellController.upsertTask(JSON.stringify({ id: "development", title: I18n.tr("development.preparingTheme"), subtitle: I18n.tr("development.applyingPalette"), progress: 64, status: "running", eta: 45, source: "Hyprism" }))
+            shellController.upsertTask(JSON.stringify({ id: "development", title: I18n.tr("development.preparingTheme"), subtitle: I18n.tr("development.applyingPalette"), progress: 64, status: "running", eta: 45, source: "Atomsk Shell" }))
         }
         function openRecordingSelector(): void {
             if (!root.developmentMode) return
@@ -646,7 +646,7 @@ ShellRoot {
     }
     FileView {
         id: configFile
-        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/hyprism/user.json"
+        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/atomsk/user.json"
         blockLoading: true
         preload: true
         watchChanges: true
@@ -689,7 +689,7 @@ ShellRoot {
     }
     FileView {
         id: dndStateFile
-        path: (Quickshell.env("HYPRISM_CACHE_DIR") || (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/hyprism") + "/state/shell.json"
+        path: (Quickshell.env("ATOMSK_CACHE_DIR") || (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/atomsk") + "/state/shell.json"
         blockLoading: true
         preload: true
         printErrors: false
@@ -708,12 +708,12 @@ ShellRoot {
     Timer { id: themeRetry; interval: 250; onTriggered: themeFile.reload() }
     Timer { id: configReload; interval: 90; onTriggered: root.reloadConfig() }
     Timer { id: themeReload; interval: 90; onTriggered: root.reloadTheme() }
-    Timer { id: themeScheduleReconcile; interval: 120; onTriggered: shellController.run([shellController.rootDir + "/scripts/hyprism-shell", "_theme-reconcile"]) }
+    Timer { id: themeScheduleReconcile; interval: 120; onTriggered: shellController.run([shellController.rootDir + "/scripts/atomsk-shell", "_theme-reconcile"]) }
     Timer {
         id: themeScheduleBoundary
         repeat: false
         onTriggered: {
-            shellController.run([shellController.rootDir + "/scripts/hyprism-shell", "_theme-reconcile"])
+            shellController.run([shellController.rootDir + "/scripts/atomsk-shell", "_theme-reconcile"])
             themeScheduleRearm.restart()
         }
     }
@@ -734,7 +734,7 @@ ShellRoot {
     }
     FileView {
         id: lockStateFile
-        path: Quickshell.env("HYPRISM_LOCK_STATE") || (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/hyprism/lockscreen.state"
+        path: Quickshell.env("ATOMSK_LOCK_STATE") || (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/atomsk/lockscreen.state"
         blockLoading: true
         preload: true
         watchChanges: true

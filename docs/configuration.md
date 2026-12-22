@@ -1,16 +1,16 @@
 ---
 title: Configuration
-description: "Every user.json field with its default, how changes are applied, and the environment variables Hyprism reads."
+description: "Every user.json field with its default, how changes are applied, and the environment variables Atomsk Shell reads."
 category: Guides
 order: 5
 icon: sliders-horizontal
 ---
 
-Every personal preference lives in one JSON file, `~/.config/hyprism/user.json`. `hyprism-shell init` creates it from the defaults in `config/user.json` and later merges new defaults without replacing values you set. The repository installer does the same during `make install` and `make update`.
+Every personal preference lives in one JSON file, `~/.config/atomsk/user.json`. `atomsk-shell init` creates it from the defaults in `config/user.json` and later merges new defaults without replacing values you set. The repository installer does the same during `make install` and `make update`.
 
 ## How changes are applied
 
-`hyprism-shell` validates every change, preserves unrelated values, and replaces the file atomically. The running shell watches the file and applies new preferences without a restart. Commands that also affect Hyprland, such as `layout`, `theme radius`, and `theme blur`, apply the value to the running compositor too, and palette or appearance changes regenerate the theme files. Prefer the CLI for anything it exposes; edit the file by hand only for options it does not cover, such as storage mounts or widget limits.
+`atomsk-shell` validates every change, preserves unrelated values, and replaces the file atomically. The running shell watches the file and applies new preferences without a restart. Commands that also affect Hyprland, such as `layout`, `theme radius`, and `theme blur`, apply the value to the running compositor too, and palette or appearance changes regenerate the theme files. Prefer the CLI for anything it exposes; edit the file by hand only for options it does not cover, such as storage mounts or widget limits.
 
 ## Reference
 
@@ -27,7 +27,7 @@ Every personal preference lives in one JSON file, `~/.config/hyprism/user.json`.
 | `hyprland.borderPreset` | `0` | Window border size, `0..6`: 0, 1, 2, 3, 4, 6 or 8 px; the colors follow the theme |
 | `hyprland.windowAnimations` | `true` | Hyprland window and workspace animations; always off while the power saver is active |
 | `keyboard.default` | `null` | Layout override for all keyboards; `null` keeps the detected system layout |
-| `keyboard.devices` | `{}` | Per-device layout overrides set by `hyprism-shell keyboard set` |
+| `keyboard.devices` | `{}` | Per-device layout overrides set by `atomsk-shell keyboard set` |
 
 ### Appearance
 
@@ -44,7 +44,7 @@ Every personal preference lives in one JSON file, `~/.config/hyprism/user.json`.
 
 See [Theming](theming.md) for how these values reach each application.
 
-The opacity, corner radius, blur, white temperature, gap and border settings use seven levels, and `presetVersion` records which scale the file uses. Files saved with the earlier four level scale are converted by index the first time any `hyprism-shell` command, the shell start script or the installer reads them, so every setting keeps its value. The original is kept once as `user.json.presets-v1.bak` next to the file. The bar sizes and the animation speed keep four levels.
+The opacity, corner radius, blur, white temperature, gap and border settings use seven levels, and `presetVersion` records which scale the file uses. Files saved with the earlier four level scale are converted by index the first time any `atomsk-shell` command, the shell start script or the installer reads them, so every setting keeps its value. The original is kept once as `user.json.presets-v1.bak` next to the file. The bar sizes and the animation speed keep four levels.
 
 ### Shell geometry
 
@@ -61,7 +61,7 @@ The opacity, corner radius, blur, white temperature, gap and border settings use
 
 ### Bar
 
-The bar is configured in Settings → Bar or with `hyprism-shell bar`. All fields live under `shell.bar`:
+The bar is configured in Settings → Bar or with `atomsk-shell bar`. All fields live under `shell.bar`:
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -81,14 +81,14 @@ A left or right bar shows only icons. Hovering it widens it to show the network 
 
 ### Desktop widgets
 
-Each widget has `shell.widgets.<name>.enabled`, which you can change from Settings → Widgets (one toggle per widget and one for all of them) or with `hyprism-shell widgets`. Some accept extra options:
+Each widget has `shell.widgets.<name>.enabled`, which you can change from Settings → Widgets (one toggle per widget and one for all of them) or with `atomsk-shell widgets`. Some accept extra options:
 
 | Widget | Option | Default | Meaning |
 | --- | --- | --- | --- |
 | `network` | `historySamples` | `60` | Points in the traffic graph, 15 to 180 |
 | `network` | `interface` | `"auto"` | Interface to measure, or `auto` |
 | `storage` | `mounts` | `["/", "/home"]` | Mount points to show |
-| `services` | `items` | NetworkManager, Bluetooth, PipeWire | Units to monitor; manage with `hyprism-shell services` |
+| `services` | `items` | NetworkManager, Bluetooth, PipeWire | Units to monitor; manage with `atomsk-shell services` |
 | `services` | `problemOnly` | `false` | Show the card only when a unit is unhealthy |
 | `tasks` | `limit` | `3` | Number of tasks shown |
 | `processes` | `limit` | `3` | Processes per list, 1 to 6 |
@@ -109,7 +109,7 @@ These are independent of the desktop widgets. See [Lock screen](lockscreen.md).
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `weather.enabled` | `true` | Fetch weather at all |
-| `weather.location` | `"São Paulo"` | Display name; set with `hyprism-shell weather location NAME` |
+| `weather.location` | `"São Paulo"` | Display name; set with `atomsk-shell weather location NAME` |
 | `weather.latitude`, `weather.longitude`, `weather.timezone` | São Paulo | Resolved by the CLI through Open-Meteo geocoding |
 | `weather.refreshMinutes` | `30` | Refresh interval |
 
@@ -122,9 +122,9 @@ These are independent of the desktop widgets. See [Lock screen](lockscreen.md).
 | `powerSaver.onEnable` | `[]` | Commands run when the mode turns on |
 | `powerSaver.onDisable` | `[]` | Commands run when the mode turns off |
 
-Toggle it from the Hub, with `Super+Shift+I`, or with `hyprism-shell power-saver on|off|toggle`. A manual choice lasts until the power source changes. With `power-profiles-daemon` installed, the mode also selects the `power-saver` profile and restores the previous one afterwards.
+Toggle it from the Hub, with `Super+Shift+I`, or with `atomsk-shell power-saver on|off|toggle`. A manual choice lasts until the power source changes. With `power-profiles-daemon` installed, the mode also selects the `power-saver` profile and restores the previous one afterwards.
 
-Commands run in order through `sh -c`, only when the mode actually changes, so restarting the shell does not repeat them. Each one has 30 seconds; a failure does not stop the next. Their output goes to `~/.cache/hyprism/state/power-saver.log`. They run as your user, so anything that needs root must be granted to your user beforehand.
+Commands run in order through `sh -c`, only when the mode actually changes, so restarting the shell does not repeat them. Each one has 30 seconds; a failure does not stop the next. Their output goes to `~/.cache/atomsk/state/power-saver.log`. They run as your user, so anything that needs root must be granted to your user beforehand.
 
 ```json
 "powerSaver": {
@@ -139,10 +139,10 @@ These variables are read by the scripts and the shell. They are mostly useful fo
 
 | Variable | Effect |
 | --- | --- |
-| `HYPRISM_ROOT` | Runtime root for scripts, QML, and wallpapers; overrides `~/.local/share/hyprism` and `/usr/share/hyprism` |
-| `HYPRISM_CONFIG` | Path of `user.json` used by the CLI and scripts |
-| `HYPRISM_CACHE_DIR` | Cache folder for wallpaper state and generated theme files |
-| `HYPRISM_WALLPAPER_DIR` | Wallpaper folder, overriding `paths.wallpapers` |
-| `HYPRISM_QS_PATH` | Start Quickshell from this `shell.qml` instead of the named configuration |
+| `ATOMSK_ROOT` | Runtime root for scripts, QML, and wallpapers; overrides `~/.local/share/atomsk` and `/usr/share/atomsk` |
+| `ATOMSK_CONFIG` | Path of `user.json` used by the CLI and scripts |
+| `ATOMSK_CACHE_DIR` | Cache folder for wallpaper state and generated theme files |
+| `ATOMSK_WALLPAPER_DIR` | Wallpaper folder, overriding `paths.wallpapers` |
+| `ATOMSK_QS_PATH` | Start Quickshell from this `shell.qml` instead of the named configuration |
 
-The shell reads `user.json` from `$XDG_CONFIG_HOME/hyprism/`, so when `HYPRISM_CONFIG` points elsewhere, set `XDG_CONFIG_HOME` to match, as the development session does.
+The shell reads `user.json` from `$XDG_CONFIG_HOME/atomsk/`, so when `ATOMSK_CONFIG` points elsewhere, set `XDG_CONFIG_HOME` to match, as the development session does.

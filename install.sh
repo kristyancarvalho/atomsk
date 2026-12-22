@@ -31,7 +31,7 @@ backup_path() {
   local destination=$1 source=${2:-} relative backup
   [[ -e $destination || -L $destination ]] || return 0
   [[ -n $source && -L $destination && $(readlink -f "$destination" 2>/dev/null || true) == $(readlink -f "$source" 2>/dev/null || true) ]] && return 0
-  relative=${destination#"$target_home"/}; backup="$target_home/.local/state/hyprism/backups/$timestamp/$relative"
+  relative=${destination#"$target_home"/}; backup="$target_home/.local/state/atomsk/backups/$timestamp/$relative"
   run install -d -o "$target_user" -g "$target_group" "$(dirname "$backup")"
   run mv "$destination" "$backup"
   printf 'Backup created: %s → %s\n' "$destination" "$backup"
@@ -39,7 +39,7 @@ backup_path() {
 backup_copy() {
   local source=$1 relative backup
   [[ -e $source || -L $source ]] || return 0
-  relative=${source#"$target_home"/}; backup="$target_home/.local/state/hyprism/backups/$timestamp/$relative"
+  relative=${source#"$target_home"/}; backup="$target_home/.local/state/atomsk/backups/$timestamp/$relative"
   run install -d -o "$target_user" -g "$target_group" "$(dirname "$backup")"
   run cp -a "$source" "$backup"
   printf 'Backup created: %s → %s\n' "$source" "$backup"
@@ -90,7 +90,7 @@ hyprlock_animations_current() {
   done
 }
 
-[[ -r /etc/arch-release ]] || { printf 'Hyprism supports Arch Linux only.\n' >&2; exit 1; }
+[[ -r /etc/arch-release ]] || { printf 'Atomsk Shell supports Arch Linux only.\n' >&2; exit 1; }
 command -v pacman >/dev/null || { printf 'pacman is required.\n' >&2; exit 1; }
 [[ -n $target_user ]] || { printf 'Could not determine the user; use --user.\n' >&2; exit 1; }
 passwd_entry=$(getent passwd "$target_user" || true)
@@ -141,21 +141,21 @@ if ((install_packages)); then
   fi
 fi
 
-runtime_root="$target_home/.local/share/hyprism"
-theme_dir="$target_home/.cache/hyprism/theme"
-state_dir="$target_home/.cache/hyprism/state"
+runtime_root="$target_home/.local/share/atomsk"
+theme_dir="$target_home/.cache/atomsk/theme"
+state_dir="$target_home/.cache/atomsk/state"
 quickshell_parent="$target_home/.config/quickshell"
-quickshell_config="$quickshell_parent/hyprism"
+quickshell_config="$quickshell_parent/atomsk"
 quickshell_default="$quickshell_parent/default"
 existing_user_config=
-installed_user_config="$target_home/.config/hyprism/user.json"
+installed_user_config="$target_home/.config/atomsk/user.json"
 if ((dry_run == 0)) && [[ -s $installed_user_config ]]; then
-  existing_user_config="$target_home/.cache/hyprism/.user-config-$timestamp.json"
+  existing_user_config="$target_home/.cache/atomsk/.user-config-$timestamp.json"
   install -d -o "$target_user" -g "$target_group" "$(dirname "$existing_user_config")"
   install -m 0600 -o "$target_user" -g "$target_group" "$installed_user_config" "$existing_user_config"
 fi
 
-run install -d -o "$target_user" -g "$target_group" "$target_home/.config" "$target_home/.cache" "$target_home/.cache/hyprism" "$target_home/.local/bin" "$target_home/.local/share"
+run install -d -o "$target_user" -g "$target_group" "$target_home/.config" "$target_home/.cache" "$target_home/.cache/atomsk" "$target_home/.local/bin" "$target_home/.local/share"
 backup_path "$runtime_root"
 run install -d -o "$target_user" -g "$target_group" "$runtime_root/config" "$runtime_root/scripts"
 run cp -a "$repo_dir/config/." "$runtime_root/config/"
@@ -165,12 +165,12 @@ if ((dry_run == 0)) && installed_version=$(git -c safe.directory='*' -C "$repo_d
 fi
 if ((dry_run == 0)); then
   chown -R "$target_user:$target_group" "$runtime_root"
-  chmod +x "$runtime_root/scripts/hyprism-shell" "$runtime_root/scripts/wallpaper" "$runtime_root"/scripts/theme/*.py "$runtime_root"/scripts/system/*
+  chmod +x "$runtime_root/scripts/atomsk-shell" "$runtime_root/scripts/wallpaper" "$runtime_root"/scripts/theme/*.py "$runtime_root"/scripts/system/*
 fi
 if ((dry_run == 0)); then
   migrate_arguments=(_migrate --language "$install_language")
   [[ -n $existing_user_config ]] && migrate_arguments+=(--existing "$existing_user_config")
-  as_user env HYPRISM_ROOT="$runtime_root" HYPRISM_CONFIG="$runtime_root/config/user.json" HYPRISM_PICTURES_DIR="$pictures_dir" HYPRISM_VIDEOS_DIR="$videos_dir" "$runtime_root/scripts/hyprism-shell" "${migrate_arguments[@]}"
+  as_user env ATOMSK_ROOT="$runtime_root" ATOMSK_CONFIG="$runtime_root/config/user.json" ATOMSK_PICTURES_DIR="$pictures_dir" ATOMSK_VIDEOS_DIR="$videos_dir" "$runtime_root/scripts/atomsk-shell" "${migrate_arguments[@]}"
   [[ -z $existing_user_config ]] || run rm -f "$existing_user_config"
 fi
 wallpaper_dir="$pictures_dir/Wallpapers"
@@ -186,20 +186,20 @@ if ((dry_run == 0)); then
 fi
 run install -d -o "$target_user" -g "$target_group" "$wallpaper_dir" "$screenshot_dir" "$recordings_dir"
 
-sddm_theme_dir="/usr/share/sddm/themes/hyprism-pixie"
-sddm_stage_dir="/usr/share/sddm/themes/.hyprism-pixie-stage-$timestamp"
+sddm_theme_dir="/usr/share/sddm/themes/atomsk-pixie"
+sddm_stage_dir="/usr/share/sddm/themes/.atomsk-pixie-stage-$timestamp"
 sddm_legacy_theme_dir="/usr/share/sddm/themes/hyprism-ksddm"
-sddm_state_dir="/var/lib/hyprism/sddm"
-sddm_dropin="/etc/sddm.conf.d/20-hyprism.conf"
-run install -d -m 0755 /var/lib/hyprism
+sddm_state_dir="/var/lib/atomsk/sddm"
+sddm_dropin="/etc/sddm.conf.d/20-atomsk.conf"
+run install -d -m 0755 /var/lib/atomsk
 run install -d -m 0755 -o "$target_user" -g "$target_group" "$sddm_state_dir"
 run install -d -m 0755 "$sddm_stage_dir" /etc/sddm.conf.d
-run cp -a "$repo_dir/themes/hyprism-pixie/." "$sddm_stage_dir/"
+run cp -a "$repo_dir/themes/atomsk-pixie/." "$sddm_stage_dir/"
 run ln -sfn "$sddm_state_dir/theme.conf" "$sddm_stage_dir/theme.conf"
 
-lock_pam_service="/etc/pam.d/hyprism-lock"
+lock_pam_service="/etc/pam.d/atomsk-lock"
 if [[ ! -e $lock_pam_service ]]; then
-  run install -m 0644 "$repo_dir/config/pam/hyprism-lock" "$lock_pam_service"
+  run install -m 0644 "$repo_dir/config/pam/atomsk-lock" "$lock_pam_service"
 fi
 
 locale -a 2>/dev/null | grep -Eiq '^C\.UTF-?8$|^C\.utf8$|^en_US\.UTF-?8$' \
@@ -214,9 +214,9 @@ if [[ ! -s $font_regular || ! -s $font_medium || ! -s $font_semibold ]]; then
 else
   printf 'Google Sans Flex is already installed.\n'
 fi
-run install -d -m 0755 /usr/local/share/fonts/hyprism
-run install -m 0644 "$font_regular" "$font_medium" "$font_semibold" /usr/local/share/fonts/hyprism/
-if ((dry_run == 0)); then run fc-cache -f /usr/local/share/fonts/hyprism; fi
+run install -d -m 0755 /usr/local/share/fonts/atomsk
+run install -m 0644 "$font_regular" "$font_medium" "$font_semibold" /usr/local/share/fonts/atomsk/
+if ((dry_run == 0)); then run fc-cache -f /usr/local/share/fonts/atomsk; fi
 
 for image in "$repo_dir"/wallpapers/*.{png,jpg,jpeg,webp}; do
   [[ -f $image ]] || continue
@@ -225,7 +225,7 @@ for image in "$repo_dir"/wallpapers/*.{png,jpg,jpeg,webp}; do
 done
 if ! find -P "$wallpaper_dir" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) -print -quit 2>/dev/null | grep -q .; then
   command -v magick >/dev/null || { printf 'ImageMagick is required to create the initial wallpaper.\n' >&2; exit 1; }
-  as_user magick -background none "$repo_dir/wallpapers/abyss.svg" "$wallpaper_dir/hyprism-abyss.png"
+  as_user magick -background none "$repo_dir/wallpapers/abyss.svg" "$wallpaper_dir/atomsk-abyss.png"
 fi
 
 colloid_revision=6c2dc65865628bda9fdc8157a30cd5eda6fd41f9
@@ -235,7 +235,7 @@ if ((dry_run == 0)); then
   appearance_mode=$(as_user jq -r '.appearance.mode // "dark"' "$runtime_root/config/user.json")
 fi
 [[ $appearance_mode == dark || $appearance_mode == light ]] || appearance_mode=dark
-if [[ $appearance_mode == light ]]; then colloid_name=Colloid-Hyprism-Light-Matugen; else colloid_name=Colloid-Hyprism-Dark-Matugen; fi
+if [[ $appearance_mode == light ]]; then colloid_name=Colloid-Atomsk-Light-Matugen; else colloid_name=Colloid-Atomsk-Dark-Matugen; fi
 colloid_theme="$target_home/.local/share/themes/$colloid_name"
 
 if [[ -L $quickshell_parent ]]; then backup_path "$quickshell_parent"; fi
@@ -244,7 +244,7 @@ run install -d -o "$target_user" -g "$target_group" "$quickshell_parent"
 link_path "$runtime_root/config/hypr" "$target_home/.config/hypr"
 link_path "$runtime_root/config/quickshell" "$quickshell_default"
 link_path "$runtime_root/config/quickshell" "$quickshell_config"
-link_path "$runtime_root/config/user.json" "$target_home/.config/hyprism/user.json"
+link_path "$runtime_root/config/user.json" "$target_home/.config/atomsk/user.json"
 link_path "$runtime_root/config/foot/foot.ini" "$target_home/.config/foot/foot.ini"
 link_path "$runtime_root/config/kitty/kitty.conf" "$target_home/.config/kitty/kitty.conf"
 link_path "$theme_dir/fastfetch/config.jsonc" "$target_home/.config/fastfetch/config.jsonc"
@@ -255,8 +255,8 @@ link_path "$theme_dir/gtk-2.0/gtkrc" "$target_home/.gtkrc-2.0"
 link_path "$runtime_root/config/qt5ct/qt5ct.conf" "$target_home/.config/qt5ct/qt5ct.conf"
 link_path "$runtime_root/config/qt6ct/qt6ct.conf" "$target_home/.config/qt6ct/qt6ct.conf"
 link_path "$runtime_root/config/Kvantum/kvantum.kvconfig" "$target_home/.config/Kvantum/kvantum.kvconfig"
-link_path "$runtime_root/config/environment.d/90-hyprism.conf" "$target_home/.config/environment.d/90-hyprism.conf"
-link_path "$runtime_root/config/systemd/user/hyprism-hyprsunset.service" "$target_home/.config/systemd/user/hyprism-hyprsunset.service"
+link_path "$runtime_root/config/environment.d/90-atomsk.conf" "$target_home/.config/environment.d/90-atomsk.conf"
+link_path "$runtime_root/config/systemd/user/atomsk-hyprsunset.service" "$target_home/.config/systemd/user/atomsk-hyprsunset.service"
 if command -v flatpak >/dev/null; then
   as_user flatpak override --user --unset-env=QT_STYLE_OVERRIDE
 fi
@@ -273,31 +273,31 @@ link_path "$runtime_root/config/tmux/tmux.conf" "$target_home/.tmux.conf"
 
 case "$target_shell" in
   zsh)
-    link_path "$runtime_root/config/shell/starship.zsh" "$target_home/.config/hyprism/starship.zsh"
-    ensure_user_line "$target_home/.zshrc" 'source "$HOME/.config/hyprism/starship.zsh"'
+    link_path "$runtime_root/config/shell/starship.zsh" "$target_home/.config/atomsk/starship.zsh"
+    ensure_user_line "$target_home/.zshrc" 'source "$HOME/.config/atomsk/starship.zsh"'
     ;;
   bash)
-    link_path "$runtime_root/config/shell/starship.bash" "$target_home/.config/hyprism/starship.bash"
-    ensure_user_line "$target_home/.bashrc" 'source "$HOME/.config/hyprism/starship.bash"'
+    link_path "$runtime_root/config/shell/starship.bash" "$target_home/.config/atomsk/starship.bash"
+    ensure_user_line "$target_home/.bashrc" 'source "$HOME/.config/atomsk/starship.bash"'
     ;;
   fish)
-    link_path "$runtime_root/config/shell/starship.fish" "$target_home/.config/hyprism/starship.fish"
-    ensure_user_line "$target_home/.config/fish/config.fish" 'source "$HOME/.config/hyprism/starship.fish"'
+    link_path "$runtime_root/config/shell/starship.fish" "$target_home/.config/atomsk/starship.fish"
+    ensure_user_line "$target_home/.config/fish/config.fish" 'source "$HOME/.config/atomsk/starship.fish"'
     ;;
   *) printf 'Shell %s kept without automatic Starship initialization.\n' "$target_shell" ;;
 esac
 
-link_path "$runtime_root/scripts/wallpaper" "$target_home/.local/bin/hyprism-wallpaper"
-link_path "$runtime_root/scripts/system/action" "$target_home/.local/bin/hyprism-action"
-link_path "$runtime_root/scripts/system/reload-shell" "$target_home/.local/bin/hyprism-reload-shell"
-link_path "$runtime_root/scripts/system/start-shell" "$target_home/.local/bin/hyprism-start-shell"
-link_path "$runtime_root/scripts/system/shell-ipc" "$target_home/.local/bin/hyprism-shell-ipc"
-link_path "$runtime_root/scripts/system/lock" "$target_home/.local/bin/hyprism-lock"
-link_path "$runtime_root/scripts/system/lockscreen" "$target_home/.local/bin/hyprism-lockscreen"
-link_path "$runtime_root/scripts/system/media-lock-indicator.py" "$target_home/.local/bin/hyprism-media-lock-indicator"
-link_path "$runtime_root/scripts/hyprism-shell" "$target_home/.local/bin/hyprism-shell"
-link_path "$runtime_root/config/applications/hyprism-keyboard-setup.desktop" "$target_home/.local/share/applications/hyprism-keyboard-setup.desktop"
-link_path "$runtime_root/config/applications/hyprism-screenshot.desktop" "$target_home/.local/share/applications/hyprism-screenshot.desktop"
+link_path "$runtime_root/scripts/wallpaper" "$target_home/.local/bin/atomsk-wallpaper"
+link_path "$runtime_root/scripts/system/action" "$target_home/.local/bin/atomsk-action"
+link_path "$runtime_root/scripts/system/reload-shell" "$target_home/.local/bin/atomsk-reload-shell"
+link_path "$runtime_root/scripts/system/start-shell" "$target_home/.local/bin/atomsk-start-shell"
+link_path "$runtime_root/scripts/system/shell-ipc" "$target_home/.local/bin/atomsk-shell-ipc"
+link_path "$runtime_root/scripts/system/lock" "$target_home/.local/bin/atomsk-lock"
+link_path "$runtime_root/scripts/system/lockscreen" "$target_home/.local/bin/atomsk-lockscreen"
+link_path "$runtime_root/scripts/system/media-lock-indicator.py" "$target_home/.local/bin/atomsk-media-lock-indicator"
+link_path "$runtime_root/scripts/atomsk-shell" "$target_home/.local/bin/atomsk-shell"
+link_path "$runtime_root/config/applications/atomsk-keyboard-setup.desktop" "$target_home/.local/share/applications/atomsk-keyboard-setup.desktop"
+link_path "$runtime_root/config/applications/atomsk-screenshot.desktop" "$target_home/.local/share/applications/atomsk-screenshot.desktop"
 
 run install -d -o "$target_user" -g "$target_group" "$theme_dir" "$state_dir"
 if [[ ! -s $theme_dir/fastfetch/logo-palette.json ]]; then
@@ -310,7 +310,7 @@ if ((dry_run == 0)); then hyprlock_language=$(as_user jq -r '.language // "en"' 
 if hyprlock_animations_current "$theme_dir/hyprlock.conf" "$hyprlock_language"; then hyprlock_animations_stale=0; else hyprlock_animations_stale=1; fi
 sddm_theme_config_current=0
 if grep -qx 'autoColor=false' "$sddm_state_dir/theme.conf" 2>/dev/null \
-  && grep -Fqx 'background=file:///var/lib/hyprism/sddm/current-wallpaper.jpg' "$sddm_state_dir/theme.conf" 2>/dev/null \
+  && grep -Fqx 'background=file:///var/lib/atomsk/sddm/current-wallpaper.jpg' "$sddm_state_dir/theme.conf" 2>/dev/null \
   && grep -q '^accentColor=.' "$sddm_state_dir/theme.conf" 2>/dev/null \
   && grep -q '^accentForegroundColor=.' "$sddm_state_dir/theme.conf" 2>/dev/null \
   && grep -q '^backgroundColor=.' "$sddm_state_dir/theme.conf" 2>/dev/null \
@@ -320,15 +320,15 @@ if grep -qx 'autoColor=false' "$sddm_state_dir/theme.conf" 2>/dev/null \
   && grep -q '^mutedColor=.' "$sddm_state_dir/theme.conf" 2>/dev/null \
   && grep -q '^errorColor=.' "$sddm_state_dir/theme.conf" 2>/dev/null \
   && grep -Eq '^language=(en|pt-BR)$' "$sddm_state_dir/theme.conf" 2>/dev/null; then sddm_theme_config_current=1; fi
-if [[ ! -s $theme_dir/theme.json || ! -s $theme_dir/hyprtoolkit-colors.conf || ! -s $theme_dir/hyprlock-colors.conf || ! -s $theme_dir/hyprlock.conf || ! -s $theme_dir/gtk-3.0/settings.ini || ! -s $theme_dir/gtk-4.0/settings.ini || ! -s $theme_dir/gtk-2.0/gtkrc || $hyprlock_animations_stale -eq 1 || ! -s $theme_dir/colloid/_color-palette-matugen.scss || ! -s $theme_dir/colloid-gtk-4.0/gtk.css || ! -s $colloid_theme/gtk-3.0/gtk.css || $(cat "$colloid_theme/.hyprism-revision" 2>/dev/null || true) != "$colloid_revision" || $(cat "$colloid_theme/.hyprism-patch.sha256" 2>/dev/null || true) != "$colloid_patch_hash" || ! -s $theme_dir/kvantum/Hyprism/Hyprism.kvconfig || ! -s $theme_dir/icons/Hyprism-Papirus/index.theme || ! -s $theme_dir/starship.toml || ! -s $theme_dir/tmux.conf || ! -s $theme_dir/zathura/zathurarc || ! -s $theme_dir/nvim/matugen.lua || ! -s $target_home/.config/nvim/lua/themes/matugen.lua || ! -s $theme_dir/fastfetch/config.jsonc || ! -s $target_home/.config/fastfetch/images/archlinux.png || ! -e $state_dir/lock-wallpaper || ! -s $sddm_state_dir/current-wallpaper.jpg || ! -s $sddm_state_dir/theme.conf || $sddm_theme_config_current -eq 0 ]]; then
+if [[ ! -s $theme_dir/theme.json || ! -s $theme_dir/hyprtoolkit-colors.conf || ! -s $theme_dir/hyprlock-colors.conf || ! -s $theme_dir/hyprlock.conf || ! -s $theme_dir/gtk-3.0/settings.ini || ! -s $theme_dir/gtk-4.0/settings.ini || ! -s $theme_dir/gtk-2.0/gtkrc || $hyprlock_animations_stale -eq 1 || ! -s $theme_dir/colloid/_color-palette-matugen.scss || ! -s $theme_dir/colloid-gtk-4.0/gtk.css || ! -s $colloid_theme/gtk-3.0/gtk.css || $(cat "$colloid_theme/.atomsk-revision" 2>/dev/null || true) != "$colloid_revision" || $(cat "$colloid_theme/.atomsk-patch.sha256" 2>/dev/null || true) != "$colloid_patch_hash" || ! -s $theme_dir/kvantum/Atomsk/Atomsk.kvconfig || ! -s $theme_dir/icons/Atomsk-Papirus/index.theme || ! -s $theme_dir/starship.toml || ! -s $theme_dir/tmux.conf || ! -s $theme_dir/zathura/zathurarc || ! -s $theme_dir/nvim/matugen.lua || ! -s $target_home/.config/nvim/lua/themes/matugen.lua || ! -s $theme_dir/fastfetch/config.jsonc || ! -s $target_home/.config/fastfetch/images/archlinux.png || ! -e $state_dir/lock-wallpaper || ! -s $sddm_state_dir/current-wallpaper.jpg || ! -s $sddm_state_dir/theme.conf || $sddm_theme_config_current -eq 0 ]]; then
   if [[ $sddm_theme_config_current -eq 0 && -s $theme_dir/theme.json ]]; then
     active_wallpaper=$(as_user jq -r '.wallpaper // empty' "$theme_dir/theme.json")
     [[ -f $active_wallpaper ]] || active_wallpaper="$sddm_state_dir/current-wallpaper.jpg"
-    as_user env HYPRISM_ROOT="$runtime_root" HYPRISM_CACHE_DIR="$target_home/.cache/hyprism" HYPRISM_SDDM_STATE_DIR="$sddm_state_dir" "$runtime_root/scripts/theme/generate-theme.py" "$active_wallpaper"
+    as_user env ATOMSK_ROOT="$runtime_root" ATOMSK_CACHE_DIR="$target_home/.cache/atomsk" ATOMSK_SDDM_STATE_DIR="$sddm_state_dir" "$runtime_root/scripts/theme/generate-theme.py" "$active_wallpaper"
   elif [[ -n ${first_wallpaper:-} ]]; then
-    as_user env HYPRISM_ROOT="$runtime_root" HYPRISM_SDDM_STATE_DIR="$sddm_state_dir" "$runtime_root/scripts/wallpaper" set "$first_wallpaper"
+    as_user env ATOMSK_ROOT="$runtime_root" ATOMSK_SDDM_STATE_DIR="$sddm_state_dir" "$runtime_root/scripts/wallpaper" set "$first_wallpaper"
   else
-    as_user env HYPRISM_CACHE_DIR="$target_home/.cache/hyprism" HYPRISM_SDDM_STATE_DIR="$sddm_state_dir" "$runtime_root/scripts/theme/generate-theme.py"
+    as_user env ATOMSK_CACHE_DIR="$target_home/.cache/atomsk" ATOMSK_SDDM_STATE_DIR="$sddm_state_dir" "$runtime_root/scripts/theme/generate-theme.py"
   fi
 fi
 if [[ ! -s $theme_dir/foot.ini ]]; then
@@ -338,12 +338,12 @@ if [[ ! -e $theme_dir/kitty.conf ]]; then
   run install -m 0644 -o "$target_user" -g "$target_group" /dev/null "$theme_dir/kitty.conf"
 fi
 if [[ ! -s $theme_dir/foot-opacity.ini || ! -s $theme_dir/kitty-opacity.conf ]]; then
-  as_user env HYPRISM_ROOT="$runtime_root" HYPRISM_CACHE_DIR="$target_home/.cache/hyprism" "$runtime_root/scripts/hyprism-shell" theme sync
+  as_user env ATOMSK_ROOT="$runtime_root" ATOMSK_CACHE_DIR="$target_home/.cache/atomsk" "$runtime_root/scripts/atomsk-shell" theme sync
 fi
 
 if ((dry_run == 0)); then
-  [[ -s $sddm_stage_dir/Main.qml && -s $sddm_stage_dir/components/Clock.qml && -s $sddm_stage_dir/components/PowerBar.qml && -s $sddm_stage_dir/components/SessionLogo.qml && -s $sddm_stage_dir/metadata.desktop && -s $sddm_stage_dir/login_screen.png && -s $sddm_stage_dir/assets/fonts/FlexRounded-R.ttf && -s $sddm_stage_dir/assets/fonts/FlexRounded-M.ttf && -s $sddm_stage_dir/assets/fonts/FlexRounded-B.ttf && -s $sddm_stage_dir/assets/fonts/MaterialDesignIcons.ttf && -s $sddm_stage_dir/assets/fonts/GoogleSansFlex-Regular.ttf && -s $sddm_stage_dir/assets/fonts/GoogleSansFlex-Medium.ttf && -s $sddm_stage_dir/assets/fonts/GoogleSansFlex-SemiBold.ttf && -s $sddm_stage_dir/imports/HyprismPixie/qmldir && -s $sddm_stage_dir/imports/HyprismPixie/KeyboardPalette.qml && -s $sddm_stage_dir/imports/QtQuick/VirtualKeyboard/Styles/hyprism/style.qml ]] \
-    || { printf 'The staged Hyprism Pixie theme is incomplete.\n' >&2; exit 1; }
+  [[ -s $sddm_stage_dir/Main.qml && -s $sddm_stage_dir/components/Clock.qml && -s $sddm_stage_dir/components/PowerBar.qml && -s $sddm_stage_dir/components/SessionLogo.qml && -s $sddm_stage_dir/metadata.desktop && -s $sddm_stage_dir/login_screen.png && -s $sddm_stage_dir/assets/fonts/FlexRounded-R.ttf && -s $sddm_stage_dir/assets/fonts/FlexRounded-M.ttf && -s $sddm_stage_dir/assets/fonts/FlexRounded-B.ttf && -s $sddm_stage_dir/assets/fonts/MaterialDesignIcons.ttf && -s $sddm_stage_dir/assets/fonts/GoogleSansFlex-Regular.ttf && -s $sddm_stage_dir/assets/fonts/GoogleSansFlex-Medium.ttf && -s $sddm_stage_dir/assets/fonts/GoogleSansFlex-SemiBold.ttf && -s $sddm_stage_dir/imports/AtomskPixie/qmldir && -s $sddm_stage_dir/imports/AtomskPixie/KeyboardPalette.qml && -s $sddm_stage_dir/imports/QtQuick/VirtualKeyboard/Styles/atomsk/style.qml ]] \
+    || { printf 'The staged Atomsk Shell Pixie theme is incomplete.\n' >&2; exit 1; }
   for logo in hyprland dwm kdeplasma gnome xfce sway i3 qtile awesomewm bspwm cinnamon mate lxde lxqt desktop; do
     [[ -s $sddm_stage_dir/assets/logos/$logo.svg || ( $logo == qtile && -s $sddm_stage_dir/assets/logos/qtile.png ) ]] \
       || { printf 'The staged session logo is missing: %s\n' "$logo" >&2; exit 1; }
@@ -353,23 +353,23 @@ if ((dry_run == 0)); then
   [[ -L $sddm_stage_dir/theme.conf && $(readlink -f "$sddm_stage_dir/theme.conf") == $(readlink -f "$sddm_state_dir/theme.conf") ]] \
     || { printf 'The staged SDDM configuration link is invalid; the active login theme was left unchanged.\n' >&2; exit 1; }
   grep -qx 'autoColor=false' "$sddm_stage_dir/theme.conf" \
-    && grep -Fqx 'background=file:///var/lib/hyprism/sddm/current-wallpaper.jpg' "$sddm_stage_dir/theme.conf" \
+    && grep -Fqx 'background=file:///var/lib/atomsk/sddm/current-wallpaper.jpg' "$sddm_stage_dir/theme.conf" \
     && grep -q '^accentColor=.' "$sddm_stage_dir/theme.conf" \
     && grep -q '^surfaceColor=.' "$sddm_stage_dir/theme.conf" \
     && grep -Eq '^language=(en|pt-BR)$' "$sddm_stage_dir/theme.conf" \
     || { printf 'The staged SDDM theme configuration is incomplete; the active login theme was left unchanged.\n' >&2; exit 1; }
-  sddm_backup_dir="$target_home/.local/state/hyprism/backups/$timestamp/sddm"
+  sddm_backup_dir="$target_home/.local/state/atomsk/backups/$timestamp/sddm"
   run install -d -m 0755 -o "$target_user" -g "$target_group" "$sddm_backup_dir"
-  if [[ -e $sddm_theme_dir ]]; then run mv "$sddm_theme_dir" "$sddm_backup_dir/hyprism-pixie"; fi
+  if [[ -e $sddm_theme_dir ]]; then run mv "$sddm_theme_dir" "$sddm_backup_dir/atomsk-pixie"; fi
   if ! run mv "$sddm_stage_dir" "$sddm_theme_dir"; then
-    if [[ -d $sddm_backup_dir/hyprism-pixie && ! -e $sddm_theme_dir ]]; then run mv "$sddm_backup_dir/hyprism-pixie" "$sddm_theme_dir"; fi
+    if [[ -d $sddm_backup_dir/atomsk-pixie && ! -e $sddm_theme_dir ]]; then run mv "$sddm_backup_dir/atomsk-pixie" "$sddm_theme_dir"; fi
     printf 'The new SDDM theme could not be activated; the previous theme was restored.\n' >&2
     exit 1
   fi
   [[ -L $sddm_theme_dir/theme.conf && $(readlink -f "$sddm_theme_dir/theme.conf") == $(readlink -f "$sddm_state_dir/theme.conf") ]] \
     || { printf 'The staged SDDM configuration link is invalid; the previous theme remains archived.\n' >&2; exit 1; }
-  sddm_dropin_stage="/etc/sddm.conf.d/.20-hyprism.conf-$timestamp"
-  run install -m 0644 "$repo_dir/config/sddm/20-hyprism.conf" "$sddm_dropin_stage"
+  sddm_dropin_stage="/etc/sddm.conf.d/.20-atomsk.conf-$timestamp"
+  run install -m 0644 "$repo_dir/config/sddm/20-atomsk.conf" "$sddm_dropin_stage"
   run mv -f "$sddm_dropin_stage" "$sddm_dropin"
   if [[ -d $sddm_legacy_theme_dir ]]; then run mv "$sddm_legacy_theme_dir" "$sddm_backup_dir/ksddm-hyprism"; fi
 fi
@@ -399,16 +399,16 @@ if [[ -L $target_home/.config/gtk-3.0/gtk.css && $(readlink "$target_home/.confi
 fi
 link_path "$theme_dir/colloid-gtk-4.0/gtk.css" "$target_home/.config/gtk-4.0/gtk.css"
 link_path "$theme_dir/colloid-gtk-4.0/assets" "$target_home/.config/gtk-4.0/assets"
-link_path "$theme_dir/kvantum/Hyprism" "$target_home/.config/Kvantum/Hyprism"
-link_path "$theme_dir/icons/Hyprism-Papirus" "$target_home/.local/share/icons/Hyprism-Papirus"
+link_path "$theme_dir/kvantum/Atomsk" "$target_home/.config/Kvantum/Atomsk"
+link_path "$theme_dir/icons/Atomsk-Papirus" "$target_home/.local/share/icons/Atomsk-Papirus"
 
 if ((dry_run == 0)); then
-  as_user env HYPRISM_CACHE_DIR="$target_home/.cache/hyprism" "$runtime_root/scripts/system/validate-hyprlock" "$target_home/.config/hypr/hyprlock.conf"
+  as_user env ATOMSK_CACHE_DIR="$target_home/.cache/atomsk" "$runtime_root/scripts/system/validate-hyprlock" "$target_home/.config/hypr/hyprlock.conf"
 fi
 
 if ((dry_run == 0)) && command -v gsettings >/dev/null; then
   as_user gsettings set org.gnome.desktop.interface gtk-theme "$colloid_name"
-  as_user gsettings set org.gnome.desktop.interface icon-theme Hyprism-Papirus
+  as_user gsettings set org.gnome.desktop.interface icon-theme Atomsk-Papirus
   as_user gsettings set org.gnome.desktop.interface color-scheme "prefer-$appearance_mode"
 fi
 
@@ -454,16 +454,16 @@ if ((dry_run == 0)); then
   verify_link "$runtime_root/config/hypr" "$target_home/.config/hypr"
   verify_link "$runtime_root/config/quickshell" "$quickshell_default"
   verify_link "$runtime_root/config/quickshell" "$quickshell_config"
-  verify_link "$runtime_root/scripts/hyprism-shell" "$target_home/.local/bin/hyprism-shell"
+  verify_link "$runtime_root/scripts/atomsk-shell" "$target_home/.local/bin/atomsk-shell"
   verify_link "$theme_dir/fastfetch/config.jsonc" "$target_home/.config/fastfetch/config.jsonc"
   verify_link "$theme_dir/gtk-3.0/settings.ini" "$target_home/.config/gtk-3.0/settings.ini"
   verify_link "$theme_dir/gtk-4.0/settings.ini" "$target_home/.config/gtk-4.0/settings.ini"
   verify_link "$theme_dir/gtk-2.0/gtkrc" "$target_home/.gtkrc-2.0"
-  verify_link "$runtime_root/config/applications/hyprism-keyboard-setup.desktop" "$target_home/.local/share/applications/hyprism-keyboard-setup.desktop"
-  verify_link "$runtime_root/config/applications/hyprism-screenshot.desktop" "$target_home/.local/share/applications/hyprism-screenshot.desktop"
+  verify_link "$runtime_root/config/applications/atomsk-keyboard-setup.desktop" "$target_home/.local/share/applications/atomsk-keyboard-setup.desktop"
+  verify_link "$runtime_root/config/applications/atomsk-screenshot.desktop" "$target_home/.local/share/applications/atomsk-screenshot.desktop"
   verify_link "$runtime_root/config/fastfetch/images/archlinux.svg" "$target_home/.config/fastfetch/images/archlinux-source.svg"
   verify_link "$runtime_root/config/tmux/tmux.conf" "$target_home/.tmux.conf"
-  verify_link "$runtime_root/config/systemd/user/hyprism-hyprsunset.service" "$target_home/.config/systemd/user/hyprism-hyprsunset.service"
+  verify_link "$runtime_root/config/systemd/user/atomsk-hyprsunset.service" "$target_home/.config/systemd/user/atomsk-hyprsunset.service"
   [[ -f $target_home/.config/hypr/hyprland.lua ]] \
     || { printf 'The Hyprland Lua entry point was not installed.\n' >&2; exit 1; }
   [[ ! -e $target_home/.config/hypr/hyprland.conf ]] \
@@ -478,11 +478,11 @@ if ((dry_run == 0)); then
     || { printf 'TPM or its declared plugins were not installed.\n' >&2; exit 1; }
   [[ -s $target_home/.config/fastfetch/config.jsonc && -s $target_home/.config/fastfetch/images/archlinux.png && -s $target_home/.config/fastfetch/images/archlinux-source.svg ]] \
     || { printf 'The Fastfetch theme preset was not installed.\n' >&2; exit 1; }
-  ! grep -ERqs '{{colors\.|{{hyprism\.' "$target_home/.config/starship.toml" "$target_home/.config/tmux/theme.conf" "$target_home/.config/zathura/zathurarc" "$target_home/.config/nvim/lua/themes/matugen.lua" "$target_home/.config/fastfetch/config.jsonc" \
+  ! grep -ERqs '{{colors\.|{{atomsk\.' "$target_home/.config/starship.toml" "$target_home/.config/tmux/theme.conf" "$target_home/.config/zathura/zathurarc" "$target_home/.config/nvim/lua/themes/matugen.lua" "$target_home/.config/fastfetch/config.jsonc" \
     || { printf 'The development environment contains unresolved Matugen values.\n' >&2; exit 1; }
   [[ -s $colloid_theme/gtk-3.0/gtk.css && -s $colloid_theme/gtk-4.0/gtk.css ]] \
-    || { printf 'The Colloid-Hyprism theme was not installed.\n' >&2; exit 1; }
-  [[ -s $target_home/.config/gtk-4.0/gtk.css && -d $target_home/.config/gtk-4.0/assets && -s $target_home/.config/Kvantum/Hyprism/Hyprism.kvconfig && -s $target_home/.local/share/icons/Hyprism-Papirus/index.theme ]] \
+    || { printf 'The Colloid-Atomsk theme was not installed.\n' >&2; exit 1; }
+  [[ -s $target_home/.config/gtk-4.0/gtk.css && -d $target_home/.config/gtk-4.0/assets && -s $target_home/.config/Kvantum/Atomsk/Atomsk.kvconfig && -s $target_home/.local/share/icons/Atomsk-Papirus/index.theme ]] \
     || { printf 'The dynamic libadwaita or Kvantum themes were not published.\n' >&2; exit 1; }
   [[ -s $font_regular && -s $font_medium && -s $font_semibold ]] \
     || { printf 'The Google Sans Flex font was not installed.\n' >&2; exit 1; }
@@ -502,14 +502,14 @@ if ((dry_run == 0)); then
     || { printf 'The PolicyKit authentication agent was not enabled.\n' >&2; exit 1; }
   grep -qx 'InputMethod=qtvirtualkeyboard' "$sddm_dropin" \
     || { printf 'The SDDM virtual input method was not configured.\n' >&2; exit 1; }
-  grep -Fq 'QML_IMPORT_PATH=/usr/share/sddm/themes/hyprism-pixie/imports' "$sddm_dropin" \
+  grep -Fq 'QML_IMPORT_PATH=/usr/share/sddm/themes/atomsk-pixie/imports' "$sddm_dropin" \
     || { printf 'The SDDM virtual keyboard style path was not configured.\n' >&2; exit 1; }
-  grep -qx 'Current=hyprism-pixie' "$sddm_dropin" \
-    || { printf 'The Hyprism Pixie theme is not active in SDDM.\n' >&2; exit 1; }
+  grep -qx 'Current=atomsk-pixie' "$sddm_dropin" \
+    || { printf 'The Atomsk Shell Pixie theme is not active in SDDM.\n' >&2; exit 1; }
   grep -qx 'autoColor=false' "$sddm_state_dir/theme.conf" \
-    || { printf 'The SDDM theme is not consuming the Hyprism palette.\n' >&2; exit 1; }
-  grep -Fqx 'background=file:///var/lib/hyprism/sddm/current-wallpaper.jpg' "$sddm_state_dir/theme.conf" \
-    || { printf 'The SDDM theme is not using the current Hyprism wallpaper.\n' >&2; exit 1; }
+    || { printf 'The SDDM theme is not consuming the Atomsk Shell palette.\n' >&2; exit 1; }
+  grep -Fqx 'background=file:///var/lib/atomsk/sddm/current-wallpaper.jpg' "$sddm_state_dir/theme.conf" \
+    || { printf 'The SDDM theme is not using the current Atomsk Shell wallpaper.\n' >&2; exit 1; }
   [[ $(stat -c '%U:%G:%a' "$sddm_state_dir") == "$target_user:$target_group:755" ]] \
     || { printf 'The dynamic SDDM state permissions are invalid.\n' >&2; exit 1; }
   [[ $(as_user fc-match --format '%{family}\n' 'Google Sans Flex') == *"Google Sans Flex"* ]] \
@@ -518,9 +518,9 @@ if ((dry_run == 0)); then
     || { printf 'The Nerd Font icon font was not indexed by Fontconfig.\n' >&2; exit 1; }
 fi
 
-legacy_hypr_theme="$target_home/.cache/hyprism/theme/hyprland.conf"
+legacy_hypr_theme="$target_home/.cache/atomsk/theme/hyprland.conf"
 if [[ -f $legacy_hypr_theme ]]; then
-  legacy_backup="$target_home/.local/state/hyprism/backups/$timestamp/.cache/hyprism/theme/hyprland.conf"
+  legacy_backup="$target_home/.local/state/atomsk/backups/$timestamp/.cache/atomsk/theme/hyprland.conf"
   run install -d -o "$target_user" -g "$target_group" "$(dirname "$legacy_backup")"
   run mv "$legacy_hypr_theme" "$legacy_backup"
   printf 'Legacy Hyprland configuration archived at %s\n' "$legacy_backup"
@@ -538,13 +538,13 @@ effective_language=$install_language
 if ((dry_run == 0)) && [[ -s $runtime_root/config/user.json ]]; then
   effective_language=$(as_user jq -r '.language // "en"' "$runtime_root/config/user.json")
 fi
-printf '\nHyprism installed for %s.\n' "$target_user"
+printf '\nAtomsk Shell installed for %s.\n' "$target_user"
 printf 'Language: %s\n' "$effective_language"
-printf 'Configuration: %s/.config/{hypr,quickshell/default,quickshell/hyprism,foot,kitty,gtk-3.0,gtk-4.0,Kvantum,qt5ct,qt6ct}\n' "$target_home"
+printf 'Configuration: %s/.config/{hypr,quickshell/default,quickshell/atomsk,foot,kitty,gtk-3.0,gtk-4.0,Kvantum,qt5ct,qt6ct}\n' "$target_home"
 printf 'Wallpapers: %s\nScreenshots: %s\n' "$wallpaper_dir" "$screenshot_dir"
 printf 'Recordings: %s\nLogin theme: %s\nSDDM wallpaper: %s/current-wallpaper.jpg\n' "$recordings_dir" "$sddm_theme_dir" "$sddm_state_dir"
 printf 'Starship: %s/.config/starship.toml\ntmux: %s/.tmux.conf (TPM at %s/.tmux/plugins)\nNvChad: %s/.config/nvim\n' "$target_home" "$target_home" "$target_home" "$target_home"
 printf 'Fastfetch: %s/.config/fastfetch/config.jsonc\nFastfetch logo: %s/.config/fastfetch/images/archlinux.png\n' "$target_home" "$target_home"
-printf 'Keyboard setup: hyprism-shell keyboard setup\n'
+printf 'Keyboard setup: atomsk-shell keyboard setup\n'
 if ((${#missing[@]})); then printf 'Missing executables: %s\n' "${missing[*]}" >&2; exit 1; else printf 'All essential executables were validated.\n'; fi
 printf 'Log out and select Hyprland to start.\n'

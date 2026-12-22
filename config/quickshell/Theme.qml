@@ -9,7 +9,7 @@ QtObject {
     property var sourceColors: colors
     property var targetColors: colors
     property real transitionProgress: 1
-    property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/hyprism"
+    property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/atomsk"
     property NumberAnimation paletteTransition: NumberAnimation {
         target: theme
         property: "transitionProgress"

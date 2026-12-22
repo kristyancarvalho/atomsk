@@ -6,7 +6,7 @@ from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location("hyprism_monitoring", ROOT / "scripts/system/monitoring-daemon.py")
+SPEC = importlib.util.spec_from_file_location("atomsk_monitoring", ROOT / "scripts/system/monitoring-daemon.py")
 MONITORING = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MONITORING)
 

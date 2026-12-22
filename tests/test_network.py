@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location("hyprism_network", ROOT / "scripts/system/network.py")
+SPEC = importlib.util.spec_from_file_location("atomsk_network", ROOT / "scripts/system/network.py")
 NETWORK = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(NETWORK)
 

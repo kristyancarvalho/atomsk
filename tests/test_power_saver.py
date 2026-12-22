@@ -7,7 +7,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = ROOT / "scripts/hyprism-shell"
+CLI = ROOT / "scripts/atomsk-shell"
 
 
 class PowerSaverTests(unittest.TestCase):
@@ -31,10 +31,10 @@ class PowerSaverTests(unittest.TestCase):
         self.environment = dict(
             os.environ,
             PATH=str(binaries) + os.pathsep + os.environ["PATH"],
-            HYPRISM_ROOT=str(ROOT),
-            HYPRISM_CONFIG=str(self.config),
-            HYPRISM_CACHE_DIR=str(self.cache),
-            HYPRISM_POWER_SUPPLY_DIR=str(self.supplies),
+            ATOMSK_ROOT=str(ROOT),
+            ATOMSK_CONFIG=str(self.config),
+            ATOMSK_CACHE_DIR=str(self.cache),
+            ATOMSK_POWER_SUPPLY_DIR=str(self.supplies),
             HYPRLAND_INSTANCE_SIGNATURE="test",
         )
 

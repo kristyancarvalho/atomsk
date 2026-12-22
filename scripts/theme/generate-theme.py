@@ -15,19 +15,19 @@ from PIL import Image
 
 
 HOME = pathlib.Path.home()
-ROOT = pathlib.Path(os.environ.get("HYPRISM_ROOT", pathlib.Path(__file__).resolve().parents[2]))
-CACHE = pathlib.Path(os.environ.get("HYPRISM_CACHE_DIR", HOME / ".cache/hyprism"))
+ROOT = pathlib.Path(os.environ.get("ATOMSK_ROOT", pathlib.Path(__file__).resolve().parents[2]))
+CACHE = pathlib.Path(os.environ.get("ATOMSK_CACHE_DIR", HOME / ".cache/atomsk"))
 OUT = CACHE / "theme"
 COLLOID_TEMPLATE = ROOT / "config/matugen/templates/colloid-gtk-theme.scss"
 MATUGEN_TEMPLATES = ROOT / "config/matugen/templates"
 HYPRLOCK_BASE = ROOT / "config/hypr/hyprlock.conf"
 KVANTUM_BASES = {
-    "dark": pathlib.Path(os.environ.get("HYPRISM_KVANTUM_BASE_DARK", "/usr/share/Kvantum/KvArcDark")),
-    "light": pathlib.Path(os.environ.get("HYPRISM_KVANTUM_BASE_LIGHT", "/usr/share/Kvantum/KvArc")),
+    "dark": pathlib.Path(os.environ.get("ATOMSK_KVANTUM_BASE_DARK", "/usr/share/Kvantum/KvArcDark")),
+    "light": pathlib.Path(os.environ.get("ATOMSK_KVANTUM_BASE_LIGHT", "/usr/share/Kvantum/KvArc")),
 }
 PALETTES = ROOT / "config/theme/palettes.json"
 PRESETS = ROOT / "config/theme/presets.json"
-PAPIRUS_BASE = pathlib.Path(os.environ.get("HYPRISM_PAPIRUS_BASE", "/usr/share/icons/Papirus"))
+PAPIRUS_BASE = pathlib.Path(os.environ.get("ATOMSK_PAPIRUS_BASE", "/usr/share/icons/Papirus"))
 FALLBACK = {
     "background": "#091015",
     "foreground": "#e0e8ee",
@@ -37,10 +37,10 @@ FALLBACK = {
     "inactive_border": "#304653",
     "error": "#e4777f",
 }
-SDDM_STATE = pathlib.Path(os.environ.get("HYPRISM_SDDM_STATE_DIR", "/var/lib/hyprism/sddm"))
-SDDM_STATE_EXPLICIT = "HYPRISM_SDDM_STATE_DIR" in os.environ
-NVIM_THEME = pathlib.Path(os.environ.get("HYPRISM_NVIM_THEME_PATH", HOME / ".config/nvim/lua/themes/matugen.lua"))
-FASTFETCH_DIR = pathlib.Path(os.environ.get("HYPRISM_FASTFETCH_DIR", pathlib.Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / "fastfetch"))
+SDDM_STATE = pathlib.Path(os.environ.get("ATOMSK_SDDM_STATE_DIR", "/var/lib/atomsk/sddm"))
+SDDM_STATE_EXPLICIT = "ATOMSK_SDDM_STATE_DIR" in os.environ
+NVIM_THEME = pathlib.Path(os.environ.get("ATOMSK_NVIM_THEME_PATH", HOME / ".config/nvim/lua/themes/matugen.lua"))
+FASTFETCH_DIR = pathlib.Path(os.environ.get("ATOMSK_FASTFETCH_DIR", pathlib.Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / "fastfetch"))
 FASTFETCH_LOGO_SOURCE = ROOT / "config/fastfetch/images/archlinux.svg"
 WARM_WHITE = "#fff0d5"
 
@@ -53,7 +53,7 @@ def write(path, value, mode=None):
             return False
     except OSError:
         pass
-    descriptor, temporary = tempfile.mkstemp(prefix=".hyprism-", dir=path.parent)
+    descriptor, temporary = tempfile.mkstemp(prefix=".atomsk-", dir=path.parent)
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
             handle.write(value)
@@ -76,7 +76,7 @@ def publish(path, value, validator=None):
             validator(value)
         return write(path, value)
     except (OSError, ValueError, TypeError) as error:
-        print(f"Hyprism theme: {path.name} preserved after failure ({error})", file=sys.stderr)
+        print(f"Atomsk Shell theme: {path.name} preserved after failure ({error})", file=sys.stderr)
         return False
 
 
@@ -224,7 +224,7 @@ def temperature_strengths():
 
 
 def appearance_module():
-    specification = importlib.util.spec_from_file_location("hyprism_hyprland_appearance", pathlib.Path(__file__).with_name("hyprland_appearance.py"))
+    specification = importlib.util.spec_from_file_location("atomsk_hyprland_appearance", pathlib.Path(__file__).with_name("hyprland_appearance.py"))
     module = importlib.util.module_from_spec(specification)
     specification.loader.exec_module(module)
     return module
@@ -523,7 +523,7 @@ def hyprlock_palette(theme):
 
 def render_hyprlock(theme):
     values = hyprlock_palette(theme)
-    return "".join(f"$hyprism_{name} = rgb({color[1:]})\n" for name, color in values.items())
+    return "".join(f"$atomsk_{name} = rgb({color[1:]})\n" for name, color in values.items())
 
 
 def render_hyprlock_config(theme, language="en"):
@@ -535,7 +535,7 @@ def render_hyprlock_config(theme, language="en"):
     lines = []
     current_block = ""
     for line in HYPRLOCK_BASE.read_text(encoding="utf-8").splitlines():
-        if line.startswith("$hyprism_"):
+        if line.startswith("$atomsk_"):
             continue
         stripped = line.strip()
         if stripped.endswith("{"):
@@ -581,7 +581,7 @@ def publish_sddm(theme, image, language="en"):
             return False
         SDDM_STATE.mkdir(parents=True, exist_ok=True)
     if not SDDM_STATE.is_dir() or not os.access(SDDM_STATE, os.W_OK):
-        print(f"Hyprism theme: SDDM state is not writable at {SDDM_STATE}", file=sys.stderr)
+        print(f"Atomsk Shell theme: SDDM state is not writable at {SDDM_STATE}", file=sys.stderr)
         return False
     wallpaper = SDDM_STATE / "current-wallpaper.jpg"
     temporary_wallpaper = None
@@ -627,7 +627,7 @@ def publish_sddm(theme, image, language="en"):
                 except BaseException:
                     pathlib.Path(restore_wallpaper).unlink(missing_ok=True)
                     raise
-        print(f"Hyprism theme: previous SDDM state preserved after failure ({error})", file=sys.stderr)
+        print(f"Atomsk Shell theme: previous SDDM state preserved after failure ({error})", file=sys.stderr)
         return False
 
 
@@ -752,18 +752,18 @@ def render_matugen_template(name, matugen, theme):
         rgb(value)
         return value
 
-    rendered = render_hyprism_values(pattern.sub(color, template), theme)
+    rendered = render_atomsk_values(pattern.sub(color, template), theme)
     validate_colors(rendered)
     return rendered
 
 
-def render_hyprism_values(template, theme):
-    pattern = re.compile(r"\{\{hyprism\.([A-Za-z0-9_]+)\}\}")
+def render_atomsk_values(template, theme):
+    pattern = re.compile(r"\{\{atomsk\.([A-Za-z0-9_]+)\}\}")
 
     def color(match):
         role = match.group(1)
         if role not in theme:
-            raise ValueError(f"missing Hyprism color: {role}")
+            raise ValueError(f"missing Atomsk Shell color: {role}")
         rgb(theme[role])
         return theme[role]
 
@@ -772,9 +772,9 @@ def render_hyprism_values(template, theme):
     return rendered
 
 
-def render_hyprism_template(name, theme):
+def render_atomsk_template(name, theme):
     template = (MATUGEN_TEMPLATES / name).read_text(encoding="utf-8")
-    return render_hyprism_values(template, theme)
+    return render_atomsk_values(template, theme)
 
 
 def validate_fastfetch(content):
@@ -850,12 +850,12 @@ def publish_fastfetch_logo(theme):
         try:
             write(stamp, signature)
         except OSError as error:
-            print(f"Hyprism theme: Fastfetch color state was not saved ({error})", file=sys.stderr)
+            print(f"Atomsk Shell theme: Fastfetch color state was not saved ({error})", file=sys.stderr)
         return True
     except (OSError, ValueError, subprocess.SubprocessError, ElementTree.ParseError) as error:
         if temporary:
             pathlib.Path(temporary).unlink(missing_ok=True)
-        print(f"Hyprism theme: previous Fastfetch logo preserved after failure ({error})", file=sys.stderr)
+        print(f"Atomsk Shell theme: previous Fastfetch logo preserved after failure ({error})", file=sys.stderr)
         return False
 
 
@@ -872,7 +872,7 @@ def validate_nvchad(content):
 
 def reload_tmux(path):
     executable = shutil.which("tmux")
-    if not executable or os.environ.get("HYPRISM_SKIP_TMUX_RELOAD") == "1":
+    if not executable or os.environ.get("ATOMSK_SKIP_TMUX_RELOAD") == "1":
         return
     try:
         sessions = subprocess.run([executable, "list-sessions"], capture_output=True, text=True, timeout=3, check=False)
@@ -883,12 +883,12 @@ def reload_tmux(path):
             detail = (result.stderr or result.stdout).strip()
             raise ValueError(detail or "tmux rejected the theme")
     except (OSError, subprocess.SubprocessError, ValueError) as error:
-        print(f"Hyprism theme: active tmux theme preserved after failure ({error})", file=sys.stderr)
+        print(f"Atomsk Shell theme: active tmux theme preserved after failure ({error})", file=sys.stderr)
 
 
 def update_colloid(palette_path, mode):
-    if os.environ.get("HYPRISM_SKIP_COLLOID") == "1":
-        print("Hyprism theme: Colloid compilation skipped in this environment")
+    if os.environ.get("ATOMSK_SKIP_COLLOID") == "1":
+        print("Atomsk Shell theme: Colloid compilation skipped in this environment")
         return
     command = [str(ROOT / "scripts/system/install-colloid-theme"), str(palette_path), mode]
     result = subprocess.run(command, capture_output=True, text=True, check=False, timeout=300)
@@ -896,7 +896,7 @@ def update_colloid(palette_path, mode):
         if result.stdout.strip():
             print(result.stdout.strip())
         return
-    print("Hyprism theme: failed to update GTK; previous theme preserved", file=sys.stderr)
+    print("Atomsk Shell theme: failed to update GTK; previous theme preserved", file=sys.stderr)
     details = (result.stderr or result.stdout).strip().splitlines()[-12:]
     for line in details:
         print(f"  {line}", file=sys.stderr)
@@ -949,8 +949,8 @@ def render_papirus_svg(content, theme):
 def papirus_index(directories, mode):
     lines = [
         "[Icon Theme]",
-        "Name=Hyprism-Papirus",
-        "Comment=Papirus folders with Hyprism's dynamic accent",
+        "Name=Atomsk-Papirus",
+        "Comment=Papirus folders with Atomsk Shell's dynamic accent",
         "Inherits=" + ("Papirus-Dark,Papirus,hicolor" if mode == "dark" else "Papirus,hicolor"),
         "Example=folder",
         "Directories=" + ",".join(f"{directory}/places" for directory in directories),
@@ -978,15 +978,15 @@ def papirus_signature(theme):
 def publish_papirus(theme):
     icon_root = OUT / "icons"
     icon_root.mkdir(parents=True, exist_ok=True)
-    stamp = icon_root / ".Hyprism-Papirus.signature"
+    stamp = icon_root / ".Atomsk-Papirus.signature"
     signature = papirus_signature(theme)
-    current = icon_root / "Hyprism-Papirus"
+    current = icon_root / "Atomsk-Papirus"
     try:
         if current.is_dir() and stamp.read_text(encoding="utf-8") == signature:
             return False
     except OSError:
         pass
-    temporary = pathlib.Path(tempfile.mkdtemp(prefix=".Hyprism-Papirus-", dir=icon_root))
+    temporary = pathlib.Path(tempfile.mkdtemp(prefix=".Atomsk-Papirus-", dir=icon_root))
     try:
         directories = set()
         exact_hits = 0
@@ -1003,17 +1003,17 @@ def publish_papirus(theme):
         cache_tool = shutil.which("gtk-update-icon-cache")
         if cache_tool:
             subprocess.run([cache_tool, "-f", "-t", str(temporary)], check=True, capture_output=True, timeout=30)
-        link_candidate = icon_root / f".Hyprism-Papirus-link-{os.getpid()}"
+        link_candidate = icon_root / f".Atomsk-Papirus-link-{os.getpid()}"
         link_candidate.symlink_to(temporary.name)
-        os.replace(link_candidate, icon_root / "Hyprism-Papirus")
-        generations = sorted((path for path in icon_root.glob(".Hyprism-Papirus-*") if path.is_dir()), key=lambda path: path.stat().st_mtime, reverse=True)
+        os.replace(link_candidate, icon_root / "Atomsk-Papirus")
+        generations = sorted((path for path in icon_root.glob(".Atomsk-Papirus-*") if path.is_dir()), key=lambda path: path.stat().st_mtime, reverse=True)
         for previous in generations[2:]:
             shutil.rmtree(previous)
         write(stamp, signature)
         return True
     except (OSError, ValueError, subprocess.SubprocessError, ElementTree.ParseError) as error:
         shutil.rmtree(temporary, ignore_errors=True)
-        print(f"Hyprism theme: Papirus preserved after failure ({error})", file=sys.stderr)
+        print(f"Atomsk Shell theme: Papirus preserved after failure ({error})", file=sys.stderr)
         return False
 
 
@@ -1053,8 +1053,8 @@ def render_kvantum(theme):
     for source, destination in color_map.items():
         svg = re.sub(re.escape(source), destination, svg, flags=re.IGNORECASE)
     replacements = {
-        "author": "Hyprism",
-        "comment": "Dynamic Hyprism theme based on the KvArcDark engine",
+        "author": "Atomsk Shell",
+        "comment": "Dynamic Atomsk Shell theme based on the KvArcDark engine",
         "layout_spacing": "6",
         "layout_margin": "8",
         "animate_states": "true",
@@ -1090,7 +1090,7 @@ def render_kvantum(theme):
         f'BackgroundNormal={theme["background"]}\nForegroundNormal={theme["foreground"]}\nForegroundInactive={theme["mutedForeground"]}\n\n'
         "[Colors:Window]\n"
         f'BackgroundNormal={theme["background"]}\nForegroundNormal={theme["foreground"]}\nForegroundInactive={theme["mutedForeground"]}\n\n'
-        "[General]\nColorScheme=Hyprism\nName=Hyprism\nshadeSortColumn=true\n\n"
+        "[General]\nColorScheme=Atomsk\nName=Atomsk\nshadeSortColumn=true\n\n"
         "[KDE]\ncontrast=4\n"
     )
     return svg, config, colors
@@ -1109,7 +1109,7 @@ def validate_hyprtoolkit(content):
 
 
 def appearance_settings():
-    config = pathlib.Path(os.environ.get("HYPRISM_CONFIG", HOME / ".config/hyprism/user.json"))
+    config = pathlib.Path(os.environ.get("ATOMSK_CONFIG", HOME / ".config/atomsk/user.json"))
     try:
         saved = json.loads(config.read_text(encoding="utf-8"))
         appearance_module().migrate_presets(saved, preset_definitions())
@@ -1131,21 +1131,21 @@ def appearance_settings():
 
 def publish_terminal_opacity():
     try:
-        specification = importlib.util.spec_from_file_location("hyprism_hyprland_appearance", pathlib.Path(__file__).resolve().parent / "hyprland_appearance.py")
+        specification = importlib.util.spec_from_file_location("atomsk_hyprland_appearance", pathlib.Path(__file__).resolve().parent / "hyprland_appearance.py")
         appearance = importlib.util.module_from_spec(specification)
         specification.loader.exec_module(appearance)
-        config = pathlib.Path(os.environ.get("HYPRISM_CONFIG", HOME / ".config/hyprism/user.json"))
+        config = pathlib.Path(os.environ.get("ATOMSK_CONFIG", HOME / ".config/atomsk/user.json"))
         try:
             settings = json.loads(config.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             settings = {}
         appearance.persist_terminals(appearance.values(settings if isinstance(settings, dict) else {}, appearance.presets(ROOT)))
     except (OSError, KeyError, ValueError, AttributeError, json.JSONDecodeError) as error:
-        print(f"Hyprism theme: terminal opacity preserved after failure ({error})", file=sys.stderr)
+        print(f"Atomsk Shell theme: terminal opacity preserved after failure ({error})", file=sys.stderr)
 
 
 def interface_language():
-    config = pathlib.Path(os.environ.get("HYPRISM_CONFIG", HOME / ".config/hyprism/user.json"))
+    config = pathlib.Path(os.environ.get("ATOMSK_CONFIG", HOME / ".config/atomsk/user.json"))
     try:
         language = json.loads(config.read_text(encoding="utf-8")).get("language", "en")
     except (OSError, AttributeError, json.JSONDecodeError):
@@ -1168,21 +1168,21 @@ def fallback_palette(mode):
 
 
 def render_gtk_settings(theme):
-    name = f"Colloid-Hyprism-{'Light' if theme['mode'] == 'light' else 'Dark'}-Matugen"
+    name = f"Colloid-Atomsk-{'Light' if theme['mode'] == 'light' else 'Dark'}-Matugen"
     return (
         "[Settings]\n"
         f"gtk-application-prefer-dark-theme={1 if theme['mode'] == 'dark' else 0}\n"
         f"gtk-theme-name={name}\n"
-        "gtk-icon-theme-name=Hyprism-Papirus\n"
+        "gtk-icon-theme-name=Atomsk-Papirus\n"
         "gtk-font-name=Google Sans Flex 10\n"
     )
 
 
 def render_gtk2_settings(theme):
-    name = f"Colloid-Hyprism-{'Light' if theme['mode'] == 'light' else 'Dark'}-Matugen"
+    name = f"Colloid-Atomsk-{'Light' if theme['mode'] == 'light' else 'Dark'}-Matugen"
     return (
         f'gtk-theme-name="{name}"\n'
-        'gtk-icon-theme-name="Hyprism-Papirus"\n'
+        'gtk-icon-theme-name="Atomsk-Papirus"\n'
         'gtk-font-name="Google Sans Flex 10"\n'
     )
 
@@ -1192,7 +1192,7 @@ def main():
         try:
             refresh_sddm_language(interface_language())
         except OSError as error:
-            print(f"Hyprism theme: SDDM language preserved after failure ({error})", file=sys.stderr)
+            print(f"Atomsk Shell theme: SDDM language preserved after failure ({error})", file=sys.stderr)
             raise SystemExit(1)
         return
     image = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -1206,7 +1206,7 @@ def main():
         try:
             raw, matugen = matugen_palette(image, mode) if image else (fallback_palette(mode), {"fallback": True})
         except (OSError, KeyError, ValueError, json.JSONDecodeError, subprocess.SubprocessError) as error:
-            print(f"Hyprism theme: Matugen failed ({error}); retaining current artifacts", file=sys.stderr)
+            print(f"Atomsk Shell theme: Matugen failed ({error}); retaining current artifacts", file=sys.stderr)
             raise SystemExit(1)
         theme = theme_from(warm_light_palette(raw, white_temperature if mode == "light" else 0), image, mode)
         theme["palette"] = "wallpaper"
@@ -1229,43 +1229,43 @@ def main():
         starship = render_matugen_template("starship.toml", matugen, theme)
         publish(OUT / "starship.toml", starship, validate_starship)
     except (OSError, ValueError, TypeError, tomllib.TOMLDecodeError) as error:
-        print(f"Hyprism theme: Starship preserved after failure ({error})", file=sys.stderr)
+        print(f"Atomsk Shell theme: Starship preserved after failure ({error})", file=sys.stderr)
     try:
         tmux = render_matugen_template("tmux.conf", matugen, theme)
         tmux_path = OUT / "tmux.conf"
         if publish(tmux_path, tmux, validate_colors):
             reload_tmux(tmux_path)
     except (OSError, ValueError, TypeError) as error:
-        print(f"Hyprism theme: tmux preserved after failure ({error})", file=sys.stderr)
+        print(f"Atomsk Shell theme: tmux preserved after failure ({error})", file=sys.stderr)
     try:
         nvchad = render_matugen_template("nvchad.lua", matugen, theme)
         publish(OUT / "nvim/matugen.lua", nvchad, validate_nvchad)
         publish(NVIM_THEME, nvchad, validate_nvchad)
     except (OSError, ValueError, TypeError) as error:
-        print(f"Hyprism theme: NvChad preserved after failure ({error})", file=sys.stderr)
+        print(f"Atomsk Shell theme: NvChad preserved after failure ({error})", file=sys.stderr)
     try:
-        fastfetch = render_hyprism_template("fastfetch.jsonc", theme)
+        fastfetch = render_atomsk_template("fastfetch.jsonc", theme)
         publish(OUT / "fastfetch/config.jsonc", fastfetch, validate_fastfetch)
     except (OSError, ValueError, TypeError, json.JSONDecodeError) as error:
-        print(f"Hyprism theme: previous Fastfetch configuration preserved after failure ({error})", file=sys.stderr)
+        print(f"Atomsk Shell theme: previous Fastfetch configuration preserved after failure ({error})", file=sys.stderr)
     try:
-        zathura = render_hyprism_template("zathurarc", theme)
+        zathura = render_atomsk_template("zathurarc", theme)
         publish(OUT / "zathura/zathurarc", zathura, validate_colors)
     except (OSError, ValueError, TypeError) as error:
-        print(f"Hyprism theme: Zathura preserved after failure ({error})", file=sys.stderr)
+        print(f"Atomsk Shell theme: Zathura preserved after failure ({error})", file=sys.stderr)
     publish_fastfetch_logo(theme)
     try:
         publish_colloid_palette(render_colloid(matugen, theme), mode)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
-        print(f"Hyprism theme: Colloid preserved after failure ({error})", file=sys.stderr)
+        print(f"Atomsk Shell theme: Colloid preserved after failure ({error})", file=sys.stderr)
     publish_papirus(theme)
     try:
         kvantum_svg, kvantum_config, kvantum_colors = render_kvantum(theme)
-        publish(OUT / "kvantum/Hyprism/Hyprism.svg", kvantum_svg, validate_colors)
-        publish(OUT / "kvantum/Hyprism/Hyprism.kvconfig", kvantum_config, validate_colors)
-        publish(OUT / "kvantum/Hyprism/Hyprism.colors", kvantum_colors, validate_colors)
+        publish(OUT / "kvantum/Atomsk/Atomsk.svg", kvantum_svg, validate_colors)
+        publish(OUT / "kvantum/Atomsk/Atomsk.kvconfig", kvantum_config, validate_colors)
+        publish(OUT / "kvantum/Atomsk/Atomsk.colors", kvantum_colors, validate_colors)
     except (OSError, ValueError) as error:
-        print(f"Hyprism theme: Kvantum preserved after failure ({error})", file=sys.stderr)
+        print(f"Atomsk Shell theme: Kvantum preserved after failure ({error})", file=sys.stderr)
 
 
 if __name__ == "__main__":

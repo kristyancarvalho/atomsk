@@ -7,7 +7,7 @@ from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location("hyprism_state_daemon", ROOT / "scripts/system/state-daemon.py")
+SPEC = importlib.util.spec_from_file_location("atomsk_state_daemon", ROOT / "scripts/system/state-daemon.py")
 DAEMON = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(DAEMON)
 
@@ -17,7 +17,7 @@ class BatteryTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.supplies = Path(temporary.name)
-        patcher = mock.patch.dict(os.environ, {"HYPRISM_POWER_SUPPLY_DIR": str(self.supplies)})
+        patcher = mock.patch.dict(os.environ, {"ATOMSK_POWER_SUPPLY_DIR": str(self.supplies)})
         patcher.start()
         self.addCleanup(patcher.stop)
 

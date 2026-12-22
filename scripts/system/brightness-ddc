@@ -2,8 +2,8 @@
 set -Eeuo pipefail
 
 command -v ddcutil >/dev/null 2>&1 || exit 0
-state_dir="${XDG_CACHE_HOME:-$HOME/.cache}/hyprism/state"
-runtime_dir="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}/hyprism-runtime-$UID}/hyprism"
+state_dir="${XDG_CACHE_HOME:-$HOME/.cache}/atomsk/state"
+runtime_dir="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}/atomsk-runtime-$UID}/atomsk"
 state_file="$state_dir/brightness-target"
 lock_file="$runtime_dir/brightness-ddc.lock"
 mkdir -p -m 0700 "$state_dir" "$runtime_dir"

@@ -1,6 +1,6 @@
-//@ pragma ShellId hyprism-lock
+//@ pragma ShellId atomsk-lock
 //@ pragma DefaultEnv QT_QUICK_BACKEND = software
-//@ pragma IconTheme Hyprism-Papirus
+//@ pragma IconTheme Atomsk-Papirus
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -14,8 +14,8 @@ ShellRoot {
     id: root
     settings.watchFiles: false
 
-    readonly property string stateFilePath: Quickshell.env("HYPRISM_LOCK_STATE") || (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/hyprism/lockscreen.state"
-    readonly property string background: Quickshell.env("HYPRISM_LOCK_BACKGROUND") || ""
+    readonly property string stateFilePath: Quickshell.env("ATOMSK_LOCK_STATE") || (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/atomsk/lockscreen.state"
+    readonly property string background: Quickshell.env("ATOMSK_LOCK_BACKGROUND") || ""
     readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"
     readonly property string phase: !lock.locked ? "released" : lock.secure ? "secure" : surfaceCount >= Quickshell.screens.length && surfaceCount > 0 ? "confirming" : "covering"
     property int surfaceCount: 0
@@ -191,7 +191,7 @@ ShellRoot {
 
     FileView {
         id: catalogFile
-        path: (Quickshell.env("HYPRISM_ROOT") || Quickshell.shellDir + "/../..") + "/config/lockscreen/widgets.json"
+        path: (Quickshell.env("ATOMSK_ROOT") || Quickshell.shellDir + "/../..") + "/config/lockscreen/widgets.json"
         blockLoading: true
         preload: true
         printErrors: false
@@ -200,7 +200,7 @@ ShellRoot {
 
     FileView {
         id: presetFile
-        path: (Quickshell.env("HYPRISM_ROOT") || Quickshell.shellDir + "/../..") + "/config/theme/presets.json"
+        path: (Quickshell.env("ATOMSK_ROOT") || Quickshell.shellDir + "/../..") + "/config/theme/presets.json"
         blockLoading: true
         preload: true
         printErrors: false
@@ -209,7 +209,7 @@ ShellRoot {
 
     FileView {
         id: configFile
-        path: root.configHome + "/hyprism/user.json"
+        path: root.configHome + "/atomsk/user.json"
         blockLoading: true
         preload: true
         printErrors: false

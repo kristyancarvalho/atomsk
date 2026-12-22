@@ -6,10 +6,10 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-THEME = ROOT / "themes/hyprism-pixie"
+THEME = ROOT / "themes/atomsk-pixie"
 RUNNER = Path("/usr/lib/qt6/bin/qmltestrunner")
 MAIN = (THEME / "Main.qml").read_text(encoding="utf-8")
-STYLE = (THEME / "imports/QtQuick/VirtualKeyboard/Styles/hyprism/style.qml").read_text(encoding="utf-8")
+STYLE = (THEME / "imports/QtQuick/VirtualKeyboard/Styles/atomsk/style.qml").read_text(encoding="utf-8")
 
 
 def translation_keys(language):
@@ -117,8 +117,8 @@ class SddmThemeTests(unittest.TestCase):
         self.assertIn('feedback.text = root.tr("failed")', MAIN)
         self.assertNotIn("root.feedback", MAIN)
 
-    def test_virtual_keyboard_uses_the_hyprism_style_and_compact_geometry(self):
-        self.assertIn('VirtualKeyboardSettings.styleName = "hyprism"', MAIN)
+    def test_virtual_keyboard_uses_the_atomsk_style_and_compact_geometry(self):
+        self.assertIn('VirtualKeyboardSettings.styleName = "atomsk"', MAIN)
         self.assertIn("InputPanel {", MAIN)
         self.assertIn("keyboardRequested", MAIN)
         self.assertIn("Qt.inputMethod.show()", MAIN)
@@ -136,14 +136,14 @@ class SddmThemeTests(unittest.TestCase):
             self.assertIn(f'property: "{color}"', MAIN)
 
     def test_sddm_configuration_keeps_the_input_method_and_exposes_the_style(self):
-        configuration = (ROOT / "config/sddm/20-hyprism.conf").read_text(encoding="utf-8")
+        configuration = (ROOT / "config/sddm/20-atomsk.conf").read_text(encoding="utf-8")
         self.assertIn("InputMethod=qtvirtualkeyboard", configuration)
         environment = re.search(r"^GreeterEnvironment=(.*)$", configuration, re.MULTILINE).group(1).split(",")
         self.assertIn("QT_IM_MODULE=qtvirtualkeyboard", environment)
-        self.assertIn("QT_VIRTUALKEYBOARD_STYLE=hyprism", environment)
-        self.assertIn("QML_IMPORT_PATH=/usr/share/sddm/themes/hyprism-pixie/imports", environment)
-        self.assertTrue((THEME / "imports/QtQuick/VirtualKeyboard/Styles/hyprism/style.qml").is_file())
-        self.assertIn("singleton KeyboardPalette", (THEME / "imports/HyprismPixie/qmldir").read_text(encoding="utf-8"))
+        self.assertIn("QT_VIRTUALKEYBOARD_STYLE=atomsk", environment)
+        self.assertIn("QML_IMPORT_PATH=/usr/share/sddm/themes/atomsk-pixie/imports", environment)
+        self.assertTrue((THEME / "imports/QtQuick/VirtualKeyboard/Styles/atomsk/style.qml").is_file())
+        self.assertIn("singleton KeyboardPalette", (THEME / "imports/AtomskPixie/qmldir").read_text(encoding="utf-8"))
 
     def test_power_controls_are_capability_gated_and_localized(self):
         bar = (THEME / "components/PowerBar.qml").read_text(encoding="utf-8")

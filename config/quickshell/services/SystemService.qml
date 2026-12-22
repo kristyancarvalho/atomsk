@@ -22,7 +22,7 @@ Item {
     Process {
         id: stream
         command: ["python3", service.rootDir + "/scripts/system/state-daemon.py", service.networkInterface].concat(service.reducedEffects ? ["--power-saver"] : [])
-        stdout: SplitParser { splitMarker: "\n"; onRead: data => { try { service.controller.updateSystem(JSON.parse(data)); service.controller.systemServiceAvailable = true } catch (error) { console.warn("hyprism state parse", error) } } }
+        stdout: SplitParser { splitMarker: "\n"; onRead: data => { try { service.controller.updateSystem(JSON.parse(data)); service.controller.systemServiceAvailable = true } catch (error) { console.warn("atomsk state parse", error) } } }
         onExited: { service.controller.systemServiceAvailable = false; restart.start() }
     }
     Timer { id: restart; interval: 2500; onTriggered: stream.running = true }

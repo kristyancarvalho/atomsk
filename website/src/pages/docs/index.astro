@@ -22,11 +22,11 @@ const guideIcons = {
   images: Images,
 };
 ---
-<Base title="Documentation" active="docs" docsPage description="Guides for installing, configuring, and using the Hyprism desktop environment.">
+<Base title="Documentation" active="docs" docsPage description="Guides for installing, configuring, and using the Atomsk Shell desktop environment.">
   <div class="docs-index page-enter">
-      <p class="eyebrow"><BookOpen size={15} aria-hidden="true" /> Hyprism handbook</p>
+      <p class="eyebrow"><BookOpen size={15} aria-hidden="true" /> Atomsk Shell handbook</p>
     <h1>Documentation</h1>
-    <p class="docs-lede">Install, configure, and understand the pieces of your Hyprism desktop.</p>
+    <p class="docs-lede">Install, configure, and understand the pieces of your Atomsk Shell desktop.</p>
     <button class="index-search search-trigger" type="button" data-search-open><Search size={17} aria-hidden="true" /> Search all documentation <kbd>/</kbd></button>
     <div class="doc-categories">
       {[...groups.entries()].map(([category, items]) => <section><h2>{category}</h2><div class="doc-index-grid">{items.map((doc) => { const GuideIcon = guideIcons[doc.data.icon as keyof typeof guideIcons] ?? BookOpen; return <a class="doc-index-item" href={`/docs/${doc.id}/`}><GuideIcon size={18} aria-hidden="true" /><span><strong>{doc.data.title ?? doc.id}</strong><small>{doc.data.description ?? 'Read the guide.'}</small></span><ArrowRight size={15} aria-hidden="true" /></a>; })}</div></section>)}

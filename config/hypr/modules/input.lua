@@ -25,7 +25,7 @@ hl.gesture({
 })
 
 local cache_home = os.getenv("XDG_CACHE_HOME") or ((os.getenv("HOME") or "") .. "/.cache")
-local keyboard_config = loadfile(cache_home .. "/hyprism/state/keyboard.lua")
+local keyboard_config = loadfile(cache_home .. "/atomsk/state/keyboard.lua")
 if keyboard_config then
     keyboard_config()
 end

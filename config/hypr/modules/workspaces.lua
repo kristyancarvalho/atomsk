@@ -1,4 +1,4 @@
-local mod = require("hyprism.programs").modifier
+local mod = require("atomsk.programs").modifier
 
 hl.workspace_rule({ workspace = "special:magic", layout = "scrolling" })
 
