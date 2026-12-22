@@ -59,6 +59,7 @@ dev-session:
 
 media-session:
 	@scripts/dev/media/pointer/build >/dev/null
+	@scripts/dev/media/keyboard/build >/dev/null
 	@scripts/dev/media/session start
 
 media-session-stop:

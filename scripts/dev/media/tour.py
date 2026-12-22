@@ -14,6 +14,9 @@ NOTIFICATIONS = (
 )
 
 
+SEGMENT_WALLPAPER = {"windows": "amber", "panels": "abyss"}
+
+
 def prepare(wallpaper="abyss"):
     c.prepare_home()
     c.start_player()
@@ -51,7 +54,8 @@ def seg_panels(p):
     wait(1.6)
     c.type_text("term")
     wait(1.2)
-    c.press_key("Escape")
+    c.press_key("Down")
+    wait(0.8)
     c.ipc("close")
     wait(1)
     c.ipc("toggleEmojiPicker")
@@ -135,8 +139,7 @@ def seg_themes(p):
 
 def seg_windows(p):
     open_terminals()
-    c.ipc("openSettings")
-    wait(1.5)
+    wait(2)
     for level in (0, 6, 3):
         c.cli("gaps", "set", str(level))
         wait(1.8)
@@ -154,7 +157,6 @@ def seg_windows(p):
     wait(2)
     c.cli("shadows", "bar", "set", "on")
     wait(1.5)
-    c.ipc("close")
     wait(0.8)
     for pack in PACKS:
         c.cli("animations", "pack", "set", pack)
@@ -229,12 +231,13 @@ def main():
     pointer = c.Pointer()
     try:
         for name in names:
-            prepare()
+            prepare(SEGMENT_WALLPAPER.get(name, "abyss"))
             with c.Recorder(name):
                 SEGMENTS[name](pointer)
             print(c.CLIPS / f"{name}.mkv", flush=True)
     finally:
         pointer.close()
+        c.stop_keyboard()
         c.stop_player()
 
 

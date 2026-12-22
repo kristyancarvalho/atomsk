@@ -48,13 +48,16 @@ def scene_widgets(pointer):
     c.settle(1.5)
 
 
-def panel_scene(function, setup=None, wait=1.6):
+def panel_scene(function, setup=None, wait=1.6, typed=None):
     def scene(pointer):
         c.cli("widgets", "enable", "--all")
         c.park(pointer)
         if setup:
             setup()
         c.open_panel(function, wait)
+        if typed:
+            c.type_text(typed)
+            c.settle(1.0)
     return scene
 
 
@@ -106,13 +109,13 @@ SCENES = {
     "desktop": scene_desktop,
     "island-expanded": scene_island,
     "desktop-widgets": scene_widgets,
-    "launcher": panel_scene("toggleLauncher"),
+    "launcher": panel_scene("toggleLauncher", typed="te"),
     "control-center": panel_scene("openHub", lambda: send_notifications(2)),
     "notifications": scene_notifications,
     "network": panel_scene("toggleNetwork"),
     "bluetooth": panel_scene("toggleBluetooth"),
     "clipboard": panel_scene("toggleClipboard", lambda: c.fill_clipboard(CLIPBOARD)),
-    "emoji-picker": panel_scene("toggleEmojiPicker"),
+    "emoji-picker": panel_scene("toggleEmojiPicker", typed="smile"),
     "power-menu": panel_scene("togglePowerMenu"),
     "recording": panel_scene("toggleRecording"),
     "wallpaper-picker": panel_scene("toggleWallpaperPicker", wait=2.5),
@@ -128,7 +131,7 @@ SCENES = {
 SINGLES = {
     "gruvbox-desktop": scene_widgets,
     "gruvbox-hub": panel_scene("openHub", lambda: send_notifications(2)),
-    "gruvbox-launcher": panel_scene("toggleLauncher"),
+    "gruvbox-launcher": panel_scene("toggleLauncher", typed="te"),
 }
 
 
@@ -191,6 +194,7 @@ def main():
                 print(capture_pair(name, pointer) if name in SCENES else capture_single(name, pointer))
     finally:
         pointer.close()
+        c.stop_keyboard()
         c.stop_player()
 
 

@@ -85,21 +85,6 @@ def cursor_position():
     return int(x), int(y)
 
 
-def key_type(text, delay=70):
-    run("wtype", "-d", delay, text)
-
-
-def key_press(*keys, modifiers=()):
-    arguments = ["wtype"]
-    for modifier in modifiers:
-        arguments += ["-M", modifier]
-    for name in keys:
-        arguments += ["-k", name]
-    for modifier in reversed(modifiers):
-        arguments += ["-m", modifier]
-    run(*arguments)
-
-
 def ease(value):
     return 3 * value * value - 2 * value * value * value
 
@@ -289,28 +274,20 @@ def park(pointer):
     time.sleep(0.8)
 
 
-def has_wtype():
-    return subprocess.run(["which", "wtype"], capture_output=True).returncode == 0
-
-
 CLIPS = BASE / "clips"
 _missing_input_warned = False
 
 
 def type_text(text, delay=90):
-    global _missing_input_warned
-    if not has_wtype():
-        if not _missing_input_warned:
-            print("wtype is not installed: typed input is skipped", flush=True)
-            _missing_input_warned = True
-        time.sleep(len(text) * delay / 1000)
-        return
-    key_type(text, delay)
+    for index in range(0, len(text), 1):
+        keyboard_send("type " + text[index])
+        time.sleep(delay / 1000)
 
 
-def press_key(*keys, modifiers=()):
-    if has_wtype():
-        key_press(*keys, modifiers=modifiers)
+def press_key(*names):
+    for name in names:
+        keyboard_send("key " + name)
+        time.sleep(0.12)
 
 
 class Recorder:
@@ -362,3 +339,32 @@ def restart_session():
 
 def lock():
     subprocess.Popen([str(RUN), "atomsk-shell", "lock"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+KEYBOARD = BASE / "bin/atomsk-keyboard"
+_keyboard = None
+
+
+def keyboard():
+    global _keyboard
+    if _keyboard is None or _keyboard.poll() is not None:
+        _keyboard = subprocess.Popen([str(RUN), str(KEYBOARD), "85"], stdin=subprocess.PIPE, text=True)
+        time.sleep(0.6)
+    return _keyboard
+
+
+def keyboard_send(line):
+    process = keyboard()
+    process.stdin.write(line + "\n")
+    process.stdin.flush()
+
+
+def stop_keyboard():
+    global _keyboard
+    if _keyboard is not None:
+        try:
+            keyboard_send("quit")
+            _keyboard.wait(timeout=3)
+        except (OSError, subprocess.SubprocessError):
+            _keyboard.kill()
+        _keyboard = None
