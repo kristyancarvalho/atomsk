@@ -336,3 +336,4 @@ kbd, .ui-kbd {
   .ui-notice p { flex-basis: calc(100% - 90px); }
   .ui-notice-action { order: 3; margin-left: 29px; }
 }
+input[type='search']::-webkit-search-cancel-button, input[type='search']::-webkit-search-decoration { appearance: none; -webkit-appearance: none; }
