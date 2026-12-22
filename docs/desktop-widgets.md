@@ -39,6 +39,18 @@ atomsk-shell widgets enable --all
 
 Changes apply immediately and survive reloads, theme and wallpaper changes, and new sessions. `--all` affects only the desktop widgets, never the lock screen.
 
+## Ordering widgets
+
+The widgets sit in two columns. In Settings → Desktop widgets, drag a toggle to reorder it inside its column or to move it to the other column; with a toggle focused, `Alt` with the arrow keys does the same. From the command line:
+
+```bash
+atomsk-shell widgets move media --column 1 --index 0
+atomsk-shell widgets layout get
+atomsk-shell widgets layout reset
+```
+
+A clock and a weather widget that sit next to each other in a column share one row; apart, each takes a full row. The order is stored in `shell.widgetLayout.columns`, and the [Reset to defaults](cli.md) button restores it.
+
 ## Monitored services
 
 The Services widget watches systemd units without controlling them:

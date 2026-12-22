@@ -173,6 +173,15 @@ class BarLayoutTests(unittest.TestCase):
         for token in ("function moveWidget(name, column, index)", '"widgets", "move", name, "--column"', "Design.defaultWidgetColumns"):
             self.assertIn(token, controller)
 
+    def test_settings_reorders_the_bar_and_the_widgets_by_dragging(self):
+        panel = self.read("panels/SettingsPanel.qml")
+        self.assertEqual(panel.count("ReorderChips {"), 2)
+        for token in ("panel.controller.moveBarItem(name, zone, index)", "panel.controller.moveWidget(name, Number(zone), index)", "controller.barLayout.start", "controller.widgetColumns[0]", "settings.reorderHint"):
+            self.assertIn(token, panel)
+        chips = self.read("components/ReorderChips.qml")
+        for token in ("DragHandler {", "signal moved(string name, string zoneId, int index)", "Qt.AltModifier"):
+            self.assertIn(token, chips)
+
     def test_animation_packs_reach_the_shell(self):
         design = self.read("Design.qml")
         for token in ("property int easingEnter", "property int easingPanelMorph", "property real panelMorphOvershoot", "property real cardOvershoot", "function applyAnimationPack(pack)"):

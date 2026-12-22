@@ -35,6 +35,24 @@ FocusScope {
         { name: "processes", label: I18n.tr("widgets.processes"), icon: "processes" }
     ]
 
+    readonly property var barEntryMap: entryMap(barItemEntries)
+    readonly property var widgetEntryMap: entryMap(widgetEntries)
+    readonly property var barZones: [
+        { id: "start", label: vertical ? I18n.tr("settings.zoneTop") : I18n.tr("settings.zoneStart"), names: controller.barLayout.start },
+        { id: "center", label: vertical ? I18n.tr("settings.zoneMiddle") : I18n.tr("settings.zoneCenter"), names: controller.barLayout.center },
+        { id: "end", label: vertical ? I18n.tr("settings.zoneBottom") : I18n.tr("settings.zoneEnd"), names: controller.barLayout.end }
+    ]
+    readonly property var widgetZones: [
+        { id: "0", label: I18n.tr("settings.columnOne"), names: controller.widgetColumns[0] },
+        { id: "1", label: I18n.tr("settings.columnTwo"), names: controller.widgetColumns[1] }
+    ]
+
+    function entryMap(list) {
+        const map = {}
+        for (const entry of list) map[entry.name] = entry
+        return map
+    }
+
     function validTime(value) {
         const match = /^(\d{2}):(\d{2})$/.exec(value)
         return match && Number(match[1]) < 24 && Number(match[2]) < 60
@@ -485,30 +503,32 @@ FocusScope {
                     verticalAlignment: Text.AlignBottom
                 }
 
+                Text {
+                    x: Design.spacingMd
+                    width: parent.width - Design.spacingMd * 2
+                    text: I18n.tr("settings.reorderHint")
+                    color: panel.theme.colors.mutedForeground
+                    font.family: Design.fontFamily
+                    font.pixelSize: Design.fontSizeXs
+                    wrapMode: Text.WordWrap
+                }
+
                 Item {
                     width: parent.width
-                    height: barChips.height + Design.spacingMd
+                    height: barOrder.implicitHeight + Design.spacingMd
 
-                    Flow {
-                        id: barChips
+                    ReorderChips {
+                        id: barOrder
                         x: Design.spacingMd
                         y: Design.spacingXs
                         width: parent.width - Design.spacingMd * 2
-                        spacing: Design.spacingSm
-
-                        Repeater {
-                            model: panel.barItemEntries
-
-                            ToggleChip {
-                                required property var modelData
-                                theme: panel.theme
-                                label: modelData.label
-                                iconName: modelData.icon
-                                active: panel.controller.barItems[modelData.name]
-                                available: modelData.name !== "battery" || panel.controller.system.battery.available
-                                onClicked: panel.controller.setBarItem(modelData.name, !panel.controller.barItems[modelData.name])
-                            }
-                        }
+                        theme: panel.theme
+                        entries: panel.barEntryMap
+                        zones: panel.barZones
+                        activeOf: name => panel.controller.barItems[name]
+                        availableOf: name => name !== "battery" || panel.controller.system.battery.available
+                        onToggled: name => panel.controller.setBarItem(name, !panel.controller.barItems[name])
+                        onMoved: (name, zone, index) => panel.controller.moveBarItem(name, zone, index)
                     }
                 }
             }
@@ -520,37 +540,46 @@ FocusScope {
 
                 Item {
                     width: parent.width
-                    height: widgetChips.height + Design.spacingMd
+                    height: allWidgets.height + Design.spacingSm
 
-                    Flow {
-                        id: widgetChips
+                    ToggleChip {
+                        id: allWidgets
+                        x: Design.spacingMd
+                        y: Design.spacingXs
+                        theme: panel.theme
+                        label: I18n.tr("settings.widgetsAll")
+                        iconName: "widgets"
+                        prominent: true
+                        active: panel.controller.allWidgetsEnabled
+                        onClicked: panel.controller.setAllWidgets(!panel.controller.allWidgetsEnabled)
+                    }
+                }
+
+                Text {
+                    x: Design.spacingMd
+                    width: parent.width - Design.spacingMd * 2
+                    text: I18n.tr("settings.reorderHint")
+                    color: panel.theme.colors.mutedForeground
+                    font.family: Design.fontFamily
+                    font.pixelSize: Design.fontSizeXs
+                    wrapMode: Text.WordWrap
+                }
+
+                Item {
+                    width: parent.width
+                    height: widgetOrder.implicitHeight + Design.spacingMd
+
+                    ReorderChips {
+                        id: widgetOrder
                         x: Design.spacingMd
                         y: Design.spacingXs
                         width: parent.width - Design.spacingMd * 2
-                        spacing: Design.spacingSm
-
-                        ToggleChip {
-                            id: allWidgets
-                            theme: panel.theme
-                            label: I18n.tr("settings.widgetsAll")
-                            iconName: "widgets"
-                            prominent: true
-                            active: panel.controller.allWidgetsEnabled
-                            onClicked: panel.controller.setAllWidgets(!panel.controller.allWidgetsEnabled)
-                        }
-
-                        Repeater {
-                            model: panel.widgetEntries
-
-                            ToggleChip {
-                                required property var modelData
-                                theme: panel.theme
-                                label: modelData.label
-                                iconName: modelData.icon
-                                active: panel.controller.widgetEnabled(modelData.name)
-                                onClicked: panel.controller.setWidgetEnabled(modelData.name, !panel.controller.widgetEnabled(modelData.name))
-                            }
-                        }
+                        theme: panel.theme
+                        entries: panel.widgetEntryMap
+                        zones: panel.widgetZones
+                        activeOf: name => panel.controller.widgetEnabled(name)
+                        onToggled: name => panel.controller.setWidgetEnabled(name, !panel.controller.widgetEnabled(name))
+                        onMoved: (name, zone, index) => panel.controller.moveWidget(name, Number(zone), index)
                     }
                 }
             }
