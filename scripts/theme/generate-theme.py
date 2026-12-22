@@ -26,6 +26,7 @@ KVANTUM_BASES = {
     "light": pathlib.Path(os.environ.get("HYPRISM_KVANTUM_BASE_LIGHT", "/usr/share/Kvantum/KvArc")),
 }
 PALETTES = ROOT / "config/theme/palettes.json"
+PRESETS = ROOT / "config/theme/presets.json"
 PAPIRUS_BASE = pathlib.Path(os.environ.get("HYPRISM_PAPIRUS_BASE", "/usr/share/icons/Papirus"))
 FALLBACK = {
     "background": "#091015",
@@ -213,11 +214,28 @@ def dark_contrast(candidate, background, target=4.5):
     return "#ffffff"
 
 
+def preset_definitions():
+    with PRESETS.open(encoding="utf-8") as source:
+        return json.load(source)
+
+
+def temperature_strengths():
+    return [entry["strength"] for entry in preset_definitions()["whiteTemperature"]]
+
+
+def appearance_module():
+    specification = importlib.util.spec_from_file_location("hyprism_hyprland_appearance", pathlib.Path(__file__).with_name("hyprland_appearance.py"))
+    module = importlib.util.module_from_spec(specification)
+    specification.loader.exec_module(module)
+    return module
+
+
 def warm_light_palette(raw, temperature):
-    level = max(0, min(3, int(temperature)))
+    strengths = temperature_strengths()
+    level = max(0, min(len(strengths) - 1, int(temperature)))
     if level == 0:
         return dict(raw)
-    strength = (0, .22, .42, .62)[level]
+    strength = strengths[level]
     warmed = dict(raw)
     for role in ("background", "surface_low", "surface_container", "surface_high", "surface_highest"):
         warmed[role] = mix(raw[role], WARM_WHITE, strength)
@@ -1093,12 +1111,14 @@ def validate_hyprtoolkit(content):
 def appearance_settings():
     config = pathlib.Path(os.environ.get("HYPRISM_CONFIG", HOME / ".config/hyprism/user.json"))
     try:
-        appearance = json.loads(config.read_text(encoding="utf-8")).get("appearance", {})
+        saved = json.loads(config.read_text(encoding="utf-8"))
+        appearance_module().migrate_presets(saved, preset_definitions())
+        appearance = saved.get("appearance", {})
         mode = appearance.get("mode", "dark")
-        raw_temperature = appearance.get("whiteTemperature", 2 if appearance.get("warmWhite") is True else 0)
-        white_temperature = raw_temperature if isinstance(raw_temperature, int) and not isinstance(raw_temperature, bool) and raw_temperature in range(4) else 0
+        raw_temperature = appearance.get("whiteTemperature", 4 if appearance.get("warmWhite") is True else 0)
+        white_temperature = raw_temperature if isinstance(raw_temperature, int) and not isinstance(raw_temperature, bool) and raw_temperature in range(len(temperature_strengths())) else 0
         palette = appearance.get("palette", "wallpaper")
-    except (OSError, AttributeError, json.JSONDecodeError):
+    except (OSError, AttributeError, KeyError, json.JSONDecodeError):
         mode = "dark"
         white_temperature = 0
         palette = "wallpaper"

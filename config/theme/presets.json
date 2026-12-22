@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "defaults": {
     "appearance": {
       "mode": "dark",
@@ -10,32 +11,58 @@
         "darkStart": "18:00"
       }
     },
-    "surfaceOpacity": 2,
-    "cornerRadius": 1,
-    "blur": 2,
+    "surfaceOpacity": 4,
+    "cornerRadius": 3,
+    "blur": 4,
     "layout": "dwindle",
-    "gaps": 2,
+    "gaps": 3,
     "borders": 0,
     "animationSpeed": 2,
     "windowAnimations": true
   },
+  "legacy": {
+    "whiteTemperature": [0, 2, 4, 6],
+    "surfaceOpacity": [0, 2, 4, 6],
+    "cornerRadius": [1, 3, 4, 5],
+    "blur": [0, 2, 4, 5],
+    "gaps": [0, 2, 3, 5],
+    "borders": [0, 1, 2, 4]
+  },
+  "whiteTemperature": [
+    { "strength": 0 },
+    { "strength": 0.11 },
+    { "strength": 0.22 },
+    { "strength": 0.32 },
+    { "strength": 0.42 },
+    { "strength": 0.52 },
+    { "strength": 0.62 }
+  ],
   "surfaceOpacity": [
     { "shell": 1.0, "inactiveWindow": 1.0 },
+    { "shell": 0.98, "inactiveWindow": 0.99 },
     { "shell": 0.96, "inactiveWindow": 0.98 },
+    { "shell": 0.93, "inactiveWindow": 0.96 },
     { "shell": 0.9, "inactiveWindow": 0.94 },
+    { "shell": 0.84, "inactiveWindow": 0.92 },
     { "shell": 0.78, "inactiveWindow": 0.9 }
   ],
   "cornerRadius": [
+    { "scale": 0.25, "window": 0 },
     { "scale": 0.55, "window": 8 },
+    { "scale": 0.8, "window": 11 },
     { "scale": 1.0, "window": 14 },
     { "scale": 1.35, "window": 19 },
-    { "scale": 1.7, "window": 24 }
+    { "scale": 1.7, "window": 24 },
+    { "scale": 2.1, "window": 30 }
   ],
   "blur": [
     { "enabled": false, "size": 3, "passes": 1 },
+    { "enabled": true, "size": 2, "passes": 1 },
     { "enabled": true, "size": 3, "passes": 1 },
+    { "enabled": true, "size": 4, "passes": 2 },
     { "enabled": true, "size": 5, "passes": 2 },
-    { "enabled": true, "size": 8, "passes": 3 }
+    { "enabled": true, "size": 8, "passes": 3 },
+    { "enabled": true, "size": 12, "passes": 4 }
   ],
   "barLength": [
     { "length": 520 },
@@ -45,15 +72,21 @@
   ],
   "gaps": [
     { "inner": 0, "outer": 0 },
+    { "inner": 1, "outer": 2 },
     { "inner": 2, "outer": 5 },
     { "inner": 4, "outer": 10 },
-    { "inner": 8, "outer": 20 }
+    { "inner": 6, "outer": 14 },
+    { "inner": 8, "outer": 20 },
+    { "inner": 12, "outer": 30 }
   ],
   "borders": [
     { "size": 0 },
     { "size": 1 },
     { "size": 2 },
-    { "size": 4 }
+    { "size": 3 },
+    { "size": 4 },
+    { "size": 6 },
+    { "size": 8 }
   ],
   "animationSpeed": [
     { "scale": 0 },

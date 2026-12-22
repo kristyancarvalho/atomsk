@@ -1,0 +1,227 @@
+import copy
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import unittest
+from unittest import mock
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CLI = ROOT / "scripts/hyprism-shell"
+
+
+def load(name, relative):
+    specification = importlib.util.spec_from_file_location(name, ROOT / relative)
+    module = importlib.util.module_from_spec(specification)
+    specification.loader.exec_module(module)
+    return module
+
+
+APPEARANCE = load("hyprism_presets_appearance", "scripts/theme/hyprland_appearance.py")
+THEME = load("hyprism_presets_theme", "scripts/theme/generate-theme.py")
+PRESETS = json.loads((ROOT / "config/theme/presets.json").read_text(encoding="utf-8"))
+
+OLD = {
+    "whiteTemperature": [0, 0.22, 0.42, 0.62],
+    "surfaceOpacity": [{"shell": 1.0, "inactiveWindow": 1.0}, {"shell": 0.96, "inactiveWindow": 0.98}, {"shell": 0.9, "inactiveWindow": 0.94}, {"shell": 0.78, "inactiveWindow": 0.9}],
+    "cornerRadius": [{"scale": 0.55, "window": 8}, {"scale": 1.0, "window": 14}, {"scale": 1.35, "window": 19}, {"scale": 1.7, "window": 24}],
+    "blur": [{"enabled": False, "size": 3, "passes": 1}, {"enabled": True, "size": 3, "passes": 1}, {"enabled": True, "size": 5, "passes": 2}, {"enabled": True, "size": 8, "passes": 3}],
+    "gaps": [{"inner": 0, "outer": 0}, {"inner": 2, "outer": 5}, {"inner": 4, "outer": 10}, {"inner": 8, "outer": 20}],
+    "borders": [{"size": 0}, {"size": 1}, {"size": 2}, {"size": 4}],
+}
+OLD_DEFAULTS = {"surfaceOpacity": 2, "cornerRadius": 1, "blur": 2, "gaps": 2, "borders": 0}
+FINE = ("whiteTemperature", "surfaceOpacity", "cornerRadius", "blur", "gaps", "borders")
+
+
+def legacy_config():
+    return {
+        "appearance": {"mode": "light", "palette": "nord", "whiteTemperature": 3},
+        "shell": {"surfaceOpacity": 0.78, "cornerRadiusPreset": 3, "blurPreset": 2},
+        "hyprland": {"layout": "dwindle", "gapsPreset": 2, "borderPreset": 3},
+    }
+
+
+class PresetTableTests(unittest.TestCase):
+    def test_fine_presets_have_seven_levels_and_bar_presets_have_four(self):
+        for name in FINE:
+            with self.subTest(name=name):
+                self.assertEqual(len(PRESETS[name]), 7)
+        for name in ("barLength", "barThickness", "barMargin", "animationSpeed"):
+            with self.subTest(name=name):
+                self.assertEqual(len(PRESETS[name]), 4)
+
+    def test_cli_level_count_matches_the_tables(self):
+        match = re.search(r"(?m)^PRESET_LEVELS = (\d+)$", CLI.read_text(encoding="utf-8"))
+        self.assertEqual(int(match.group(1)), len(PRESETS["surfaceOpacity"]))
+        match = re.search(r"readonly property int fineLevels: (\d+)", (ROOT / "config/quickshell/Design.qml").read_text(encoding="utf-8"))
+        if match:
+            self.assertEqual(int(match.group(1)), len(PRESETS["surfaceOpacity"]))
+
+    def test_every_old_level_survives_at_its_mapped_position(self):
+        for name in FINE:
+            with self.subTest(name=name):
+                mapping = PRESETS["legacy"][name]
+                self.assertEqual(len(mapping), 4)
+                self.assertEqual(mapping, sorted(set(mapping)))
+                for old_index, new_index in enumerate(mapping):
+                    if name == "whiteTemperature":
+                        self.assertEqual(PRESETS[name][new_index]["strength"], OLD[name][old_index])
+                    else:
+                        self.assertEqual(PRESETS[name][new_index], OLD[name][old_index])
+
+    def test_defaults_keep_the_value_that_used_to_be_the_default(self):
+        defaults = PRESETS["defaults"]
+        for name, old_index in OLD_DEFAULTS.items():
+            with self.subTest(name=name):
+                self.assertEqual(PRESETS[name][defaults[name]], OLD[name][old_index])
+        self.assertEqual(PRESETS["whiteTemperature"][defaults["appearance"]["whiteTemperature"]]["strength"], 0)
+
+    def test_levels_grow_monotonically(self):
+        self.assertEqual([entry["strength"] for entry in PRESETS["whiteTemperature"]], sorted(entry["strength"] for entry in PRESETS["whiteTemperature"]))
+        self.assertEqual([entry["shell"] for entry in PRESETS["surfaceOpacity"]], sorted((entry["shell"] for entry in PRESETS["surfaceOpacity"]), reverse=True))
+        self.assertEqual([entry["scale"] for entry in PRESETS["cornerRadius"]], sorted(entry["scale"] for entry in PRESETS["cornerRadius"]))
+        self.assertEqual([entry["window"] for entry in PRESETS["cornerRadius"]], sorted(entry["window"] for entry in PRESETS["cornerRadius"]))
+        self.assertEqual([entry["size"] for entry in PRESETS["blur"][1:]], sorted(entry["size"] for entry in PRESETS["blur"][1:]))
+        self.assertEqual([entry["outer"] for entry in PRESETS["gaps"]], sorted(entry["outer"] for entry in PRESETS["gaps"]))
+        self.assertEqual([entry["size"] for entry in PRESETS["borders"]], sorted(entry["size"] for entry in PRESETS["borders"]))
+
+    def test_default_configuration_is_already_on_the_current_version(self):
+        config = json.loads((ROOT / "config/user.json").read_text(encoding="utf-8"))
+        self.assertEqual(config["presetVersion"], PRESETS["version"])
+        self.assertEqual(config["shell"]["cornerRadiusPreset"], PRESETS["defaults"]["cornerRadius"])
+        self.assertEqual(config["shell"]["blurPreset"], PRESETS["defaults"]["blur"])
+        self.assertEqual(config["hyprland"]["gapsPreset"], PRESETS["defaults"]["gaps"])
+        self.assertEqual(config["hyprland"]["borderPreset"], PRESETS["defaults"]["borders"])
+        self.assertEqual(config["appearance"]["whiteTemperature"], PRESETS["defaults"]["appearance"]["whiteTemperature"])
+        self.assertFalse(APPEARANCE.migrate_presets(copy.deepcopy(config), PRESETS))
+
+
+class MigrationTests(unittest.TestCase):
+    def test_every_saved_index_moves_to_the_level_with_the_same_value(self):
+        config = legacy_config()
+        self.assertTrue(APPEARANCE.migrate_presets(config, PRESETS))
+        self.assertEqual(config["presetVersion"], 2)
+        self.assertEqual(config["appearance"]["whiteTemperature"], 6)
+        self.assertEqual(config["shell"]["cornerRadiusPreset"], 5)
+        self.assertEqual(config["shell"]["blurPreset"], 4)
+        self.assertEqual(config["hyprland"]["gapsPreset"], 3)
+        self.assertEqual(config["hyprland"]["borderPreset"], 4)
+        self.assertEqual(config["shell"]["surfaceOpacity"], 0.78)
+        self.assertEqual(config["appearance"]["palette"], "nord")
+
+    def test_migration_is_idempotent(self):
+        config = legacy_config()
+        APPEARANCE.migrate_presets(config, PRESETS)
+        snapshot = copy.deepcopy(config)
+        self.assertFalse(APPEARANCE.migrate_presets(config, PRESETS))
+        self.assertEqual(config, snapshot)
+
+    def test_missing_keys_stay_missing_and_invalid_ones_fall_back(self):
+        config = {"appearance": {"whiteTemperature": 9}, "shell": {"cornerRadiusPreset": "x", "blurPreset": True}, "hyprland": {}}
+        APPEARANCE.migrate_presets(config, PRESETS)
+        self.assertEqual(config["appearance"]["whiteTemperature"], 0)
+        self.assertEqual(config["shell"]["cornerRadiusPreset"], PRESETS["defaults"]["cornerRadius"])
+        self.assertEqual(config["shell"]["blurPreset"], PRESETS["defaults"]["blur"])
+        self.assertNotIn("gapsPreset", config["hyprland"])
+        self.assertNotIn("borderPreset", config["hyprland"])
+
+    def test_legacy_warm_white_becomes_the_matching_level(self):
+        config = {"appearance": {"warmWhite": True}}
+        APPEARANCE.migrate_presets(config, PRESETS)
+        self.assertEqual(config["appearance"]["whiteTemperature"], 4)
+
+    def test_newer_versions_are_left_alone(self):
+        config = {"presetVersion": 3, "shell": {"cornerRadiusPreset": 6}}
+        self.assertFalse(APPEARANCE.migrate_presets(config, PRESETS))
+        self.assertEqual(config["shell"]["cornerRadiusPreset"], 6)
+
+
+class MigrationCommandTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.base = Path(temporary.name)
+        runtime = self.base / "runtime"
+        (runtime / "config/theme").mkdir(parents=True)
+        (runtime / "config/theme/presets.json").write_text((ROOT / "config/theme/presets.json").read_text(encoding="utf-8"), encoding="utf-8")
+        (runtime / "config/user.json").write_text((ROOT / "config/user.json").read_text(encoding="utf-8"), encoding="utf-8")
+        (runtime / "scripts").symlink_to(ROOT / "scripts")
+        self.real = self.base / "stored.json"
+        self.real.write_text(json.dumps(legacy_config()), encoding="utf-8")
+        self.link = self.base / "user.json"
+        self.link.symlink_to(self.real)
+        self.environment = dict(os.environ, HYPRISM_ROOT=str(runtime), HYPRISM_CONFIG=str(self.link), HYPRISM_CACHE_DIR=str(self.base / "cache"))
+
+    def run_cli(self, *arguments, environment=None):
+        return subprocess.run([str(CLI), *arguments], env=environment or self.environment, text=True, capture_output=True, check=False)
+
+    def test_settings_migrate_converts_once_and_keeps_one_backup(self):
+        original = self.real.read_text(encoding="utf-8")
+        first = self.run_cli("settings", "migrate")
+        self.assertEqual((first.returncode, first.stdout), (0, "migrated\n"), first.stderr)
+        migrated = json.loads(self.real.read_text(encoding="utf-8"))
+        self.assertEqual(migrated["presetVersion"], 2)
+        self.assertEqual(migrated["appearance"]["whiteTemperature"], 6)
+        self.assertTrue(self.link.is_symlink())
+        backup = self.base / "stored.json.presets-v1.bak"
+        self.assertEqual(backup.read_text(encoding="utf-8"), original)
+        second = self.run_cli("settings", "migrate")
+        self.assertEqual(second.stdout, "current\n")
+        self.assertEqual(backup.read_text(encoding="utf-8"), original)
+
+    def test_any_command_migrates_before_it_changes_a_setting(self):
+        self.assertEqual(self.run_cli("bar", "edge", "set", "left").returncode, 0)
+        saved = json.loads(self.real.read_text(encoding="utf-8"))
+        self.assertEqual(saved["presetVersion"], 2)
+        self.assertEqual(saved["shell"]["cornerRadiusPreset"], 5)
+        self.assertEqual(saved["shell"]["bar"]["edge"], "left")
+
+    def test_installer_migration_converts_the_existing_file_before_merging_defaults(self):
+        existing = self.base / "existing.json"
+        existing.write_text(json.dumps(legacy_config()), encoding="utf-8")
+        destination = self.base / "fresh.json"
+        environment = dict(self.environment, HYPRISM_CONFIG=str(destination))
+        result = self.run_cli("_migrate", "--language", "en", "--existing", str(existing), environment=environment)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        saved = json.loads(destination.read_text(encoding="utf-8"))
+        self.assertEqual(saved["presetVersion"], 2)
+        self.assertEqual(saved["shell"]["cornerRadiusPreset"], 5)
+        self.assertEqual(saved["hyprland"]["borderPreset"], 4)
+        self.assertEqual(saved["appearance"]["whiteTemperature"], 6)
+
+    def test_cli_accepts_every_level_and_rejects_the_next_one(self):
+        for command in (("theme", "temperature"), ("theme", "surface-opacity"), ("theme", "radius"), ("theme", "blur"), ("gaps",), ("borders",)):
+            with self.subTest(command=command):
+                self.assertEqual(self.run_cli(*command, "set", "6").returncode, 0)
+                self.assertNotEqual(self.run_cli(*command, "set", "7").returncode, 0)
+
+
+class GeneratorTests(unittest.TestCase):
+    def test_light_palette_warmth_matches_the_old_steps(self):
+        raw = THEME.fallback_palette("light")
+        for old_index, new_index in enumerate(PRESETS["legacy"]["whiteTemperature"]):
+            with self.subTest(level=old_index):
+                strength = OLD["whiteTemperature"][old_index]
+                self.assertEqual(THEME.temperature_strengths()[new_index], strength)
+                warmed = THEME.warm_light_palette(raw, new_index)
+                for role in ("background", "surface_low"):
+                    self.assertEqual(warmed[role], THEME.mix(raw[role], THEME.WARM_WHITE, strength) if strength else raw[role])
+
+    def test_a_config_without_a_version_is_read_with_the_old_scale(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "user.json"
+            path.write_text(json.dumps(legacy_config()), encoding="utf-8")
+            with mock.patch.dict(os.environ, {"HYPRISM_CONFIG": str(path)}):
+                mode, temperature, palette = THEME.appearance_settings()
+            self.assertEqual((mode, temperature, palette), ("light", 6, "nord"))
+            path.write_text(json.dumps(dict(legacy_config(), presetVersion=2)), encoding="utf-8")
+            with mock.patch.dict(os.environ, {"HYPRISM_CONFIG": str(path)}):
+                self.assertEqual(THEME.appearance_settings()[1], 3)
+
+
+if __name__ == "__main__":
+    unittest.main()

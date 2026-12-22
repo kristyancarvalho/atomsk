@@ -1,4 +1,5 @@
 {
+  "presetVersion": 2,
   "language": "en",
   "appearance": {
     "mode": "dark",
@@ -17,7 +18,7 @@
   },
   "hyprland": {
     "layout": "dwindle",
-    "gapsPreset": 2,
+    "gapsPreset": 3,
     "borderPreset": 0,
     "windowAnimations": true
   },
@@ -32,8 +33,8 @@
     "topMargin": 8,
     "reserveGap": 4,
     "surfaceOpacity": 0.9,
-    "cornerRadiusPreset": 1,
-    "blurPreset": 2,
+    "cornerRadiusPreset": 3,
+    "blurPreset": 4,
     "animationPreset": 2,
     "animationFast": 110,
     "animationNormal": 150,

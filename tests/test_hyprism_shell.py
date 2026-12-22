@@ -286,16 +286,16 @@ elif name == "satty":
     def test_white_temperature_persists_and_regenerates_in_light_mode(self):
         self.use_fake_theme_runtime()
         self.assertEqual(self.run_cli("theme", "temperature", "get").stdout, "0\n")
-        selected = self.run_cli("theme", "temperature", "set", "2")
+        selected = self.run_cli("theme", "temperature", "set", "4")
         self.assertEqual(selected.returncode, 0)
-        self.assertEqual(self.read_config()["appearance"]["whiteTemperature"], 2)
+        self.assertEqual(self.read_config()["appearance"]["whiteTemperature"], 4)
         self.run_cli("theme", "set", "light")
-        amber = self.run_cli("theme", "temperature", "set", "3")
-        self.assertEqual(amber.stdout, "3\n")
-        self.assertEqual(self.read_config()["appearance"]["whiteTemperature"], 3)
-        invalid = self.run_cli("theme", "temperature", "set", "4")
+        amber = self.run_cli("theme", "temperature", "set", "6")
+        self.assertEqual(amber.stdout, "6\n")
+        self.assertEqual(self.read_config()["appearance"]["whiteTemperature"], 6)
+        invalid = self.run_cli("theme", "temperature", "set", "7")
         self.assertNotEqual(invalid.returncode, 0)
-        self.assertEqual(self.read_config()["appearance"]["whiteTemperature"], 3)
+        self.assertEqual(self.read_config()["appearance"]["whiteTemperature"], 6)
 
     def test_theme_schedule_validation_and_cross_midnight(self):
         self.use_fake_theme_runtime()
@@ -344,7 +344,7 @@ elif name == "satty":
             "schedule": {"enabled": True, "lightStart": "09:00", "darkStart": "21:00"},
         }
         configured["shell"]["surfaceOpacity"] = 0.78
-        configured["shell"]["cornerRadiusPreset"] = 3
+        configured["shell"]["cornerRadiusPreset"] = 6
         configured["shell"]["blurPreset"] = 0
         configured["weather"]["location"] = "Preserve Me"
         runtime_config.write_text(json.dumps(configured), encoding="utf-8")
@@ -362,8 +362,8 @@ elif name == "satty":
             "schedule": {"enabled": False, "lightStart": "07:00", "darkStart": "18:00"},
         })
         self.assertEqual(updated["shell"]["surfaceOpacity"], 0.9)
-        self.assertEqual(updated["shell"]["cornerRadiusPreset"], 1)
-        self.assertEqual(updated["shell"]["blurPreset"], 2)
+        self.assertEqual(updated["shell"]["cornerRadiusPreset"], 3)
+        self.assertEqual(updated["shell"]["blurPreset"], 4)
         self.assertEqual(updated["weather"]["location"], "Preserve Me")
 
     def test_settings_reset_restores_theme_bar_and_widgets_together(self):
@@ -371,7 +371,7 @@ elif name == "satty":
         runtime_config = Path(self.environment["HYPRISM_ROOT"]) / "config/user.json"
         configured = self.read_config()
         configured["appearance"].update({"mode": "light", "palette": "nord", "whiteTemperature": 2})
-        configured["shell"]["cornerRadiusPreset"] = 3
+        configured["shell"]["cornerRadiusPreset"] = 6
         configured["shell"]["bar"] = {"edge": "right", "align": "end", "fill": True, "lengthPreset": 3, "thicknessPreset": 0, "items": {"clock": False, "battery": False}}
         configured["shell"]["widgets"]["clock"] = False
         configured["shell"]["widgets"]["system"]["enabled"] = False
@@ -388,7 +388,7 @@ elif name == "satty":
         defaults = json.loads((ROOT / "config/user.json").read_text(encoding="utf-8"))
         self.assertEqual(updated["shell"]["bar"], defaults["shell"]["bar"])
         self.assertEqual(updated["appearance"]["mode"], "dark")
-        self.assertEqual(updated["shell"]["cornerRadiusPreset"], 1)
+        self.assertEqual(updated["shell"]["cornerRadiusPreset"], 3)
         for name, widget in updated["shell"]["widgets"].items():
             self.assertTrue(widget["enabled"], name)
         self.assertEqual(updated["shell"]["widgets"]["tasks"]["limit"], 7)
@@ -399,7 +399,7 @@ elif name == "satty":
         log = self.use_fake_hyprctl()
         self.environment["HYPRLAND_INSTANCE_SIGNATURE"] = "test"
         self.environment["HYPRISM_TEST_HYPRCTL_LOG"] = str(log)
-        for level, inner, outer in ((0, 0, 0), (1, 2, 5), (2, 4, 10), (3, 8, 20)):
+        for level, inner, outer in ((0, 0, 0), (1, 1, 2), (2, 2, 5), (3, 4, 10), (4, 6, 14), (5, 8, 20), (6, 12, 30)):
             with self.subTest(level=level):
                 result = self.run_cli("gaps", "set", str(level))
                 self.assertEqual(result.returncode, 0, result.stderr)
@@ -408,18 +408,18 @@ elif name == "satty":
                 generated = (Path(self.environment["HYPRISM_CACHE_DIR"]) / "theme/appearance.lua").read_text(encoding="utf-8")
                 self.assertIn(f"gaps_in = {inner},", generated)
                 self.assertIn(f"gaps_out = {outer},", generated)
-        self.assertIn("gaps_in = 8, gaps_out = 20", log.read_text(encoding="utf-8"))
-        self.assertNotEqual(self.run_cli("gaps", "set", "4").returncode, 0)
+        self.assertIn("gaps_in = 12, gaps_out = 30", log.read_text(encoding="utf-8"))
+        self.assertNotEqual(self.run_cli("gaps", "set", "7").returncode, 0)
 
-        for level, size in ((0, 0), (1, 1), (2, 2), (3, 4)):
+        for level, size in ((0, 0), (1, 1), (2, 2), (3, 3), (4, 4), (5, 6), (6, 8)):
             with self.subTest(border=level):
                 self.assertEqual(self.run_cli("borders", "set", str(level)).returncode, 0)
                 self.assertEqual(self.read_config()["hyprland"]["borderPreset"], level)
                 self.assertEqual(self.run_cli("borders", "get").stdout.strip(), str(level))
                 generated = (Path(self.environment["HYPRISM_CACHE_DIR"]) / "theme/appearance.lua").read_text(encoding="utf-8")
                 self.assertIn(f"border_size = {size},", generated)
-        self.assertIn("border_size = 4 }", log.read_text(encoding="utf-8"))
-        self.assertNotEqual(self.run_cli("borders", "set", "5").returncode, 0)
+        self.assertIn("border_size = 8 }", log.read_text(encoding="utf-8"))
+        self.assertNotEqual(self.run_cli("borders", "set", "7").returncode, 0)
 
         self.assertEqual(self.run_cli("animations", "windows", "set", "off").returncode, 0)
         self.assertIs(self.read_config()["hyprland"]["windowAnimations"], False)
@@ -450,7 +450,7 @@ elif name == "satty":
         self.use_fake_theme_runtime()
         runtime_config = Path(self.environment["HYPRISM_ROOT"]) / "config/user.json"
         configured = self.read_config()
-        configured["hyprland"].update({"gapsPreset": 3, "borderPreset": 3, "windowAnimations": False})
+        configured["hyprland"].update({"gapsPreset": 6, "borderPreset": 6, "windowAnimations": False})
         configured["shell"]["animationPreset"] = 0
         configured["shell"]["bar"]["marginPreset"] = 0
         runtime_config.write_text(json.dumps(configured), encoding="utf-8")
@@ -459,7 +459,7 @@ elif name == "satty":
         result = self.run_cli("settings", "reset")
         self.assertEqual(result.returncode, 0, result.stderr)
         updated = self.read_config()
-        self.assertEqual(updated["hyprland"]["gapsPreset"], 2)
+        self.assertEqual(updated["hyprland"]["gapsPreset"], 3)
         self.assertEqual(updated["hyprland"]["borderPreset"], 0)
         self.assertIs(updated["hyprland"]["windowAnimations"], True)
         self.assertEqual(updated["shell"]["animationPreset"], 2)
@@ -578,7 +578,7 @@ with open(os.environ["HYPRISM_TEST_HYPRCTL_LOG"] + ".qs", "a", encoding="utf-8")
     def test_terminal_opacity_follows_shell_surface_opacity(self):
         self.use_fake_theme_runtime()
         cache = Path(self.environment["HYPRISM_CACHE_DIR"]) / "theme"
-        for level, expected in ((0, "1.00"), (1, "0.96"), (3, "0.78"), (2, "0.90")):
+        for level, expected in ((0, "1.00"), (1, "0.98"), (2, "0.96"), (3, "0.93"), (5, "0.84"), (6, "0.78"), (4, "0.90")):
             with self.subTest(level=level):
                 result = self.run_cli("theme", "surface-opacity", "set", str(level))
                 self.assertEqual(result.returncode, 0, result.stderr)
@@ -719,8 +719,9 @@ with open(os.environ["HYPRISM_TEST_HYPRCTL_LOG"] + ".qs", "a", encoding="utf-8")
         result = self.run_cli("_migrate", "--language", "en", "--existing", str(existing))
         self.assertEqual(result.returncode, 0)
         appearance = self.read_config()["appearance"]
-        self.assertEqual(appearance["whiteTemperature"], 2)
+        self.assertEqual(appearance["whiteTemperature"], 4)
         self.assertNotIn("warmWhite", appearance)
+        self.assertEqual(self.read_config()["presetVersion"], 2)
 
     def test_screenshot_modes_stream_to_satty_with_configured_destination(self):
         log = self.use_fake_screenshot_commands()

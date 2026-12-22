@@ -7,10 +7,6 @@ import tempfile
 
 LAYOUTS = ("scrolling", "dwindle")
 DEFAULT_LAYOUT = "dwindle"
-DEFAULT_GAPS_PRESET = 2
-DEFAULT_BORDER_PRESET = 0
-FALLBACK_BORDERS = (0, 1, 2, 4)
-FALLBACK_GAPS = ({"inner": 0, "outer": 0}, {"inner": 2, "outer": 5}, {"inner": 4, "outer": 10}, {"inner": 8, "outer": 20})
 
 
 def presets(root):
@@ -18,23 +14,25 @@ def presets(root):
         return json.load(source)
 
 
+def preset_index(value, levels, default):
+    if isinstance(value, bool) or not isinstance(value, int) or value not in range(levels):
+        return default
+    return value
+
+
 def values(config, definitions):
-    shell = config.get("shell", {})
-    opacity = shell.get("surfaceOpacity", 0.9)
+    defaults = definitions["defaults"]
+    shell = config.get("shell")
+    shell = shell if isinstance(shell, dict) else {}
+    opacity = shell.get("surfaceOpacity")
     if isinstance(opacity, bool) or not isinstance(opacity, (int, float)):
-        opacity = 0.9
+        opacity = definitions["surfaceOpacity"][defaults["surfaceOpacity"]]["shell"]
     opacity_preset = min(definitions["surfaceOpacity"], key=lambda preset: abs(preset["shell"] - opacity))
-    radius = shell.get("cornerRadiusPreset", 1)
-    blur = shell.get("blurPreset", 2)
-    if isinstance(radius, bool) or not isinstance(radius, int) or radius not in range(len(definitions["cornerRadius"])):
-        radius = 1
-    if isinstance(blur, bool) or not isinstance(blur, int) or blur not in range(len(definitions["blur"])):
-        blur = 2
-    gaps = definitions.get("gaps") or FALLBACK_GAPS
-    borders = [entry["size"] for entry in definitions["borders"]] if definitions.get("borders") else list(FALLBACK_BORDERS)
+    radius = preset_index(shell.get("cornerRadiusPreset"), len(definitions["cornerRadius"]), defaults["cornerRadius"])
+    blur = preset_index(shell.get("blurPreset"), len(definitions["blur"]), defaults["blur"])
     return {
-        "borderSize": borders[border_preset(config, len(borders))],
-        "gaps": gaps[gaps_preset(config, len(gaps))],
+        "borderSize": definitions["borders"][border_preset(config, definitions)]["size"],
+        "gaps": definitions["gaps"][gaps_preset(config, definitions)],
         "windowAnimations": window_animations(config),
         "rounding": definitions["cornerRadius"][radius]["window"],
         "inactiveOpacity": opacity_preset["inactiveWindow"],
@@ -48,18 +46,40 @@ def hyprland_section(config):
     return section if isinstance(section, dict) else {}
 
 
-def gaps_preset(config, levels=4):
-    value = hyprland_section(config).get("gapsPreset", DEFAULT_GAPS_PRESET)
-    if isinstance(value, bool) or not isinstance(value, int) or value not in range(levels):
-        return DEFAULT_GAPS_PRESET
-    return value
+def gaps_preset(config, definitions):
+    return preset_index(hyprland_section(config).get("gapsPreset"), len(definitions["gaps"]), definitions["defaults"]["gaps"])
 
 
-def border_preset(config, levels=4):
-    value = hyprland_section(config).get("borderPreset", DEFAULT_BORDER_PRESET)
-    if isinstance(value, bool) or not isinstance(value, int) or value not in range(levels):
-        return DEFAULT_BORDER_PRESET
-    return value
+def border_preset(config, definitions):
+    return preset_index(hyprland_section(config).get("borderPreset"), len(definitions["borders"]), definitions["defaults"]["borders"])
+
+
+def migrate_presets(config, definitions):
+    version = definitions["version"]
+    current = config.get("presetVersion")
+    if isinstance(current, int) and not isinstance(current, bool) and current >= version:
+        return False
+    legacy = definitions["legacy"]
+    defaults = definitions["defaults"]
+
+    def convert(section, key, name, default):
+        if not isinstance(section, dict) or key not in section:
+            return
+        mapping = legacy[name]
+        old = section[key]
+        section[key] = mapping[old] if not isinstance(old, bool) and isinstance(old, int) and old in range(len(mapping)) else default
+
+    convert(config.get("shell"), "cornerRadiusPreset", "cornerRadius", defaults["cornerRadius"])
+    convert(config.get("shell"), "blurPreset", "blur", defaults["blur"])
+    convert(config.get("hyprland"), "gapsPreset", "gaps", defaults["gaps"])
+    convert(config.get("hyprland"), "borderPreset", "borders", defaults["borders"])
+    appearance = config.get("appearance")
+    if isinstance(appearance, dict):
+        if "whiteTemperature" not in appearance and appearance.get("warmWhite") is True:
+            appearance["whiteTemperature"] = 2
+        convert(appearance, "whiteTemperature", "whiteTemperature", defaults["appearance"]["whiteTemperature"])
+    config["presetVersion"] = version
+    return True
 
 
 def window_animations(config):

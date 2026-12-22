@@ -38,6 +38,7 @@ BAR_EDGES = ("top", "bottom", "left", "right")
 BAR_ALIGNMENTS = ("start", "center", "end")
 BAR_ITEMS = ("workspaces", "media", "clock", "weather", "network", "bluetooth", "battery")
 BAR_PRESET_LEVELS = 4
+PRESET_LEVELS = 7
 BAR_DEFAULTS = {
     "edge": "top",
     "align": "center",
@@ -243,8 +244,31 @@ def write_config(value, destination=None):
         temporary.unlink(missing_ok=True)
 
 
+def preset_definitions():
+    try:
+        return hyprland_appearance().presets(root_dir())
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def load_configuration():
+    path = config_path()
+    config = read_json(path)
+    definitions = preset_definitions()
+    if definitions is None or "legacy" not in definitions:
+        return config, False
+    if not hyprland_appearance().migrate_presets(config, definitions):
+        return config, False
+    resolved = path.resolve()
+    backup = resolved.with_name(resolved.name + ".presets-v1.bak")
+    if not backup.exists():
+        shutil.copy2(resolved, backup)
+    write_config(config)
+    return config, True
+
+
 def configuration():
-    return read_json(config_path())
+    return load_configuration()[0]
 
 
 def portable_home_path(path):
@@ -625,8 +649,8 @@ def appearance(config):
     if value.get("mode") not in THEME_MODES:
         value["mode"] = "dark"
     legacy_warm_white = value.get("warmWhite") is True
-    temperature = value.get("whiteTemperature", 2 if legacy_warm_white else 0)
-    if isinstance(temperature, bool) or not isinstance(temperature, int) or temperature not in range(4):
+    temperature = value.get("whiteTemperature", 4 if legacy_warm_white else 0)
+    if isinstance(temperature, bool) or not isinstance(temperature, int) or temperature not in range(PRESET_LEVELS):
         temperature = 0
     value["whiteTemperature"] = temperature
     if value.get("palette") not in palette_names():
@@ -863,6 +887,10 @@ def bar_command(args):
 
 
 def settings_command(args):
+    if args.settings_command == "migrate":
+        with config_lock():
+            print("migrated" if load_configuration()[1] else "current")
+        return 0
     with config_lock():
         config = configuration()
         shell = config.setdefault("shell", {})
@@ -886,7 +914,7 @@ def apply_window_setting(config, key, value):
 def gaps_command(args):
     with config_lock():
         config = configuration()
-        current = hyprland_appearance().gaps_preset(config)
+        current = hyprland_appearance().gaps_preset(config, hyprland_appearance().presets(root_dir()))
         if args.gaps_command == "get":
             print(current)
             return 0
@@ -899,7 +927,7 @@ def borders_command(args):
     with config_lock():
         config = configuration()
         if args.borders_command == "get":
-            print(hyprland_appearance().border_preset(config))
+            print(hyprland_appearance().border_preset(config, hyprland_appearance().presets(root_dir())))
             return 0
         apply_window_setting(config, "borderPreset", args.level)
         print(args.level)
@@ -1030,6 +1058,9 @@ def weather_command(args):
 def migrate_command(args):
     defaults = default_config()
     existing = read_json(Path(args.existing), required=False) if args.existing else None
+    definitions = preset_definitions()
+    if existing and definitions is not None and "legacy" in definitions:
+        hyprland_appearance().migrate_presets(existing, definitions)
     config = merge_defaults(defaults, existing or {})
     if not existing or "keyboard" not in existing:
         try:
@@ -1045,7 +1076,7 @@ def migrate_command(args):
     configure_default_paths(config, config["language"], existing)
     existing_appearance = existing.get("appearance", {}) if existing else {}
     if "whiteTemperature" not in existing_appearance and existing_appearance.get("warmWhite") is True:
-        config.setdefault("appearance", {})["whiteTemperature"] = 2
+        config.setdefault("appearance", {})["whiteTemperature"] = 4
     config.setdefault("appearance", {}).pop("warmWhite", None)
     write_config(config)
     keyboard_backend().render_config(config)
@@ -1556,19 +1587,19 @@ def parser():
     temperature_commands = temperature.add_subparsers(dest="temperature_command", required=True)
     temperature_commands.add_parser("get", help="print the temperature level")
     temperature_set = temperature_commands.add_parser("set", help="set the temperature level")
-    temperature_set.add_argument("level", type=int, choices=range(4))
+    temperature_set.add_argument("level", type=int, choices=range(PRESET_LEVELS))
     surface_opacity = theme_commands.add_parser("surface-opacity", help="select shell surface opacity")
     surface_commands = surface_opacity.add_subparsers(dest="surface_command", required=True)
     surface_set = surface_commands.add_parser("set", help="set a surface opacity preset")
-    surface_set.add_argument("level", type=int, choices=range(4))
+    surface_set.add_argument("level", type=int, choices=range(PRESET_LEVELS))
     radius = theme_commands.add_parser("radius", help="select shell corner radius")
     radius_commands = radius.add_subparsers(dest="radius_command", required=True)
     radius_set = radius_commands.add_parser("set", help="set a corner radius preset")
-    radius_set.add_argument("level", type=int, choices=range(4))
+    radius_set.add_argument("level", type=int, choices=range(PRESET_LEVELS))
     blur = theme_commands.add_parser("blur", help="select compositor blur")
     blur_commands = blur.add_subparsers(dest="blur_command", required=True)
     blur_set = blur_commands.add_parser("set", help="set a blur preset")
-    blur_set.add_argument("level", type=int, choices=range(4))
+    blur_set.add_argument("level", type=int, choices=range(PRESET_LEVELS))
     theme_commands.add_parser("sync", help="apply persisted compositor theme settings")
     theme_commands.add_parser("reset", help="restore theme settings defaults")
     schedule = theme_commands.add_parser("schedule", help="manage automatic appearance switching")
@@ -1586,18 +1617,19 @@ def parser():
     settings = commands.add_parser("settings", help="manage the shell settings")
     settings_commands = settings.add_subparsers(dest="settings_command", required=True)
     settings_commands.add_parser("reset", help="restore the theme, bar and desktop widget settings to their defaults")
+    settings_commands.add_parser("migrate", help="convert saved preset levels from an older version of the settings")
 
     gaps = commands.add_parser("gaps", help="manage the gaps between windows")
     gaps_commands = gaps.add_subparsers(dest="gaps_command", required=True)
     gaps_commands.add_parser("get", help="print the gap preset")
     gaps_set = gaps_commands.add_parser("set", help="set the gap preset, from none to large")
-    gaps_set.add_argument("level", type=int, choices=range(BAR_PRESET_LEVELS))
+    gaps_set.add_argument("level", type=int, choices=range(PRESET_LEVELS))
 
     borders = commands.add_parser("borders", help="manage the window border size")
     borders_commands = borders.add_subparsers(dest="borders_command", required=True)
     borders_commands.add_parser("get", help="print the border preset")
     borders_set = borders_commands.add_parser("set", help="set the border preset, from none to thick")
-    borders_set.add_argument("level", type=int, choices=range(BAR_PRESET_LEVELS))
+    borders_set.add_argument("level", type=int, choices=range(PRESET_LEVELS))
 
     animations = commands.add_parser("animations", help="manage shell and window animations")
     animations_commands = animations.add_subparsers(dest="animations_command", required=True)
