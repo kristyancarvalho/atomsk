@@ -23,8 +23,8 @@ Every personal preference lives in one JSON file, `~/.config/hyprism/user.json`.
 | `paths.screenshots` | `~/Pictures/Screenshots` | Default save folder for screenshots; the installer localizes it from your XDG Pictures directory |
 | `paths.recordings` | `~/Videos/Recordings` | Folder for screen recordings |
 | `hyprland.layout` | `"dwindle"` | Layout of normal workspaces, `dwindle` or `scrolling` |
-| `hyprland.gapsPreset` | `2` | Gaps between windows and to the screen, `0..3`: none, 2/5 px, 4/10 px, 8/20 px (inner/outer) |
-| `hyprland.borderPreset` | `0` | Window border size, `0..3`: none, 1, 2 or 4 px; the colors follow the theme |
+| `hyprland.gapsPreset` | `3` | Gaps between windows and to the screen, `0..6`: 0/0, 1/2, 2/5, 4/10, 6/14, 8/20, 12/30 px (inner/outer) |
+| `hyprland.borderPreset` | `0` | Window border size, `0..6`: 0, 1, 2, 3, 4, 6 or 8 px; the colors follow the theme |
 | `hyprland.windowAnimations` | `true` | Hyprland window and workspace animations; always off while the power saver is active |
 | `keyboard.default` | `null` | Layout override for all keyboards; `null` keeps the detected system layout |
 | `keyboard.devices` | `{}` | Per-device layout overrides set by `hyprism-shell keyboard set` |
@@ -35,14 +35,16 @@ Every personal preference lives in one JSON file, `~/.config/hyprism/user.json`.
 | --- | --- | --- |
 | `appearance.mode` | `"dark"` | `dark` or `light` |
 | `appearance.palette` | `"wallpaper"` | `wallpaper` or a preset: `nord`, `tokyo-night`, `catppuccin`, `gruvbox`, `everforest`, `rose-pine`, `solarized`, `dracula`, `one`, `kanagawa`, `oxocarbon`, `ayu`, `monochrome` |
-| `appearance.whiteTemperature` | `0` | Warmth of the light wallpaper theme, `0` (neutral) to `3` (amber) |
+| `appearance.whiteTemperature` | `0` | Warmth of the light wallpaper theme, `0` (neutral) to `6` (amber), mixing 0 to 62% warm white in seven steps |
 | `appearance.schedule.enabled` | `false` | Switch between light and dark automatically |
 | `appearance.schedule.lightStart`, `darkStart` | `"07:00"`, `"18:00"` | Start of the light and dark intervals |
-| `shell.surfaceOpacity` | `0.9` | Opacity of shell surfaces; `theme surface-opacity set 0..3` picks 1.0, 0.96, 0.9, or 0.78 |
-| `shell.cornerRadiusPreset` | `1` | Corner radius preset `0..3`, also applied to windows (8 to 24 px) |
-| `shell.blurPreset` | `2` | Compositor blur preset `0..3`; `0` disables blur |
+| `shell.surfaceOpacity` | `0.9` | Opacity of shell surfaces; `theme surface-opacity set 0..6` picks 1.0, 0.98, 0.96, 0.93, 0.9, 0.84, or 0.78 |
+| `shell.cornerRadiusPreset` | `3` | Corner radius preset `0..6`, also applied to windows (0 to 30 px) |
+| `shell.blurPreset` | `4` | Compositor blur preset `0..6`, from off to heavy; `0` disables blur |
 
 See [Theming](theming.md) for how these values reach each application.
+
+The opacity, corner radius, blur, white temperature, gap and border settings use seven levels, and `presetVersion` records which scale the file uses. Files saved with the earlier four level scale are converted by index the first time any `hyprism-shell` command, the shell start script or the installer reads them, so every setting keeps its value. The original is kept once as `user.json.presets-v1.bak` next to the file. The bar sizes and the animation speed keep four levels.
 
 ### Shell geometry
 

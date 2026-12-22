@@ -22,21 +22,22 @@ icon: terminal
 | `weather location [NAME]` | Show or resolve the weather location |
 | `theme get\|set\|toggle` | Dark or light appearance |
 | `theme palette get\|set NAME` | Wallpaper colors or a preset palette |
-| `theme temperature get\|set 0-3` | Warmth of the light wallpaper theme |
-| `theme surface-opacity set 0-3` | Shell surface opacity: 1.0, 0.96, 0.9, 0.78 |
-| `theme radius set 0-3` | Corner radius of shell surfaces and windows |
-| `theme blur set 0-3` | Compositor blur; `0` turns it off |
+| `theme temperature get\|set 0-6` | Warmth of the light wallpaper theme, from neutral to amber in seven steps |
+| `theme surface-opacity set 0-6` | Shell surface opacity: 1.0, 0.98, 0.96, 0.93, 0.9, 0.84, 0.78 |
+| `theme radius set 0-6` | Corner radius of shell surfaces and windows, from square to pill |
+| `theme blur set 0-6` | Compositor blur; `0` turns it off |
 | `theme sync` | Apply the saved compositor appearance to the running Hyprland |
 | `theme reset` | Restore every theme setting to its default |
 | `theme schedule get\|set\|enable\|disable` | Automatic light and dark switching |
 | `--version`, `-V`, `-v` | Print the installed Hyprism version |
+| `settings migrate` | Convert saved preset levels from the four level scale to the current one; runs by itself when needed |
 | `settings reset` | Restore the theme, windows (layout, gaps, borders), animations, bar and desktop widget visibility to their defaults in one step; the Reset to defaults button in Settings runs it |
 | `bar get\|reset` | Print or restore the bar configuration |
 | `bar edge\|align\|fill\|length\|thickness get\|set VALUE` | Bar edge, alignment, full width and size presets; see [Bar](configuration.md#bar) |
 | `bar margin get\|set 0-3` | Gap between the bar and the screen edge |
 | `bar item list\|set NAME on\|off` | Show or hide a bar element |
-| `gaps get\|set 0-3` | Gaps between windows: none, small, default, large |
-| `borders get\|set 0-3` | Window border size: none, thin, medium, thick |
+| `gaps get\|set 0-6` | Gaps between windows, from none to huge |
+| `borders get\|set 0-6` | Window border size: none, 1, 2, 3, 4, 6 or 8 px |
 | `animations speed get\|set 0-3` | Shell animation speed: off, fast, default, relaxed |
 | `animations windows get\|set on\|off` | Hyprland window animations |
 | `layout get\|set\|toggle` | Workspace layout, `dwindle` or `scrolling` |
@@ -108,9 +109,9 @@ hyprism-shell theme temperature get
 hyprism-shell theme temperature set 0
 hyprism-shell theme temperature set 1
 hyprism-shell theme temperature set 2
-hyprism-shell theme temperature set 3
-hyprism-shell theme surface-opacity set 2
-hyprism-shell theme radius set 1
+hyprism-shell theme temperature set 6
+hyprism-shell theme surface-opacity set 4
+hyprism-shell theme radius set 3
 hyprism-shell theme blur set 0
 hyprism-shell theme sync
 hyprism-shell theme reset
