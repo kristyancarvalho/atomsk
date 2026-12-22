@@ -110,7 +110,8 @@ Item {
 
             CompactBarItem {
                 visible: timeRow.weatherNow
-                anchors.right: parent.right
+                anchors.left: timeRow.clockShown ? undefined : parent.left
+                anchors.right: timeRow.clockShown ? parent.right : undefined
                 anchors.verticalCenter: parent.verticalCenter
                 theme: details.theme
                 iconName: details.controller.weatherIconName(details.controller.weather.weatherCode)

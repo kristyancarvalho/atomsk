@@ -31,7 +31,6 @@
     "islandWidth": 620,
     "compactHeight": 44,
     "topMargin": 8,
-    "reserveGap": 4,
     "surfaceOpacity": 0.9,
     "cornerRadiusPreset": 3,
     "blurPreset": 4,

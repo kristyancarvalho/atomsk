@@ -71,6 +71,8 @@ Item {
     }
     readonly property int cornerRadiusPreset: config.shell ? config.shell.cornerRadiusPreset : 3
     readonly property int blurPreset: config.shell ? config.shell.blurPreset : 4
+    readonly property int windowOuterGap: themePresets.gaps && themePresets.gaps[gapsPreset] ? themePresets.gaps[gapsPreset].outer : 10
+    onWindowOuterGapChanged: Design.windowOuterGap = windowOuterGap
     readonly property int gapsPreset: config.hyprland && Design.finePreset(config.hyprland.gapsPreset, -1) >= 0 ? config.hyprland.gapsPreset : 3
     readonly property int borderPreset: config.hyprland && Design.finePreset(config.hyprland.borderPreset, -1) >= 0 ? config.hyprland.borderPreset : 0
     readonly property bool windowAnimations: !config.hyprland || config.hyprland.windowAnimations !== false
@@ -125,7 +127,7 @@ Item {
         tasks: { enabled: true, limit: 3 },
         processes: { enabled: true, limit: 3 }
     })
-    property var config: ({ paths: { wallpapers: "~/Pictures/Wallpapers", screenshots: "~/Pictures/Screenshots", recordings: "~/Videos/Recordings" }, appearance: { mode: "dark", palette: "wallpaper", whiteTemperature: 0, schedule: { enabled: false, lightStart: "07:00", darkStart: "18:00" } }, hyprland: { layout: "dwindle" }, shell: { primaryMonitor: "", islandWidth: 560, compactHeight: Design.compactBarHeight, topMargin: Design.shellTopMargin, reserveGap: Design.compactBottomGap, surfaceOpacity: .9, cornerRadiusPreset: 3, blurPreset: 4, animationPack: "atomsk", widgetLayout: { side: "right", position: "legacy" }, widgets: widgetDefaults } })
+    property var config: ({ paths: { wallpapers: "~/Pictures/Wallpapers", screenshots: "~/Pictures/Screenshots", recordings: "~/Videos/Recordings" }, appearance: { mode: "dark", palette: "wallpaper", whiteTemperature: 0, schedule: { enabled: false, lightStart: "07:00", darkStart: "18:00" } }, hyprland: { layout: "dwindle" }, shell: { primaryMonitor: "", islandWidth: 560, compactHeight: Design.compactBarHeight, topMargin: Design.shellTopMargin, surfaceOpacity: .9, cornerRadiusPreset: 3, blurPreset: 4, animationPack: "atomsk", widgetLayout: { side: "right", position: "legacy" }, widgets: widgetDefaults } })
     property string rootDir: Quickshell.env("ATOMSK_ROOT") || Quickshell.shellDir + "/../.."
     readonly property bool developmentMode: Quickshell.env("ATOMSK_DEVELOPMENT") === "1"
     readonly property var panelModes: ["launcher", "wallpaper", "clipboard", "control", "network", "bluetooth", "settings", "power", "emoji", "switcher", "recordingSelector"]
@@ -138,7 +140,6 @@ Item {
             islandWidth: 560,
             compactHeight: Design.compactBarHeight,
             topMargin: Design.shellTopMargin,
-            reserveGap: Design.compactBottomGap,
             surfaceOpacity: .9,
             cornerRadiusPreset: 3,
             blurPreset: 4,

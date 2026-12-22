@@ -121,8 +121,8 @@ PanelWindow {
             width = Math.min(safeWidth, vertical ? 280 : 640)
             height = vertical ? 470 : 300
         } else if (mode === "emoji") {
-            width = Math.min(safeWidth, vertical ? 400 : Design.emojiPickerWidth)
-            const columns = Design.gridColumnCount(width - 2 * Design.spacingLg, Design.emojiCellSize)
+            const columns = Design.gridColumnCount(Math.min(safeWidth, vertical ? 400 : Design.emojiPickerWidth) - 2 * Design.spacingLg, Design.emojiCellSize)
+            width = columns * Design.emojiCellSize + 2 * Design.spacingLg
             height = Math.min(vertical ? 560 : 360, 90 + Design.gridContentHeight(controller.emojiResultCount, columns, Design.emojiCellSize, Design.emojiCellSize))
         } else if (mode === "switcher") {
             width = Math.min(safeWidth, vertical ? 340 : 920)

@@ -23,7 +23,7 @@ QtObject {
     readonly property int spacingLg: 18
     readonly property int shellTopMargin: 8
     readonly property int compactBarHeight: 44
-    readonly property int compactBottomGap: 4
+    property int windowOuterGap: 10
     readonly property int compactWidthMin: 580
     readonly property int compactWidthMax: 680
     readonly property int compactItemHeight: 30
@@ -541,7 +541,7 @@ QtObject {
     }
 
     function compactGap(shellConfig) {
-        return Math.max(0, Math.round(safeNumber(shellConfig ? shellConfig.reserveGap : compactBottomGap, compactBottomGap)))
+        return Math.max(0, barMargin(shellConfig) - Math.max(0, Math.round(safeNumber(windowOuterGap, 0))))
     }
 
     function launcherHeight(resultCount) {

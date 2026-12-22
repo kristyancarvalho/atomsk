@@ -20,6 +20,22 @@ class BarLayoutTests(unittest.TestCase):
             self.assertIn(f'anchors.{edge}: edge === "{edge}"', island)
         self.assertIn("Design.barThickness(controller.config.shell)", island)
 
+    def test_window_gap_matches_the_bar_edge_gap(self):
+        design = self.read("Design.qml")
+        self.assertIn("barMargin(shellConfig) - Math.max(0, Math.round(safeNumber(windowOuterGap, 0)))", design)
+        controller = self.read("ShellController.qml")
+        self.assertIn("onWindowOuterGapChanged: Design.windowOuterGap = windowOuterGap", controller)
+        self.assertNotIn("reserveGap", design + controller)
+
+    def test_emoji_picker_width_fits_whole_columns(self):
+        overlay = self.read("panels/MorphOverlay.qml")
+        self.assertIn("width = columns * Design.emojiCellSize + 2 * Design.spacingLg", overlay)
+
+    def test_weather_stays_left_without_a_clock_beside_it(self):
+        details = self.read("components/VerticalIslandDetails.qml")
+        self.assertIn("anchors.left: timeRow.clockShown ? undefined : parent.left", details)
+        self.assertIn("anchors.right: timeRow.clockShown ? parent.right : undefined", details)
+
     def test_floating_windows_use_bar_insets(self):
         for relative in ("osd/OsdWindow.qml", "panels/NotificationPopup.qml", "widgets/DesktopWidgets.qml"):
             with self.subTest(relative=relative):

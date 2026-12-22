@@ -54,7 +54,6 @@ The opacity, corner radius, blur, white temperature, gap and border settings use
 | `shell.islandWidth` | `620` | Legacy bar length, used only to pick the nearest `shell.bar` size when `shell.bar` is missing |
 | `shell.compactHeight` | `44` | Legacy bar thickness, used only to pick the nearest `shell.bar` size when `shell.bar` is missing |
 | `shell.topMargin` | `8` | Legacy gap between the bar and the screen edge, used only to pick the nearest `shell.bar.marginPreset` when `shell.bar` is missing |
-| `shell.reserveGap` | `4` | Gap between the bar and the space reserved for windows |
 | `shell.animationPack` | `"atomsk"` | Animation style for the shell and Hyprland: `atomsk`, `snappy`, `playful`, `fluid` or `minimal`; see [Animation packs](#animation-packs) |
 | `shell.animationPreset` | `2` | Animation speed, `0..3`: off, fast (0.6x), default, relaxed (1.6x); scales every shell and Hyprland animation, and off disables both |
 | `shell.widgetLayout.position` | `"center"` | Desktop widget board position: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
@@ -85,7 +84,7 @@ The bar is configured in Settings → Bar or with `atomsk-shell bar`. All fields
 | `shell.bar.fill` | `false` | Stretch the bar across the whole edge with no margin or rounded corners, like a traditional panel |
 | `shell.bar.lengthPreset` | `1` | Size along the edge, `0..3`: 520, 620, 740, 860 px (ignored when `fill` is on) |
 | `shell.bar.thicknessPreset` | `1` | Size across the edge, `0..3`: 36, 44, 52, 60 px |
-| `shell.bar.marginPreset` | `2` | Gap between the bar and the screen edge, `0..3`: 0, 4, 8, 14 px (always 0 when `fill` is on) |
+| `shell.bar.marginPreset` | `2` | Gap between the bar and the screen edge, `0..3`: 0, 4, 8, 14 px (always 0 when `fill` is on). Windows keep the same distance from the bar: the space reserved for them is this gap minus the outer window gap, so the two add up to this value unless the outer window gap is larger |
 | `shell.bar.items.<name>` | `true` | Show `workspaces`, `media`, `clock`, `weather`, `network`, `bluetooth` or `battery` |
 | `shell.bar.layout` | `{"start": ["workspaces", "media"], "center": ["clock", "weather"], "end": ["network", "bluetooth", "battery"]}` | Zone and order of each element, from the start of the bar to its end (top to bottom on a side bar). Unknown or repeated names are ignored, missing ones return to their default zone, and `media` cannot be in the center |
 
