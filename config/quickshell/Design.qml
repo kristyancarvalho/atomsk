@@ -69,15 +69,60 @@ QtObject {
     readonly property int compactRadius: radiusDefault
     property bool reducedMotion: false
     property real animationScale: 1
-    readonly property int animationInstant: reducedMotion ? 0 : Math.round(80 * animationScale)
-    readonly property int animationFast: reducedMotion ? 0 : Math.round(110 * animationScale)
-    readonly property int animationMorph: reducedMotion ? 0 : Math.round(150 * animationScale)
-    readonly property int easingEnter: Easing.OutQuart
-    readonly property int easingExit: Easing.InCubic
-    readonly property int easingMorph: Easing.OutQuart
-    readonly property int easingPanelMorph: Easing.OutBack
-    readonly property int easingMove: Easing.InOutCubic
-    readonly property real panelMorphOvershoot: .8
+    property int animationInstantBase: 80
+    property int animationFastBase: 110
+    property int animationMorphBase: 150
+    readonly property int animationInstant: reducedMotion ? 0 : Math.round(animationInstantBase * animationScale)
+    readonly property int animationFast: reducedMotion ? 0 : Math.round(animationFastBase * animationScale)
+    readonly property int animationMorph: reducedMotion ? 0 : Math.round(animationMorphBase * animationScale)
+    property int easingEnter: Easing.OutQuart
+    property int easingExit: Easing.InCubic
+    property int easingMorph: Easing.OutQuart
+    property int easingPanelMorph: Easing.OutBack
+    property int easingMove: Easing.InOutCubic
+    property real panelMorphOvershoot: .8
+    property real cardOvershoot: .35
+    property string morphStyle: "geometry"
+    readonly property var easingTypes: ({
+        Linear: Easing.Linear,
+        InQuad: Easing.InQuad,
+        OutQuad: Easing.OutQuad,
+        InOutQuad: Easing.InOutQuad,
+        InCubic: Easing.InCubic,
+        OutCubic: Easing.OutCubic,
+        InOutCubic: Easing.InOutCubic,
+        OutQuart: Easing.OutQuart,
+        InOutQuart: Easing.InOutQuart,
+        OutQuint: Easing.OutQuint,
+        InOutQuint: Easing.InOutQuint,
+        OutExpo: Easing.OutExpo,
+        OutBack: Easing.OutBack
+    })
+    function easingType(name, fallback) {
+        return typeof name === "string" && easingTypes[name] !== undefined ? easingTypes[name] : fallback
+    }
+    function durationValue(value, fallback) {
+        return Number.isInteger(value) && value > 0 ? value : fallback
+    }
+    function overshootValue(value, fallback) {
+        return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : fallback
+    }
+    function applyAnimationPack(pack) {
+        const shell = pack && typeof pack.shell === "object" && pack.shell ? pack.shell : {}
+        const easing = shell.easing && typeof shell.easing === "object" ? shell.easing : {}
+        const durations = shell.durations && typeof shell.durations === "object" ? shell.durations : {}
+        easingEnter = easingType(easing.enter, Easing.OutQuart)
+        easingExit = easingType(easing.exit, Easing.InCubic)
+        easingMorph = easingType(easing.morph, Easing.OutQuart)
+        easingMove = easingType(easing.move, Easing.InOutCubic)
+        easingPanelMorph = easingType(easing.panel, Easing.OutBack)
+        panelMorphOvershoot = overshootValue(shell.overshoot, .8)
+        cardOvershoot = overshootValue(shell.cardOvershoot, .35)
+        animationInstantBase = durationValue(durations.instant, 80)
+        animationFastBase = durationValue(durations.fast, 110)
+        animationMorphBase = durationValue(durations.morph, 150)
+        morphStyle = shell.morphStyle === "fade" ? "fade" : "geometry"
+    }
     readonly property int recordingDotCompactSize: 8
     readonly property int workspaceCellSize: 24
     readonly property int workspaceCellSpacing: 4

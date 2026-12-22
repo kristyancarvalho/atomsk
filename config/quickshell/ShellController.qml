@@ -58,7 +58,7 @@ Item {
     property var paletteCatalog: ({})
     readonly property int whiteTemperature: config.appearance ? Math.round(Design.clamp(config.appearance.whiteTemperature, 0, Design.fineLevels - 1)) : 0
     property bool presetMigrationRequested: false
-    property var themePresets: ({ surfaceOpacity: [], cornerRadius: [], blur: [], animationSpeed: [] })
+    property var themePresets: ({ surfaceOpacity: [], cornerRadius: [], blur: [], animationSpeed: [], animationPacks: [] })
     readonly property var surfaceOpacityPresets: themePresets.surfaceOpacity.map(preset => preset.shell)
     readonly property int surfaceOpacityIndex: {
         if (!surfaceOpacityPresets.length) return 4
@@ -75,6 +75,8 @@ Item {
     readonly property int borderPreset: config.hyprland && Design.finePreset(config.hyprland.borderPreset, -1) >= 0 ? config.hyprland.borderPreset : 0
     readonly property bool windowAnimations: !config.hyprland || config.hyprland.windowAnimations !== false
     readonly property int animationPreset: config.shell && Design.barPreset(config.shell.animationPreset, -1) >= 0 ? config.shell.animationPreset : 2
+    readonly property var animationPackIds: themePresets.animationPacks.map(pack => pack.id)
+    readonly property string animationPack: config.shell && animationPackIds.indexOf(config.shell.animationPack) >= 0 ? config.shell.animationPack : "atomsk"
     readonly property var bar: Design.barConfig(config.shell)
     readonly property string barEdge: bar.edge
     readonly property string barAlign: bar.align
@@ -122,7 +124,7 @@ Item {
         tasks: { enabled: true, limit: 3 },
         processes: { enabled: true, limit: 3 }
     })
-    property var config: ({ paths: { wallpapers: "~/Pictures/Wallpapers", screenshots: "~/Pictures/Screenshots", recordings: "~/Videos/Recordings" }, appearance: { mode: "dark", palette: "wallpaper", whiteTemperature: 0, schedule: { enabled: false, lightStart: "07:00", darkStart: "18:00" } }, hyprland: { layout: "dwindle" }, shell: { primaryMonitor: "", islandWidth: 560, compactHeight: Design.compactBarHeight, topMargin: Design.shellTopMargin, reserveGap: Design.compactBottomGap, surfaceOpacity: .9, cornerRadiusPreset: 3, blurPreset: 4, animationFast: Design.animationFast, animationNormal: Design.animationMorph, widgetLayout: { side: "right", position: "legacy" }, widgets: widgetDefaults } })
+    property var config: ({ paths: { wallpapers: "~/Pictures/Wallpapers", screenshots: "~/Pictures/Screenshots", recordings: "~/Videos/Recordings" }, appearance: { mode: "dark", palette: "wallpaper", whiteTemperature: 0, schedule: { enabled: false, lightStart: "07:00", darkStart: "18:00" } }, hyprland: { layout: "dwindle" }, shell: { primaryMonitor: "", islandWidth: 560, compactHeight: Design.compactBarHeight, topMargin: Design.shellTopMargin, reserveGap: Design.compactBottomGap, surfaceOpacity: .9, cornerRadiusPreset: 3, blurPreset: 4, animationPack: "atomsk", widgetLayout: { side: "right", position: "legacy" }, widgets: widgetDefaults } })
     property string rootDir: Quickshell.env("ATOMSK_ROOT") || Quickshell.shellDir + "/../.."
     readonly property bool developmentMode: Quickshell.env("ATOMSK_DEVELOPMENT") === "1"
     readonly property var panelModes: ["launcher", "wallpaper", "clipboard", "control", "network", "bluetooth", "settings", "power", "emoji", "switcher", "recordingSelector"]
@@ -139,8 +141,7 @@ Item {
             surfaceOpacity: .9,
             cornerRadiusPreset: 3,
             blurPreset: 4,
-            animationFast: Design.animationFast,
-            animationNormal: Design.animationMorph,
+            animationPack: "atomsk",
             bar: Design.barConfig(null),
             widgetLayout: { side: "right", position: "legacy" },
             widgets: mergedWidgetConfig({})
@@ -431,9 +432,10 @@ Item {
         return true
     }
 
-    function syncAnimationScale() {
+    function syncAnimation() {
         const scales = presetValues(themePresets.animationSpeed, "scale")
         Design.animationScale = validPresetValues(scales, 0) ? scales[animationPreset] : 1
+        Design.applyAnimationPack(themePresets.animationPacks.find(pack => pack.id === animationPack))
     }
 
     function migratePresets() {
@@ -506,8 +508,15 @@ Item {
         const preset = Design.barPreset(level, -1)
         if (preset < 0 || preset === animationPreset) return
         config = Object.assign({}, config, { shell: Object.assign({}, config.shell, { animationPreset: preset }) })
-        syncAnimationScale()
+        syncAnimation()
         Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "animations", "speed", "set", String(preset)])
+    }
+
+    function setAnimationPack(id) {
+        if (animationPackIds.indexOf(id) < 0 || id === animationPack) return
+        config = Object.assign({}, config, { shell: Object.assign({}, config.shell, { animationPack: id }) })
+        syncAnimation()
+        Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "animations", "pack", "set", id])
     }
 
     function setWindowAnimations(enabled) {
@@ -533,9 +542,9 @@ Item {
         updateBar(Design.barConfig(null))
         config = Object.assign({}, config, {
             hyprland: Object.assign({}, config.hyprland, { gapsPreset: 3, borderPreset: 0, windowAnimations: true }),
-            shell: Object.assign({}, config.shell, { animationPreset: 2 })
+            shell: Object.assign({}, config.shell, { animationPreset: 2, animationPack: "atomsk" })
         })
-        syncAnimationScale()
+        syncAnimation()
         updateWidgets(widgetNames, true)
         Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "settings", "reset"])
     }
@@ -1135,7 +1144,7 @@ Item {
     Timer { id: osdTimer; interval: 1600; onTriggered: controller.hideOsd() }
     Timer {
         id: floatingRelease
-        interval: Math.max(1, Math.round(Design.safeNumber(controller.config.shell.animationNormal, Design.animationMorph))) + Design.animationFast
+        interval: Math.max(1, Design.animationMorph) + Design.animationFast
         onTriggered: controller.floatingSurfacesSuppressed = controller.hubSurfaceOpen
     }
     Timer {

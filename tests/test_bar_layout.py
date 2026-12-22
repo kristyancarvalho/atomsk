@@ -1,10 +1,12 @@
 import isolation
+import importlib.util
 from pathlib import Path
 import re
 import unittest
 
 
-QML_ROOT = Path(__file__).resolve().parents[1] / "config/quickshell"
+ROOT = Path(__file__).resolve().parents[1]
+QML_ROOT = ROOT / "config/quickshell"
 
 
 class BarLayoutTests(unittest.TestCase):
@@ -99,7 +101,7 @@ class BarLayoutTests(unittest.TestCase):
         config = self.read("lockscreen.qml")
         self.assertIn("bar: controller.barFromShell(incoming)", config)
         self.assertIn("controller.applyBarPresets(parsed)", config)
-        self.assertIn("controller.syncAnimationScale()", config)
+        self.assertIn("controller.syncAnimation()", config)
 
     def test_settings_panel_offers_every_bar_element_and_desktop_widget(self):
         panel = self.read("panels/SettingsPanel.qml")
@@ -142,6 +144,28 @@ class BarLayoutTests(unittest.TestCase):
         self.assertIn("readonly property bool zoned: controller.barFill", details)
         self.assertEqual(details.count("Layout.fillHeight: true"), 4)
 
+    def test_animation_packs_reach_the_shell(self):
+        design = self.read("Design.qml")
+        for token in ("property int easingEnter", "property int easingPanelMorph", "property real panelMorphOvershoot", "property real cardOvershoot", "function applyAnimationPack(pack)"):
+            self.assertIn(token, design)
+        table = re.search(r"readonly property var easingTypes: \(\{(.*?)\}\)", design, re.S).group(1)
+        allowed = importlib.util.spec_from_file_location("atomsk_pack_appearance", ROOT / "scripts/theme/hyprland_appearance.py")
+        module = importlib.util.module_from_spec(allowed)
+        allowed.loader.exec_module(module)
+        self.assertEqual(re.findall(r"(\w+): Easing\.\1\b", table), list(module.SHELL_EASINGS))
+        controller = self.read("ShellController.qml")
+        for token in ("function setAnimationPack(id)", "Design.applyAnimationPack(", '"animations", "pack", "set", id', 'animationPack: "atomsk"'):
+            self.assertIn(token, controller)
+        self.assertNotIn("animationNormal", controller)
+        for name in ("shell.qml", "lockscreen.qml"):
+            with self.subTest(name=name):
+                self.assertIn("animationPack: Design.safeText(", self.read(name))
+        overlay = self.read("panels/MorphOverlay.qml")
+        self.assertIn('Design.morphStyle === "fade"', overlay)
+        self.assertIn("Design.animationMorph", overlay)
+        self.assertNotIn("animationNormal", overlay)
+        self.assertIn("Design.cardOvershoot", self.read("components/DesktopCard.qml"))
+
     def test_settings_panel_exposes_gaps_borders_animations_and_bar_margin(self):
         panel = self.read("panels/SettingsPanel.qml")
         for call in ("setGapsPreset", "setBorderPreset", "setAnimationPreset", "setWindowAnimations", "setBarMargin"):
@@ -151,7 +175,7 @@ class BarLayoutTests(unittest.TestCase):
             self.assertIn(command, controller)
         self.assertIn("Design.animationScale = validPresetValues(scales, 0) ? scales[animationPreset] : 1", controller)
         design = self.read("Design.qml")
-        self.assertIn("Math.round(110 * animationScale)", design)
+        self.assertIn("Math.round(animationFastBase * animationScale)", design)
         self.assertIn("function barEdgeMargin(shellConfig)", design)
 
     def test_full_width_surfaces_are_square_on_the_edge_and_replace_the_bar(self):

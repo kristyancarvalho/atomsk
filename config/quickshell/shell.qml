@@ -312,13 +312,14 @@ ShellRoot {
                 blurPreset: Design.finePreset(incomingBlur, defaultShell.blurPreset),
                 bar: shellController.barFromShell(incomingShell),
                 animationPreset: Design.barPreset(incomingShell.animationPreset, 2),
+                animationPack: Design.safeText(incomingShell.animationPack, "atomsk"),
                 widgetLayout: Object.assign({}, defaultShell.widgetLayout, incomingShell.widgetLayout || {}),
                 widgets: shellController.mergedWidgetConfig(incomingShell.widgets || {})
             })
         }
         Design.shellSurfaceOpacity = shellController.config.shell.surfaceOpacity
         Design.cornerRadiusPreset = shellController.config.shell.cornerRadiusPreset
-        shellController.syncAnimationScale()
+        shellController.syncAnimation()
         shellController.configurationRevision += 1
         updateThemeSchedule()
         shellController.syncPowerSaver()
@@ -328,9 +329,10 @@ ShellRoot {
         const parsed = JSON.parse(raw)
         if (!parsed || !Array.isArray(parsed.surfaceOpacity) || !Array.isArray(parsed.cornerRadius) || !Array.isArray(parsed.blur) || parsed.version !== Design.presetVersion || ["surfaceOpacity", "cornerRadius", "blur", "gaps", "borders", "whiteTemperature"].some(name => !Array.isArray(parsed[name]) || parsed[name].length !== Design.fineLevels)) throw new Error("invalid theme presets")
         if (!shellController.applyBarPresets(parsed) || !shellController.validPresetValues(shellController.presetValues(parsed.animationSpeed, "scale"), 0)) throw new Error("invalid bar or animation presets")
+        if (!Array.isArray(parsed.animationPacks) || !parsed.animationPacks.length) throw new Error("invalid animation packs")
         shellController.themePresets = parsed
         Design.radiusScales = parsed.cornerRadius.map(preset => preset.scale)
-        shellController.syncAnimationScale()
+        shellController.syncAnimation()
         presetError = ""
     }
     function applyTheme(raw: string): void {

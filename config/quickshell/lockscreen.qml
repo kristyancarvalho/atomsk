@@ -54,12 +54,13 @@ ShellRoot {
                 cornerRadiusPreset: Design.finePreset(radius, defaults.cornerRadiusPreset),
                 bar: controller.barFromShell(incoming),
                 animationPreset: Design.barPreset(incoming.animationPreset, 2),
+                animationPack: Design.safeText(incoming.animationPack, "atomsk"),
                 widgets: controller.mergedWidgetConfig(incoming.widgets || {})
             })
         })
         Design.shellSurfaceOpacity = controller.config.shell.surfaceOpacity
         Design.cornerRadiusPreset = controller.config.shell.cornerRadiusPreset
-        controller.syncAnimationScale()
+        controller.syncAnimation()
     }
 
     function applyTheme(raw: string): void {
@@ -75,8 +76,8 @@ ShellRoot {
         if (!parsed || !Array.isArray(parsed.cornerRadius)) throw new Error("invalid theme presets")
         Design.radiusScales = parsed.cornerRadius.map(preset => preset.scale)
         controller.applyBarPresets(parsed)
-        controller.themePresets = Object.assign({}, controller.themePresets, { animationSpeed: Array.isArray(parsed.animationSpeed) ? parsed.animationSpeed : [] })
-        controller.syncAnimationScale()
+        controller.themePresets = Object.assign({}, controller.themePresets, { animationSpeed: Array.isArray(parsed.animationSpeed) ? parsed.animationSpeed : [], animationPacks: Array.isArray(parsed.animationPacks) ? parsed.animationPacks : [] })
+        controller.syncAnimation()
     }
 
     function applyCatalog(raw: string): void {

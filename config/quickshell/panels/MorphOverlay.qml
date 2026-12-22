@@ -46,7 +46,7 @@ PanelWindow {
     readonly property bool glassBottom: edge === "bottom" || vertical && align === "end"
     readonly property bool glassLeft: edge === "left" || !vertical && align === "start"
     readonly property bool glassRight: edge === "right" || !vertical && align === "end"
-    readonly property int morphDuration: Design.reducedMotion ? 1 : Math.max(1, Math.round(Design.safeNumber(controller.config.shell.animationNormal, Design.animationMorph) * Design.animationScale))
+    readonly property int morphDuration: Design.reducedMotion ? 1 : Math.max(1, Design.animationMorph)
     readonly property int morphWidthRounded: Math.round(morphWidth)
     readonly property int morphHeightRounded: Math.round(morphHeight)
     readonly property int shadowInset: Math.min(Design.surfaceShadowExtent, edgeMargin)
@@ -146,6 +146,18 @@ PanelWindow {
     }
 
     function startMorph(nextGeometry) {
+        if (Design.morphStyle === "fade") {
+            morphAnimation.stop()
+            morphFrom = nextGeometry
+            morphTarget = nextGeometry
+            morphProgress = 1
+            contentFade.restart()
+            return
+        }
+        if (contentFade.running) {
+            contentFade.stop()
+            content.opacity = 1
+        }
         if (morphAnimation.running && Math.abs(morphTarget.width - nextGeometry.width) < .5 && Math.abs(morphTarget.height - nextGeometry.height) < .5 && Math.abs(morphTarget.radius - nextGeometry.radius) < .1) return
         const currentGeometry = { width: morphWidth, height: morphHeight, radius: morphRadius }
         if (Math.abs(currentGeometry.width - nextGeometry.width) < .5 && Math.abs(currentGeometry.height - nextGeometry.height) < .5 && Math.abs(currentGeometry.radius - nextGeometry.radius) < .1) {
@@ -253,6 +265,16 @@ PanelWindow {
         duration: window.morphDuration
         easing.type: Design.easingPanelMorph
         easing.overshoot: Design.panelMorphOvershoot
+    }
+
+    NumberAnimation {
+        id: contentFade
+        target: content
+        property: "opacity"
+        from: 0
+        to: 1
+        duration: window.morphDuration
+        easing.type: Design.easingEnter
     }
 
     Timer {

@@ -57,7 +57,6 @@ The opacity, corner radius, blur, white temperature, gap and border settings use
 | `shell.reserveGap` | `4` | Gap between the bar and the space reserved for windows |
 | `shell.animationPack` | `"atomsk"` | Animation style for the shell and Hyprland: `atomsk`, `snappy`, `playful`, `fluid` or `minimal`; see [Animation packs](#animation-packs) |
 | `shell.animationPreset` | `2` | Animation speed, `0..3`: off, fast (0.6x), default, relaxed (1.6x); scales every shell and Hyprland animation, and off disables both |
-| `shell.animationFast`, `shell.animationNormal` | `110`, `150` | Base animation durations in milliseconds, before the speed preset is applied |
 | `shell.widgetLayout.position` | `"center"` | Desktop widget board position: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
 
 ### Animation packs
@@ -71,6 +70,8 @@ A pack sets the character of every animation in one choice: the curves, the move
 | `playful` | Springs and overshoot, windows that pop in with a bounce |
 | `fluid` | Long, smooth movement with workspaces that slide and fade |
 | `minimal` | Fades only: nothing scales, slides or grows |
+
+The base durations of the shell animations belong to the pack, so the old `shell.animationFast` and `shell.animationNormal` keys are no longer read.
 
 ### Bar
 

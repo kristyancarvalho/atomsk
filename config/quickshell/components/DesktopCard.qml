@@ -17,7 +17,7 @@ Glass {
         NumberAnimation {
             duration: Design.animationMorph
             easing.type: Design.easingPanelMorph
-            easing.overshoot: .35
+            easing.overshoot: Design.cardOvershoot
         }
     }
 
