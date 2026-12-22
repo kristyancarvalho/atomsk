@@ -1,5 +1,6 @@
 import isolation
 import importlib.util
+import json
 from pathlib import Path
 import re
 import unittest
@@ -165,10 +166,13 @@ class BarLayoutTests(unittest.TestCase):
         self.assertIn("Design.animationMorph", overlay)
         self.assertNotIn("animationNormal", overlay)
         self.assertIn("Design.cardOvershoot", self.read("components/DesktopCard.qml"))
+        presets = json.loads((ROOT / "config/theme/presets.json").read_text(encoding="utf-8"))
+        order = re.search(r"animationPackOrder: \[(.*?)\]", self.read("panels/SettingsPanel.qml")).group(1)
+        self.assertEqual(re.findall(r'"(\w+)"', order), [pack["id"] for pack in presets["animationPacks"]])
 
     def test_settings_panel_exposes_gaps_borders_animations_and_bar_margin(self):
         panel = self.read("panels/SettingsPanel.qml")
-        for call in ("setGapsPreset", "setBorderPreset", "setAnimationPreset", "setWindowAnimations", "setBarMargin"):
+        for call in ("setGapsPreset", "setBorderPreset", "setAnimationPack", "setAnimationPreset", "setWindowAnimations", "setBarMargin"):
             self.assertIn(f"controller.{call}(", panel)
         controller = self.read("ShellController.qml")
         for command in ('"gaps", "set"', '"borders", "set"', '"animations", "speed", "set"', '"animations", "windows", "set"', '["margin", "set"'):

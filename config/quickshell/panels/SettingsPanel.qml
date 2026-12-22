@@ -11,6 +11,7 @@ FocusScope {
     readonly property var schedule: controller.config.appearance.schedule || ({})
     readonly property int appearanceIndex: schedule.enabled ? 0 : controller.lightTheme ? 1 : 2
     readonly property bool vertical: controller.barVertical
+    readonly property var animationPackOrder: ["atomsk", "snappy", "playful", "fluid", "minimal"]
     readonly property var barItemEntries: [
         { name: "workspaces", label: I18n.tr("settings.itemWorkspaces"), icon: "apps" },
         { name: "media", label: I18n.tr("settings.itemMedia"), icon: "media" },
@@ -355,6 +356,18 @@ FocusScope {
                 Layout.fillWidth: true
                 theme: panel.theme
                 title: I18n.tr("settings.sectionAnimations")
+
+                AppearanceChoice {
+                    id: animationPack
+                    width: parent.width
+                    inline: true
+                    theme: panel.theme
+                    label: I18n.tr("settings.animationPack")
+                    iconName: "tune"
+                    options: [I18n.tr("settings.packAtomsk"), I18n.tr("settings.packSnappy"), I18n.tr("settings.packPlayful"), I18n.tr("settings.packFluid"), I18n.tr("settings.packMinimal")]
+                    value: Math.max(0, panel.animationPackOrder.indexOf(panel.controller.animationPack))
+                    onChanged: value => panel.controller.setAnimationPack(panel.animationPackOrder[value])
+                }
 
                 AppearanceChoice {
                     id: animationSpeed
