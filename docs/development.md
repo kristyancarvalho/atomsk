@@ -12,7 +12,7 @@ This guide covers working on Atomsk Shell from a clone. The [architecture guide]
 
 ```bash
 git clone https://github.com/kristyancarvalho/atomsk-shell.git
-cd atomsk
+cd atomsk-shell
 ```
 
 Nothing has to be compiled. QML, Python, Lua, and shell scripts run directly from the checkout. Running the tests needs `python3` with Pillow; the QML focus test also needs `qmltestrunner` from Qt 6 and is skipped when it is missing. The development session needs a running Hyprland desktop.

@@ -39,7 +39,7 @@ const categoryIcons = { 'Get started': PackageCheck, Guides: SlidersHorizontal, 
     {siteUrl && <><meta property="og:image" content={`${siteUrl}/branding/banner.png`} /><meta name="twitter:image" content={`${siteUrl}/branding/banner.png`} /></>}
     {canonical && <link rel="canonical" href={canonical} />}
     <title>{pageTitle}</title>
-    <link rel="icon" href="/branding/logo-mark.svg" type="image/svg+xml" />
+    <link rel="icon" href="/branding/favicon.png" type="image/png" sizes="64x64" />
     <script is:inline>
       const savedTheme = localStorage.getItem('atomsk-theme');
       const systemTheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -49,7 +49,7 @@ const categoryIcons = { 'Get started': PackageCheck, Guides: SlidersHorizontal, 
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
-      <a class="brand" href="/" aria-label="Atomsk Shell home"><img class="brand-light" src="/branding/logo-light.svg" alt="Atomsk Shell" width="150" height="38" /><img class="brand-dark" src="/branding/logo-dark.svg" alt="" width="150" height="38" /></a>
+      <a class="brand" href="/" aria-label="Atomsk Shell home"><img class="brand-light" src="/branding/logo-light.svg" alt="Atomsk Shell" width="176" height="54" /><img class="brand-dark" src="/branding/logo-dark.svg" alt="" width="176" height="54" /></a>
       <button class="mobile-menu-button" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation"><Menu class="menu-open" size={20} aria-hidden="true" /><X class="menu-close" size={20} aria-hidden="true" /></button>
       <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
         <a class:list={[{ active: active === 'docs' }, 'nav-link']} href="/docs/"><BookOpen size={15} aria-hidden="true" />Docs</a>
@@ -78,7 +78,7 @@ const categoryIcons = { 'Get started': PackageCheck, Guides: SlidersHorizontal, 
       </div>
     ) : <main id="main"><slot /></main>}
     <footer class="site-footer">
-      <a href="/" class="footer-brand"><img src="/branding/logo-mark.svg" alt="" width="24" height="24" /> Atomsk Shell</a>
+      <a href="/" class="footer-brand"><img src="/branding/favicon.png" alt="" width="24" height="24" /> Atomsk Shell</a>
       <span>Hyprland · Quickshell · Arch Linux</span>
       <div><a href="/docs/">Documentation</a><a href="/gallery/">Gallery</a><a href="/releases/">Releases</a><a href="https://github.com/kristyancarvalho/atomsk-shell" target="_blank" rel="noreferrer">Source <ArrowUpRight size={13} aria-hidden="true" /></a></div>
     </footer>

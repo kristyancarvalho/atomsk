@@ -30,7 +30,7 @@ For a repository-managed installation instead, clone Atomsk Shell and run the in
 
 ```bash
 git clone https://github.com/kristyancarvalho/atomsk-shell.git
-cd atomsk
+cd atomsk-shell
 make install
 ```
 
@@ -52,6 +52,31 @@ Useful maintenance targets are available through `make help`. Run `make check` t
 > Installation provisions packages and replaces user paths managed by Atomsk Shell. Conflicting paths are moved to `~/.local/state/atomsk/backups/` before links are created. Uninstallation archives the runtime and `user.json` under `~/.local/state/atomsk/uninstalled/`.
 
 The AUR packages own immutable files under `/usr/share/atomsk` and `/usr/bin`. User preferences remain under `~/.config/atomsk` and are not removed with the package.
+
+## Upgrading from Hyprism
+
+Atomsk Shell is the new name of Hyprism. The code is the same project, so an existing installation upgrades in place and keeps its settings.
+
+From a repository checkout, pull the latest changes and run `sudo make update`. The installer first moves your data to the new names, then reapplies everything else:
+
+| Before | After |
+| --- | --- |
+| `~/.local/share/hyprism` | `~/.local/share/atomsk` |
+| `~/.config/hyprism` (including `user.json`) | `~/.config/atomsk` |
+| `~/.cache/hyprism` | `~/.cache/atomsk` |
+| `~/.local/state/hyprism` | `~/.local/state/atomsk` |
+| `/etc/pam.d/hyprism-lock` | `/etc/pam.d/atomsk-lock` (your changes are copied) |
+| `hyprism-pixie` SDDM theme and `20-hyprism.conf` | `atomsk-pixie` and `20-atomsk.conf` |
+| `hyprism-shell` and the other `hyprism-*` commands | `atomsk-shell` and `atomsk-*` |
+| `HYPRISM_*` environment variables | `ATOMSK_*` |
+
+Nothing is deleted. Replaced files, the previous login theme, the old fonts and the generated GTK, Kvantum and icon themes are archived under `~/.local/state/atomsk/backups/<timestamp>/`, and the lines that source the Starship prompt in `~/.zshrc`, `~/.bashrc` and `fish` are updated with a `.pre-atomsk.bak` copy next to them.
+
+For one release the old names keep working: `~/.local/share/hyprism`, `~/.config/hyprism` and `~/.cache/hyprism` are links to the new directories, and the `hyprism-*` commands still run. This keeps a session that is already open working. After the update, run `atomsk-reload-shell` and log in again once so that Hyprland's shortcuts use the new paths. The compatibility links and commands will be removed in the next release, so update scripts that call them.
+
+With the AUR packages, `atomsk-shell` replaces `hyprism-shell` and `atomsk-shell-git` replaces `hyprism-shell-git`. The next `atomsk-shell init`, or the next shell start, moves your user data in the same way. `/usr/bin/hyprism-shell` remains as a link to `atomsk-shell` for now.
+
+To go back, restore the archived paths from the backup directory; the previous release is still available at the `v0.4.0` tag.
 
 ## Requirements and support
 

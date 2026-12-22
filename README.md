@@ -1,11 +1,16 @@
 <p align="center">
-  <img src="assets/branding/banner.svg" alt="Atomsk Shell — your wallpaper, refracted through the desktop" width="100%">
+  <img src="assets/branding/banner.svg" alt="Atomsk Shell — themes pop out of your wallpaper, please don&#39;t ask how" width="100%">
 </p>
 
 <h1 align="center">Atomsk Shell</h1>
 
 <p align="center">
-  <strong>A cohesive, wallpaper-driven Hyprland desktop built with Quickshell.</strong>
+  <strong>A cohesive, wallpaper-driven Hyprland desktop built with Quickshell.</strong><br>
+  <em>Themes pop out of your wallpaper. Please don&#39;t ask how.</em>
+</p>
+
+<p align="center">
+  Atomsk Shell was called Hyprism until v0.4.0. See <a href="docs/installation.md#upgrading-from-hyprism">Upgrading from Hyprism</a>.
 </p>
 
 <p align="center">

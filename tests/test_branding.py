@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 
 BRANDING = Path(__file__).resolve().parents[1] / "assets/branding"
 SVGS = ["banner.svg", "logo-dark.svg", "logo-light.svg", "logo-mark.svg", "logo-mono.svg"]
-PNG_SIZES = {"banner.png": (1600, 400), "logo-mark.png": (512, 512)}
+PNG_SIZES = {"banner.png": (1600, 400), "logo-mark.png": (512, 512), "favicon.png": (64, 64)}
 
 
 def png_size(path):
