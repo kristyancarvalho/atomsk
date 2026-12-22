@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+root_dir=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../../.." && pwd)
+action=${1:-start}
+case "$action" in
+  start|stop|status|env) ;;
+  *) printf 'usage: %s [start|stop|status|env]\n' "${0##*/}" >&2; exit 2 ;;
+esac
+
+parent_runtime=${XDG_RUNTIME_DIR:-}
+media_base="${ATOMSK_MEDIA_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/atomsk-media}"
+media_runtime="${parent_runtime:-/tmp}/atomsk-cap"
+pid_file="$media_runtime/session.pid"
+log_dir="$media_base/logs"
+fixtures="$root_dir/scripts/dev/media/fixtures"
+
+alive() { [[ -n ${1:-} ]] && kill -0 -- "-$1" 2>/dev/null; }
+recorded_group() { [[ -r $pid_file ]] && cat "$pid_file" || true; }
+
+stop_session() {
+  local group
+  group=$(recorded_group)
+  if alive "$group" && [[ $(ps -o args= -p "$group" 2>/dev/null) == *"atomsk-media-session"* ]]; then
+    kill -TERM -- "-$group" 2>/dev/null || true
+    for _ in 1 2 3 4 5 6 7 8 9 10; do alive "$group" || break; sleep 0.5; done
+    alive "$group" && kill -KILL -- "-$group" 2>/dev/null || true
+    printf 'Stopped capture session (process group %s)\n' "$group"
+  else
+    printf 'No capture session is running\n'
+  fi
+  rm -rf -- "$media_runtime"
+}
+
+session_env() {
+  printf '%s\n' \
+    "ATOMSK_ROOT=$root_dir" \
+    "ATOMSK_CONFIG=$media_base/config/atomsk/user.json" \
+    "ATOMSK_CACHE_DIR=$media_base/cache/atomsk" \
+    "ATOMSK_WALLPAPER_DIR=$root_dir/wallpapers" \
+    "ATOMSK_QS_PATH=$root_dir/config/quickshell/shell.qml" \
+    "ATOMSK_DEVELOPMENT=1" \
+    "ATOMSK_POWER_SUPPLY_DIR=$fixtures/power_supply" \
+    "ATOMSK_WEATHER_FIXTURE=$fixtures/weather.json" \
+    "HOME=$media_base/home" \
+    "XDG_CONFIG_HOME=$media_base/config" \
+    "XDG_CACHE_HOME=$media_base/cache" \
+    "XDG_STATE_HOME=$media_base/state" \
+    "XDG_DATA_HOME=${XDG_DATA_HOME:-$HOME/.local/share}" \
+    "XDG_RUNTIME_DIR=$media_runtime" \
+    "PATH=$fixtures/bin:$root_dir/scripts:$PATH"
+}
+
+case "$action" in
+  stop) stop_session; exit 0 ;;
+  env) session_env; exit 0 ;;
+  status)
+    group=$(recorded_group)
+    if alive "$group"; then printf 'running (process group %s)\n' "$group"; else printf 'stopped\n'; fi
+    exit 0 ;;
+esac
+
+missing=()
+for tool in Hyprland dbus-run-session qs awww-daemon awww jq python3 bwrap; do
+  command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
+done
+if ((${#missing[@]})); then
+  printf 'Missing required commands: %s\n' "${missing[*]}" >&2
+  exit 127
+fi
+if [[ -z $parent_runtime || ! -d $parent_runtime || -z ${WAYLAND_DISPLAY:-} ]]; then
+  printf 'Run this from inside a graphical session.\n' >&2
+  exit 1
+fi
+parent_socket=$WAYLAND_DISPLAY
+[[ $parent_socket == /* ]] || parent_socket="$parent_runtime/$parent_socket"
+[[ -S $parent_socket ]] || { printf 'Parent Wayland socket not found: %s\n' "$parent_socket" >&2; exit 1; }
+
+group=$(recorded_group)
+if alive "$group"; then
+  printf 'A capture session is already running (process group %s)\n' "$group" >&2
+  exit 1
+fi
+rm -rf -- "$media_runtime"
+
+install -d -m 0700 "$media_runtime" "$media_base" "$media_base/home" "$media_base/config/atomsk" "$media_base/cache" "$media_base/state" "$log_dir"
+cp "$root_dir/config/user.json" "$media_base/config/atomsk/user.json"
+parent_name=${parent_socket##*/}
+ln -s "$parent_socket" "$media_runtime/$parent_name"
+for socket in pipewire-0 pulse; do
+  [[ -e $parent_runtime/$socket ]] && ln -s "$parent_runtime/$socket" "$media_runtime/$socket"
+done
+
+log="$log_dir/session.log"
+: >"$log"
+mapfile -t env_args < <(session_env)
+env_args+=("WAYLAND_DISPLAY=$parent_name")
+
+cleanup() {
+  local code=$?
+  trap - EXIT INT TERM
+  if [[ -n ${child:-} ]] && alive "$child"; then
+    kill -TERM -- "-$child" 2>/dev/null || true
+    for _ in 1 2 3 4 5 6 7 8 9 10; do alive "$child" || break; sleep 0.5; done
+    alive "$child" && kill -KILL -- "-$child" 2>/dev/null || true
+  fi
+  rm -rf -- "$media_runtime"
+  exit "$code"
+}
+trap cleanup EXIT INT TERM
+
+setsid -w env -u HYPRLAND_INSTANCE_SIGNATURE -u HYPRLAND_CMD -u QS_CONFIG_NAME "${env_args[@]}" \
+  bwrap --dev-bind / / --unshare-pid --proc /proc --die-with-parent \
+  bash -c 'exec -a atomsk-media-session dbus-run-session -- Hyprland -c "$ATOMSK_ROOT/config/hypr/hyprland.lua"' >>"$log" 2>&1 &
+child=$!
+printf '%s\n' "$child" >"$pid_file"
+printf 'Capture session started (process group %s). Log: %s\n' "$child" "$log"
+wait "$child" || code=$?
+exit "${code:-0}"

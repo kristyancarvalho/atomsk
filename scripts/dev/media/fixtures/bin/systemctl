@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+case " $* " in
+  *" show "*) printf 'loaded\nactive\n' ;;
+  *" is-active "*) exit 3 ;;
+esac
+exit 0

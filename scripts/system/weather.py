@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 import json, os, pathlib, subprocess, time, urllib.parse, urllib.request
+fixture = os.environ.get('ATOMSK_WEATHER_FIXTURE')
+if fixture:
+    sample = json.loads(pathlib.Path(fixture).read_text()); sample['updatedAt'] = int(time.time()); print(json.dumps(sample)); raise SystemExit
 home = pathlib.Path.home(); cache = pathlib.Path(os.environ.get('ATOMSK_CACHE_DIR', home/'.cache/atomsk'))/'state/weather.json'
 config = pathlib.Path(os.environ.get('ATOMSK_CONFIG', home/'.config/atomsk/user.json'))
 try: configuration=json.loads(config.read_text())

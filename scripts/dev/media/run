@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+here=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)
+[[ $# -gt 0 ]] || { printf 'usage: %s COMMAND [ARGUMENT...]\n' "${0##*/}" >&2; exit 2; }
+
+mapfile -t session_env < <("$here/session" env)
+runtime=$(printf '%s\n' "${session_env[@]}" | sed -n 's/^XDG_RUNTIME_DIR=//p')
+signature=$(ls -t "$runtime/hypr" 2>/dev/null | head -n 1)
+[[ -n $signature ]] || { printf 'No capture session is running\n' >&2; exit 1; }
+socket=$(cd "$runtime" && ls -d wayland-* 2>/dev/null | grep -v '\.lock$' | head -n 1)
+
+exec env -u QS_CONFIG_NAME -u WAYLAND_DISPLAY -u DISPLAY "${session_env[@]}" \
+  "HYPRLAND_INSTANCE_SIGNATURE=$signature" "WAYLAND_DISPLAY=${socket:-wayland-1}" "$@"
