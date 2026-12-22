@@ -52,8 +52,15 @@ ensure_user_line() {
   as_user sh -c 'touch "$1"; if [ -s "$1" ] && [ -n "$(tail -c 1 "$1")" ]; then printf "\n" >> "$1"; fi; printf "%s\n" "$2" >> "$1"' sh "$destination" "$line"
 }
 link_path() {
-  local source=$1 destination=$2
-  if [[ -L $destination && $(readlink -f "$destination" 2>/dev/null || true) == $(readlink -f "$source") ]]; then return; fi
+  local source=$1 destination=$2 current
+  if [[ -L $destination && $(readlink -f "$destination" 2>/dev/null || true) == $(readlink -f "$source") ]]; then
+    current=$(readlink "$destination")
+    if [[ $current != "$source" && $current == *hyprism* ]]; then
+      run ln -sfn "$source" "$destination"
+      ((dry_run)) || chown -h "$target_user:$target_group" "$destination"
+    fi
+    return
+  fi
   backup_path "$destination" "$source"
   run install -d -o "$target_user" -g "$target_group" "$(dirname "$destination")"
   run ln -s "$source" "$destination"
@@ -141,6 +148,34 @@ if ((install_packages)); then
   fi
 fi
 
+migrate_legacy="$repo_dir/scripts/system/migrate-legacy"
+if ((dry_run)); then
+  env HOME="$target_home" "$migrate_legacy" --dry-run
+else
+  as_user "$migrate_legacy"
+fi
+
+user_runtime="/run/user/$(id -u "$target_user")"
+user_systemctl() { as_user env XDG_RUNTIME_DIR="$user_runtime" DBUS_SESSION_BUS_ADDRESS="unix:path=$user_runtime/bus" systemctl --user "$@"; }
+legacy_sunset_unit=hyprism-hyprsunset.service
+sunset_enabled=0
+sunset_active=0
+if ((dry_run == 0)) && [[ -S $user_runtime/bus ]]; then
+  if user_systemctl is-enabled --quiet "$legacy_sunset_unit" 2>/dev/null; then sunset_enabled=1; fi
+  if user_systemctl is-active --quiet "$legacy_sunset_unit" 2>/dev/null; then sunset_active=1; fi
+  if ((sunset_enabled || sunset_active)); then user_systemctl disable --now "$legacy_sunset_unit" 2>/dev/null || true; fi
+fi
+
+lock_pam_service="/etc/pam.d/atomsk-lock"
+legacy_lock_pam_service="/etc/pam.d/hyprism-lock"
+if [[ ! -e $lock_pam_service ]]; then
+  if [[ -r $legacy_lock_pam_service ]]; then
+    run install -m 0644 "$legacy_lock_pam_service" "$lock_pam_service"
+  else
+    run install -m 0644 "$repo_dir/config/pam/atomsk-lock" "$lock_pam_service"
+  fi
+fi
+
 runtime_root="$target_home/.local/share/atomsk"
 theme_dir="$target_home/.cache/atomsk/theme"
 state_dir="$target_home/.cache/atomsk/state"
@@ -189,6 +224,8 @@ run install -d -o "$target_user" -g "$target_group" "$wallpaper_dir" "$screensho
 sddm_theme_dir="/usr/share/sddm/themes/atomsk-pixie"
 sddm_stage_dir="/usr/share/sddm/themes/.atomsk-pixie-stage-$timestamp"
 sddm_legacy_theme_dir="/usr/share/sddm/themes/hyprism-ksddm"
+sddm_legacy_pixie_dir="/usr/share/sddm/themes/hyprism-pixie"
+sddm_legacy_dropin="/etc/sddm.conf.d/20-hyprism.conf"
 sddm_state_dir="/var/lib/atomsk/sddm"
 sddm_dropin="/etc/sddm.conf.d/20-atomsk.conf"
 run install -d -m 0755 /var/lib/atomsk
@@ -196,11 +233,6 @@ run install -d -m 0755 -o "$target_user" -g "$target_group" "$sddm_state_dir"
 run install -d -m 0755 "$sddm_stage_dir" /etc/sddm.conf.d
 run cp -a "$repo_dir/themes/atomsk-pixie/." "$sddm_stage_dir/"
 run ln -sfn "$sddm_state_dir/theme.conf" "$sddm_stage_dir/theme.conf"
-
-lock_pam_service="/etc/pam.d/atomsk-lock"
-if [[ ! -e $lock_pam_service ]]; then
-  run install -m 0644 "$repo_dir/config/pam/atomsk-lock" "$lock_pam_service"
-fi
 
 locale -a 2>/dev/null | grep -Eiq '^C\.UTF-?8$|^C\.utf8$|^en_US\.UTF-?8$' \
   || { printf 'The system must provide at least one UTF-8 locale.\n' >&2; exit 1; }
@@ -296,6 +328,9 @@ link_path "$runtime_root/scripts/system/lock" "$target_home/.local/bin/atomsk-lo
 link_path "$runtime_root/scripts/system/lockscreen" "$target_home/.local/bin/atomsk-lockscreen"
 link_path "$runtime_root/scripts/system/media-lock-indicator.py" "$target_home/.local/bin/atomsk-media-lock-indicator"
 link_path "$runtime_root/scripts/atomsk-shell" "$target_home/.local/bin/atomsk-shell"
+for legacy_command in wallpaper:scripts/wallpaper action:scripts/system/action reload-shell:scripts/system/reload-shell start-shell:scripts/system/start-shell shell-ipc:scripts/system/shell-ipc lock:scripts/system/lock lockscreen:scripts/system/lockscreen media-lock-indicator:scripts/system/media-lock-indicator.py shell:scripts/atomsk-shell; do
+  link_path "$runtime_root/${legacy_command#*:}" "$target_home/.local/bin/hyprism-${legacy_command%%:*}"
+done
 link_path "$runtime_root/config/applications/atomsk-keyboard-setup.desktop" "$target_home/.local/share/applications/atomsk-keyboard-setup.desktop"
 link_path "$runtime_root/config/applications/atomsk-screenshot.desktop" "$target_home/.local/share/applications/atomsk-screenshot.desktop"
 
@@ -371,6 +406,8 @@ if ((dry_run == 0)); then
   sddm_dropin_stage="/etc/sddm.conf.d/.20-atomsk.conf-$timestamp"
   run install -m 0644 "$repo_dir/config/sddm/20-atomsk.conf" "$sddm_dropin_stage"
   run mv -f "$sddm_dropin_stage" "$sddm_dropin"
+  if [[ -e $sddm_legacy_dropin ]]; then run mv "$sddm_legacy_dropin" "$sddm_backup_dir/20-hyprism.conf"; fi
+  if [[ -d $sddm_legacy_pixie_dir ]]; then run mv "$sddm_legacy_pixie_dir" "$sddm_backup_dir/hyprism-pixie"; fi
   if [[ -d $sddm_legacy_theme_dir ]]; then run mv "$sddm_legacy_theme_dir" "$sddm_backup_dir/ksddm-hyprism"; fi
 fi
 
@@ -428,9 +465,10 @@ if ((dry_run == 0)); then
   for mime in text/html x-scheme-handler/http x-scheme-handler/https; do
     as_user xdg-mime default "$browser_desktop" "$mime"
   done
-  user_runtime="/run/user/$(id -u "$target_user")"
   if [[ -S $user_runtime/bus ]]; then
     as_user env XDG_RUNTIME_DIR="$user_runtime" DBUS_SESSION_BUS_ADDRESS="unix:path=$user_runtime/bus" systemctl --user daemon-reload
+    if ((sunset_enabled)); then user_systemctl enable --no-reload atomsk-hyprsunset.service || true; fi
+    if ((sunset_active)); then user_systemctl start atomsk-hyprsunset.service || true; fi
   fi
 fi
 
@@ -518,6 +556,31 @@ if ((dry_run == 0)); then
     || { printf 'The Nerd Font icon font was not indexed by Fontconfig.\n' >&2; exit 1; }
 fi
 
+for legacy_path in \
+  "$target_home/.config/environment.d/90-hyprism.conf" \
+  "$target_home/.config/systemd/user/hyprism-hyprsunset.service" \
+  "$target_home/.local/share/applications/hyprism-keyboard-setup.desktop" \
+  "$target_home/.local/share/applications/hyprism-screenshot.desktop" \
+  "$quickshell_parent/hyprism" \
+  "$target_home/.config/Kvantum/Hyprism" \
+  "$target_home/.local/share/icons/Hyprism-Papirus" \
+  "$theme_dir/kvantum/Hyprism" \
+  "$theme_dir/icons/Hyprism-Papirus" \
+  "$target_home"/.local/share/themes/Colloid-Hyprism-*; do
+  backup_path "$legacy_path"
+done
+
+if ((dry_run == 0)); then
+  system_archive="$target_home/.local/state/atomsk/backups/$timestamp/system"
+  install -d -m 0755 -o "$target_user" -g "$target_group" "$system_archive"
+  if [[ -d /var/lib/hyprism ]]; then mv /var/lib/hyprism "$system_archive/var-lib-hyprism"; fi
+  if [[ -d /usr/local/share/fonts/hyprism ]]; then
+    mv /usr/local/share/fonts/hyprism "$system_archive/fonts"
+    fc-cache -f /usr/local/share/fonts
+  fi
+  if [[ -e $legacy_lock_pam_service ]]; then mv "$legacy_lock_pam_service" "$system_archive/hyprism-lock.pam"; fi
+fi
+
 legacy_hypr_theme="$target_home/.cache/atomsk/theme/hyprland.conf"
 if [[ -f $legacy_hypr_theme ]]; then
   legacy_backup="$target_home/.local/state/atomsk/backups/$timestamp/.cache/atomsk/theme/hyprland.conf"
@@ -547,4 +610,4 @@ printf 'Starship: %s/.config/starship.toml\ntmux: %s/.tmux.conf (TPM at %s/.tmux
 printf 'Fastfetch: %s/.config/fastfetch/config.jsonc\nFastfetch logo: %s/.config/fastfetch/images/archlinux.png\n' "$target_home" "$target_home"
 printf 'Keyboard setup: atomsk-shell keyboard setup\n'
 if ((${#missing[@]})); then printf 'Missing executables: %s\n' "${missing[*]}" >&2; exit 1; else printf 'All essential executables were validated.\n'; fi
-printf 'Log out and select Hyprland to start.\n'
+printf 'Log out and select Hyprland to start. If a session is already running, reload the shell with atomsk-reload-shell and log in again once so that every shortcut uses the new paths.\n'

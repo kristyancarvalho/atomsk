@@ -40,7 +40,7 @@ uninstall:
 check: lint test
 
 test:
-	python3 -m unittest discover -s tests -v
+	env -u XDG_DATA_HOME -u XDG_STATE_HOME -u XDG_CACHE_HOME -u XDG_CONFIG_HOME python3 -m unittest discover -s tests -v
 
 lint:
 	bash -n install.sh uninstall.sh scripts/wallpaper scripts/atomsk-shell scripts/hyprism-shell scripts/aur/publish scripts/system/action scripts/system/brightness-ddc scripts/system/install-colloid-theme scripts/system/install-google-sans-flex scripts/system/lock scripts/system/lock-hyprlock scripts/system/lockscreen scripts/system/logout scripts/system/move-or-scroll scripts/system/publish-json scripts/system/recording-backend scripts/system/reload-shell scripts/system/shell-ipc scripts/system/start-shell scripts/system/validate-hyprlock scripts/dev/session

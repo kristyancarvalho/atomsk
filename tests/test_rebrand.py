@@ -9,12 +9,15 @@ FORMER = "hypr" + "ism"
 CONTENT_ALLOWED = {
     "website/src/data/releases.json",
     "scripts/hyprism-shell",
+    "scripts/system/migrate-legacy",
     "vercel.json",
     "Makefile",
     "packaging/aur/atomsk-shell/PKGBUILD.in",
     "packaging/aur/atomsk-shell-git/PKGBUILD",
     "install.sh",
     "uninstall.sh",
+    "tests/test_migration.py",
+    "tests/test_rebrand.py",
 }
 NAME_ALLOWED = {"scripts/hyprism-shell"}
 

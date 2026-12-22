@@ -34,6 +34,9 @@ if [[ -n ${XDG_RUNTIME_DIR:-} && -d $XDG_RUNTIME_DIR ]]; then
   [[ -f $XDG_RUNTIME_DIR/atomsk/lockscreen.state ]] || printf 'unlocked\n' >"$XDG_RUNTIME_DIR/atomsk/lockscreen.state"
 fi
 export ATOMSK_ROOT="$root_dir"
+if [[ $root_dir == /usr/* && -x $root_dir/scripts/system/migrate-legacy ]]; then
+  "$root_dir/scripts/system/migrate-legacy" --quiet || true
+fi
 "$root_dir/scripts/atomsk-shell" settings migrate >/dev/null 2>&1 || true
 if [[ $(locale charmap 2>/dev/null || true) != UTF-8 ]]; then
   utf8_locale="$(locale -a 2>/dev/null | awk 'BEGIN { IGNORECASE=1 } /^C\.UTF-?8$|^C\.utf8$|^en_US\.UTF-?8$/ { print; exit }')"

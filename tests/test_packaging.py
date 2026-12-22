@@ -102,6 +102,8 @@ class PackagingTests(unittest.TestCase):
                 "HOME": str(home),
                 "XDG_CACHE_HOME": str(home / ".cache"),
                 "XDG_CONFIG_HOME": str(home / ".config"),
+                "XDG_DATA_HOME": str(home / ".local/share"),
+                "XDG_STATE_HOME": str(home / ".local/state"),
                 "ATOMSK_ROOT": str(stage / "usr/share/atomsk"),
                 "ATOMSK_CONFIG": str(home / ".config/atomsk/user.json"),
                 "ATOMSK_SKIP_SERVICE_ENABLE": "1",

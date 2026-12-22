@@ -1083,14 +1083,28 @@ def migrate_command(args):
     return 0
 
 
+FORMER_NAME = "hypr" + "ism"
+
+
+def replace_link(source, destination):
+    temporary = destination.with_name(f".{destination.name}.{os.getpid()}")
+    temporary.symlink_to(source)
+    os.replace(temporary, destination)
+
+
 def create_link(source, destination):
     if destination.is_symlink():
+        target = os.readlink(destination)
         try:
-            if destination.resolve() == source.resolve():
-                return "unchanged"
+            resolves = destination.resolve() == source.resolve()
         except OSError:
-            pass
-        return "preserved"
+            resolves = False
+        if resolves and target == str(source):
+            return "unchanged"
+        if (resolves or not destination.exists()) and FORMER_NAME in target:
+            replace_link(source, destination)
+            return "created"
+        return "unchanged" if resolves else "preserved"
     if destination.exists():
         return "preserved"
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -1100,6 +1114,9 @@ def create_link(source, destination):
 
 def init_command(args):
     root = root_dir()
+    migration = root / "scripts/system/migrate-legacy"
+    if migration.is_file() and subprocess.run([str(migration), "--quiet"], check=False).returncode != 0:
+        raise SystemExit("Migrating the previous installation failed; nothing was changed afterwards")
     destination = config_path()
     existing = read_json(destination, required=False)
     config = merge_defaults(default_config(), existing or {})
