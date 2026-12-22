@@ -52,7 +52,7 @@ Item {
     readonly property string batteryStatus: system.battery.available ? String(system.battery.status) : ""
     onBatteryStatusChanged: if (batteryStatus) syncPowerSaver()
     readonly property bool lightTheme: config.appearance && config.appearance.mode === "light"
-    readonly property var themePalettes: ["wallpaper", "nord", "tokyo-night", "catppuccin", "gruvbox", "everforest", "rose-pine", "monochrome"]
+    property var themePalettes: ["wallpaper", "nord", "tokyo-night", "catppuccin", "gruvbox", "everforest", "rose-pine", "monochrome"]
     readonly property string themePalette: config.appearance && themePalettes.indexOf(config.appearance.palette) >= 0 ? config.appearance.palette : "wallpaper"
     property string appliedThemePalette: "wallpaper"
     property var paletteCatalog: ({})

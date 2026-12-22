@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -25,7 +26,10 @@ class ThemeTests(unittest.TestCase):
 
     def test_presets_keep_identity_and_readable_contrast_in_both_modes(self):
         palettes = THEME.preset_palettes()
-        self.assertEqual(set(palettes), {"nord", "tokyo-night", "catppuccin", "gruvbox", "everforest", "rose-pine", "monochrome"})
+        order = json.loads((ROOT / "config/theme/palettes.json").read_text(encoding="utf-8"))["order"]
+        self.assertEqual(order[0], "wallpaper")
+        self.assertEqual(order[1:], list(palettes))
+        self.assertEqual(len(set(order)), len(order))
         for name in palettes:
             for mode in ("dark", "light"):
                 with self.subTest(name=name, mode=mode):
@@ -36,6 +40,15 @@ class ThemeTests(unittest.TestCase):
                     self.assertGreaterEqual(THEME.contrast(theme["mutedForeground"], theme["background"]), 4.5)
                     self.assertGreaterEqual(THEME.contrast(theme["accent"], theme["background"]), 3.0)
                     self.assertGreaterEqual(THEME.contrast(theme["accentForeground"], theme["accent"]), 3.0)
+
+    def test_shell_reads_the_theme_list_from_the_catalog(self):
+        controller = (ROOT / "config/quickshell/ShellController.qml").read_text(encoding="utf-8")
+        shell = (ROOT / "config/quickshell/shell.qml").read_text(encoding="utf-8")
+        self.assertIn("property var themePalettes:", controller)
+        self.assertIn("shellController.themePalettes = order", shell)
+        cli = (ROOT / "scripts/hyprism-shell").read_text(encoding="utf-8")
+        self.assertIn("choices=palette_names()", cli)
+        self.assertNotRegex(cli, r"(?m)^PALETTES = ")
 
     def test_monochrome_preset_is_grayscale(self):
         for mode in ("dark", "light"):

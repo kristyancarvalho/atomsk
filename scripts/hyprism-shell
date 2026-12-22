@@ -48,7 +48,7 @@ BAR_DEFAULTS = {
     "items": {name: True for name in BAR_ITEMS},
 }
 THEME_MODES = ("dark", "light")
-PALETTES = ("wallpaper", "nord", "tokyo-night", "catppuccin", "gruvbox", "everforest", "rose-pine", "monochrome")
+FALLBACK_PALETTES = ("wallpaper", "nord", "tokyo-night", "catppuccin", "gruvbox", "everforest", "rose-pine", "monochrome")
 SYSTEMD_UNIT_SUFFIXES = (
     ".service", ".socket", ".timer", ".path", ".target", ".mount",
     ".automount", ".swap", ".device", ".slice", ".scope",
@@ -81,6 +81,17 @@ class VersionAction(argparse.Action):
     def __call__(self, parser, namespace, values, option_string=None):
         print(f"hyprism-shell {cli_version()}")
         parser.exit()
+
+
+def palette_names():
+    try:
+        with (root_dir() / "config/theme/palettes.json").open(encoding="utf-8") as source:
+            order = json.load(source)["order"]
+    except (OSError, ValueError, KeyError, TypeError, SystemExit):
+        return FALLBACK_PALETTES
+    if not isinstance(order, list) or not all(isinstance(name, str) for name in order) or "wallpaper" not in order:
+        return FALLBACK_PALETTES
+    return tuple(order)
 
 
 def keyboard_backend():
@@ -618,7 +629,7 @@ def appearance(config):
     if isinstance(temperature, bool) or not isinstance(temperature, int) or temperature not in range(4):
         temperature = 0
     value["whiteTemperature"] = temperature
-    if value.get("palette") not in PALETTES:
+    if value.get("palette") not in palette_names():
         value["palette"] = "wallpaper"
     schedule = value.setdefault("schedule", {})
     schedule.setdefault("enabled", False)
@@ -1540,7 +1551,7 @@ def parser():
     palette_commands = palette.add_subparsers(dest="palette_command", required=True)
     palette_commands.add_parser("get", help="print the selected palette")
     palette_set = palette_commands.add_parser("set", help="select a palette and regenerate the theme")
-    palette_set.add_argument("palette", choices=PALETTES)
+    palette_set.add_argument("palette", choices=palette_names())
     temperature = theme_commands.add_parser("temperature", help="manage the light palette temperature")
     temperature_commands = temperature.add_subparsers(dest="temperature_command", required=True)
     temperature_commands.add_parser("get", help="print the temperature level")

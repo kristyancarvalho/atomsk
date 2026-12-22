@@ -364,7 +364,13 @@ ShellRoot {
         try {
             const parsed = JSON.parse(source)
             if (!parsed || typeof parsed.palettes !== "object") throw new Error("invalid theme palettes")
+            const order = Array.isArray(parsed.order) && parsed.order.indexOf("wallpaper") >= 0 ? parsed.order.filter(name => name === "wallpaper" || parsed.palettes[name]) : null
+            const changed = order && JSON.stringify(order) !== JSON.stringify(shellController.themePalettes)
             shellController.paletteCatalog = parsed.palettes
+            if (changed) {
+                shellController.themePalettes = order
+                reloadConfig()
+            }
         } catch (error) {
             console.warn("invalid Hyprism theme palettes; retaining the last valid state:", String(error))
         }

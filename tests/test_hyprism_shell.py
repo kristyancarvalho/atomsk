@@ -42,6 +42,7 @@ class HyprismShellTests(unittest.TestCase):
         presets = runtime / "config/theme/presets.json"
         presets.parent.mkdir(parents=True)
         presets.write_text((ROOT / "config/theme/presets.json").read_text(encoding="utf-8"), encoding="utf-8")
+        (presets.parent / "palettes.json").write_text((ROOT / "config/theme/palettes.json").read_text(encoding="utf-8"), encoding="utf-8")
         self.environment["HYPRISM_ROOT"] = str(runtime)
         self.environment["HYPRISM_CACHE_DIR"] = str(runtime / "cache")
         self.environment.pop("HYPRLAND_INSTANCE_SIGNATURE", None)
@@ -624,8 +625,16 @@ with open(os.environ["HYPRISM_TEST_HYPRCTL_LOG"] + ".qs", "a", encoding="utf-8")
         self.assertEqual(self.run_cli("theme", "set", "light").returncode, 0)
         self.assertEqual(self.read_config()["appearance"]["palette"], "rose-pine")
         before = self.config.read_text(encoding="utf-8")
-        self.assertNotEqual(self.run_cli("theme", "palette", "set", "solarized").returncode, 0)
+        self.assertNotEqual(self.run_cli("theme", "palette", "set", "synthwave").returncode, 0)
         self.assertEqual(self.config.read_text(encoding="utf-8"), before)
+
+    def test_every_palette_in_the_catalog_can_be_selected(self):
+        self.use_fake_theme_runtime()
+        order = json.loads((ROOT / "config/theme/palettes.json").read_text(encoding="utf-8"))["order"]
+        for name in order:
+            with self.subTest(palette=name):
+                self.assertEqual(self.run_cli("theme", "palette", "set", name).returncode, 0)
+                self.assertEqual(self.run_cli("theme", "palette", "get").stdout.strip(), name)
 
     def test_migration_preserves_legacy_preferences_and_ptbr(self):
         existing = Path(self.temporary.name) / "existing.json"
