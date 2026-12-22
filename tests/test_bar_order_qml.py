@@ -37,7 +37,7 @@ class BarOrderQmlTests(unittest.TestCase):
             )
             output = result.stdout + result.stderr
             self.assertEqual(result.returncode, 0, output)
-            self.assertRegex(output, r"Totals: 5 passed, 0 failed")
+            self.assertRegex(output, r"Totals: 7 passed, 0 failed")
 
 
 if __name__ == "__main__":

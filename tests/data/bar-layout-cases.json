@@ -476,5 +476,439 @@
         ]
       }
     }
+  ],
+  "widgetDefault": [
+    [
+      "clock",
+      "weather",
+      "system",
+      "network",
+      "storage"
+    ],
+    [
+      "uptime",
+      "sensors",
+      "services",
+      "tasks",
+      "processes",
+      "media"
+    ]
+  ],
+  "widgetNormalize": [
+    {
+      "name": "missing",
+      "input": null,
+      "expected": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ]
+    },
+    {
+      "name": "object",
+      "input": {},
+      "expected": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ]
+    },
+    {
+      "name": "text",
+      "input": "x",
+      "expected": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ]
+    },
+    {
+      "name": "empty columns",
+      "input": [
+        [],
+        []
+      ],
+      "expected": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ]
+    },
+    {
+      "name": "reordered",
+      "input": [
+        [
+          "media",
+          "clock"
+        ],
+        [
+          "system",
+          "weather"
+        ]
+      ],
+      "expected": [
+        [
+          "media",
+          "clock",
+          "network",
+          "storage"
+        ],
+        [
+          "system",
+          "weather",
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes"
+        ]
+      ]
+    },
+    {
+      "name": "duplicates and unknown",
+      "input": [
+        [
+          "clock",
+          "clock",
+          "nope",
+          3
+        ],
+        [
+          "clock",
+          "tasks"
+        ]
+      ],
+      "expected": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "tasks",
+          "uptime",
+          "sensors",
+          "services",
+          "processes",
+          "media"
+        ]
+      ]
+    },
+    {
+      "name": "one column",
+      "input": [
+        [
+          "media"
+        ]
+      ],
+      "expected": [
+        [
+          "media",
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes"
+        ]
+      ]
+    }
+  ],
+  "widgetMove": [
+    {
+      "name": "media to the first column",
+      "layout": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ],
+      "item": "media",
+      "column": 0,
+      "index": 0,
+      "expected": [
+        [
+          "media",
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes"
+        ]
+      ]
+    },
+    {
+      "name": "appended to the other column",
+      "layout": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ],
+      "item": "clock",
+      "column": 1,
+      "index": null,
+      "expected": [
+        [
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media",
+          "clock"
+        ]
+      ]
+    },
+    {
+      "name": "within a column",
+      "layout": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ],
+      "item": "weather",
+      "column": 1,
+      "index": 1,
+      "expected": [
+        [
+          "clock",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "weather",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ]
+    },
+    {
+      "name": "index past the end",
+      "layout": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ],
+      "item": "clock",
+      "column": 0,
+      "index": 99,
+      "expected": [
+        [
+          "weather",
+          "system",
+          "network",
+          "storage",
+          "clock"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ]
+    },
+    {
+      "name": "negative index",
+      "layout": [
+        [
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media"
+        ]
+      ],
+      "item": "media",
+      "column": 0,
+      "index": -4,
+      "expected": [
+        [
+          "media",
+          "clock",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes"
+        ]
+      ]
+    },
+    {
+      "name": "empty a column",
+      "layout": [
+        [
+          "clock"
+        ],
+        [
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ]
+      ],
+      "item": "clock",
+      "column": 1,
+      "index": 0,
+      "expected": [
+        [],
+        [
+          "clock",
+          "uptime",
+          "sensors",
+          "services",
+          "tasks",
+          "processes",
+          "media",
+          "weather",
+          "system",
+          "network",
+          "storage"
+        ]
+      ]
+    }
   ]
 }

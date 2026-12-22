@@ -17,6 +17,8 @@ icon: terminal
 | `init [--lang en\|pt-BR]` | Create or merge `user.json`, link configuration, and copy bundled wallpapers |
 | `language [set en\|pt-BR]` | Show or change the interface language |
 | `widgets list\|enable\|disable\|toggle NAME\|--all` | Desktop widget visibility |
+| `widgets move NAME --column 1\|2 [--index N]` | Move a desktop widget to a column, at a position counted from 0 (the end of the column by default) |
+| `widgets layout get\|reset` | Print the widgets of each column, or restore the default columns |
 | `lockscreen lock\|status` | Lock the session or report the lock state |
 | `lockscreen widgets list\|enable\|disable\|reset` | Lock screen widget visibility |
 | `weather location [NAME]` | Show or resolve the weather location |

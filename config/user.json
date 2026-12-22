@@ -59,7 +59,14 @@
         "end": ["network", "bluetooth", "battery"]
       }
     },
-    "widgetLayout": { "position": "center", "side": "right" },
+    "widgetLayout": {
+      "position": "center",
+      "side": "right",
+      "columns": [
+        ["clock", "weather", "system", "network", "storage"],
+        ["uptime", "sensors", "services", "tasks", "processes", "media"]
+      ]
+    },
     "widgets": {
       "clock": { "enabled": true },
       "weather": { "enabled": true },

@@ -361,6 +361,60 @@ QtObject {
         return moved
     }
 
+    readonly property var defaultWidgetColumns: [
+        ["clock", "weather", "system", "network", "storage"],
+        ["uptime", "sensors", "services", "tasks", "processes", "media"]
+    ]
+    readonly property var widgetNames: ["clock", "weather", "media", "system", "network", "storage", "sensors", "uptime", "services", "tasks", "processes"]
+
+    function normalizeWidgetColumns(stored) {
+        const source = Array.isArray(stored) ? stored : []
+        const columns = [[], []]
+        const seen = {}
+        for (let index = 0; index < 2; index++) {
+            const names = Array.isArray(source[index]) ? source[index] : []
+            for (const name of names) {
+                if (typeof name !== "string" || widgetNames.indexOf(name) < 0 || seen[name]) continue
+                seen[name] = true
+                columns[index].push(name)
+            }
+        }
+        for (let index = 0; index < 2; index++) {
+            for (const name of defaultWidgetColumns[index]) {
+                if (seen[name]) continue
+                seen[name] = true
+                columns[index].push(name)
+            }
+        }
+        return columns
+    }
+
+    function moveInWidgetColumns(columns, name, column, index) {
+        if (widgetNames.indexOf(name) < 0 || (column !== 0 && column !== 1)) return normalizeWidgetColumns(columns)
+        const moved = normalizeWidgetColumns(columns).map(names => names.filter(entry => entry !== name))
+        const target = moved[column]
+        const position = Number.isInteger(index) ? Math.max(0, Math.min(index, target.length)) : target.length
+        target.splice(position, 0, name)
+        return moved
+    }
+
+    function widgetColumnSlots(names) {
+        const slots = []
+        for (let index = 0; index < names.length; index++) {
+            const name = names[index]
+            const next = names[index + 1]
+            if ((name === "clock" && next === "weather") || (name === "weather" && next === "clock")) {
+                slots.push({ key: "time", clock: true, weather: true })
+                index++
+            } else if (name === "clock" || name === "weather") {
+                slots.push({ key: "time", clock: name === "clock", weather: name === "weather" })
+            } else {
+                slots.push({ key: name })
+            }
+        }
+        return slots
+    }
+
     function barDetailSlots(names) {
         const slots = []
         for (let index = 0; index < names.length; index++) {

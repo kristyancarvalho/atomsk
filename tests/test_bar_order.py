@@ -42,6 +42,18 @@ class BarLayoutHelperTests(unittest.TestCase):
                 else:
                     self.assertEqual(CLI.move_in_layout(case["layout"], case["item"], case["zone"], case["index"]), case["expected"])
 
+    def test_widget_columns_normalize_and_move(self):
+        self.assertEqual([list(names) for names in CLI.WIDGET_COLUMN_DEFAULTS], CASES["widgetDefault"])
+        shipped = json.loads((ROOT / "config/user.json").read_text(encoding="utf-8"))["shell"]["widgetLayout"]["columns"]
+        self.assertEqual(shipped, CASES["widgetDefault"])
+        self.assertEqual(sorted(name for names in shipped for name in names), sorted(CLI.WIDGETS))
+        for case in CASES["widgetNormalize"]:
+            with self.subTest(case=case["name"]):
+                self.assertEqual(CLI.normalize_widget_columns(case["input"]), case["expected"])
+        for case in CASES["widgetMove"]:
+            with self.subTest(case=case["name"]):
+                self.assertEqual(CLI.move_widget_column(case["layout"], case["item"], case["column"], case["index"]), case["expected"])
+
     def test_the_bar_state_always_carries_a_valid_layout(self):
         self.assertEqual(CLI.bar_state({})["layout"], CASES["default"])
         stored = {"shell": {"bar": {"layout": {"start": ["clock"], "center": 4, "end": None}}}}

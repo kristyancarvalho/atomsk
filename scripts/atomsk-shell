@@ -37,6 +37,10 @@ PANELS = {
 BAR_EDGES = ("top", "bottom", "left", "right")
 BAR_ALIGNMENTS = ("start", "center", "end")
 BAR_ITEMS = ("workspaces", "media", "clock", "weather", "network", "bluetooth", "battery")
+WIDGET_COLUMN_DEFAULTS = (
+    ("clock", "weather", "system", "network", "storage"),
+    ("uptime", "sensors", "services", "tasks", "processes", "media"),
+)
 BAR_ZONES = ("start", "center", "end")
 BAR_LAYOUT_DEFAULTS = {
     "start": ["workspaces", "media"],
@@ -434,6 +438,49 @@ def widget_enabled(config, name):
     return value.get("enabled", True) if isinstance(value, dict) else True
 
 
+def normalize_widget_columns(stored):
+    source = stored if isinstance(stored, list) else []
+    columns = [[], []]
+    seen = set()
+    for index in range(2):
+        names = source[index] if index < len(source) and isinstance(source[index], list) else []
+        for name in names:
+            if isinstance(name, str) and name in WIDGETS and name not in seen:
+                seen.add(name)
+                columns[index].append(name)
+    for index, defaults in enumerate(WIDGET_COLUMN_DEFAULTS):
+        for name in defaults:
+            if name not in seen:
+                seen.add(name)
+                columns[index].append(name)
+    return columns
+
+
+def move_widget_column(columns, name, column, index=None):
+    moved = normalize_widget_columns(columns)
+    for names in moved:
+        if name in names:
+            names.remove(name)
+    target = moved[column]
+    position = len(target) if index is None else max(0, min(index, len(target)))
+    target.insert(position, name)
+    return moved
+
+
+def widget_columns(config):
+    shell = config.get("shell")
+    layout = shell.get("widgetLayout") if isinstance(shell, dict) else None
+    return normalize_widget_columns(layout.get("columns") if isinstance(layout, dict) else None)
+
+
+def save_widget_columns(config, columns):
+    shell = config.setdefault("shell", {})
+    if not isinstance(shell.get("widgetLayout"), dict):
+        shell["widgetLayout"] = {}
+    shell["widgetLayout"]["columns"] = columns
+    write_config(config)
+
+
 def widgets_command(args):
     with config_lock():
         return apply_widgets_command(args)
@@ -444,6 +491,18 @@ def apply_widgets_command(args):
     if args.widget_command == "list":
         for name in WIDGETS:
             print(f"{name}\t{'enabled' if widget_enabled(config, name) else 'disabled'}")
+        return 0
+    if args.widget_command == "layout":
+        if args.layout_action == "reset":
+            save_widget_columns(config, [list(names) for names in WIDGET_COLUMN_DEFAULTS])
+            print("reset")
+            return 0
+        print(json.dumps(widget_columns(config)))
+        return 0
+    if args.widget_command == "move":
+        columns = move_widget_column(widget_columns(config), args.widget, args.column - 1, args.index)
+        save_widget_columns(config, columns)
+        print(f"{args.widget}\t{args.column}\t{columns[args.column - 1].index(args.widget)}")
         return 0
     names = WIDGETS if args.all else (args.widget,)
     for name in names:
@@ -944,6 +1003,9 @@ def settings_command(args):
                 widgets[name]["enabled"] = True
             else:
                 widgets[name] = {"enabled": True}
+        if not isinstance(shell.get("widgetLayout"), dict):
+            shell["widgetLayout"] = {}
+        shell["widgetLayout"]["columns"] = [list(names) for names in WIDGET_COLUMN_DEFAULTS]
         print(reset_theme_settings(config))
     return 0
 
@@ -1638,6 +1700,14 @@ def parser():
     widget_commands.add_parser("list", help="list widget state")
     for action in ("enable", "disable", "toggle"):
         add_widget_target(widget_commands.add_parser(action, help=f"{action} desktop widgets"))
+    widget_move = widget_commands.add_parser("move", help="place a desktop widget in a column")
+    widget_move.add_argument("widget", choices=WIDGETS)
+    widget_move.add_argument("--column", type=int, choices=(1, 2), required=True)
+    widget_move.add_argument("--index", type=int)
+    widget_layout = widget_commands.add_parser("layout", help="inspect or restore the order of the desktop widgets")
+    widget_layout_commands = widget_layout.add_subparsers(dest="layout_action", required=True)
+    widget_layout_commands.add_parser("get", help="print the widgets of each column")
+    widget_layout_commands.add_parser("reset", help="restore the default columns")
 
     lockscreen = commands.add_parser("lockscreen", help="request the lock screen and manage its widgets")
     lockscreen_commands = lockscreen.add_subparsers(dest="lockscreen_command", required=True)

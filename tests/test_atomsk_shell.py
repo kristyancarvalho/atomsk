@@ -502,6 +502,30 @@ elif name == "satty":
         self.assertEqual(self.run_cli("bar", "layout", "reset").returncode, 0)
         self.assertEqual(self.read_config()["shell"]["bar"]["layout"]["start"], ["workspaces", "media"])
 
+    def test_widgets_are_moved_between_columns_and_reset(self):
+        self.use_fake_theme_runtime()
+        self.assertEqual(json.loads(self.run_cli("widgets", "layout", "get").stdout)[1][-1], "media")
+        result = self.run_cli("widgets", "move", "media", "--column", "1", "--index", "0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "media\t1\t0")
+        columns = self.read_config()["shell"]["widgetLayout"]["columns"]
+        self.assertEqual(columns[0], ["media", "clock", "weather", "system", "network", "storage"])
+        self.assertEqual(columns[1], ["uptime", "sensors", "services", "tasks", "processes"])
+        self.assertEqual(self.run_cli("widgets", "move", "clock", "--column", "2").stdout.strip(), "clock\t2\t5")
+        self.assertEqual(self.read_config()["shell"]["widgets"]["clock"]["enabled"], True)
+        self.assertEqual(self.read_config()["shell"]["widgetLayout"]["position"], "center")
+        self.assertNotEqual(self.run_cli("widgets", "move", "clock", "--column", "3").returncode, 0)
+        self.assertNotEqual(self.run_cli("widgets", "move", "toaster", "--column", "1").returncode, 0)
+        self.assertEqual(self.run_cli("widgets", "layout", "reset").returncode, 0)
+        self.assertEqual(self.read_config()["shell"]["widgetLayout"]["columns"][0][0], "clock")
+        self.assertEqual(self.run_cli("widgets", "list").returncode, 0)
+
+    def test_settings_reset_restores_the_widget_columns(self):
+        self.use_fake_theme_runtime()
+        self.assertEqual(self.run_cli("widgets", "move", "storage", "--column", "2", "--index", "0").returncode, 0)
+        self.assertEqual(self.run_cli("settings", "reset").returncode, 0)
+        self.assertEqual(self.read_config()["shell"]["widgetLayout"]["columns"][1][0], "uptime")
+
     def test_settings_reset_restores_the_bar_order(self):
         self.use_fake_theme_runtime()
         self.assertEqual(self.run_cli("bar", "item", "move", "battery", "--zone", "start", "--index", "0").returncode, 0)

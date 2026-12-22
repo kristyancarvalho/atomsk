@@ -202,6 +202,16 @@ Item {
         return Math.max(minimum, Math.min(maximum, Math.round(value)))
     }
 
+    readonly property var widgetColumns: Design.normalizeWidgetColumns(config && config.shell && config.shell.widgetLayout ? config.shell.widgetLayout.columns : null)
+
+    function moveWidget(name, column, index) {
+        if (Design.widgetNames.indexOf(name) < 0 || (column !== 0 && column !== 1)) return
+        const next = Design.moveInWidgetColumns(widgetColumns, name, column, index)
+        if (JSON.stringify(next) === JSON.stringify(widgetColumns)) return
+        config = Object.assign({}, config, { shell: Object.assign({}, config.shell, { widgetLayout: Object.assign({}, config.shell.widgetLayout, { columns: next }) }) })
+        Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "widgets", "move", name, "--column", String(column + 1), "--index", String(next[column].indexOf(name))])
+    }
+
     function widgetLayoutPosition() {
         const layout = config && config.shell && config.shell.widgetLayout ? config.shell.widgetLayout : {}
         const position = Design.safeText(layout.position, "legacy")
@@ -551,7 +561,7 @@ Item {
         updateBar(Design.barConfig(null))
         config = Object.assign({}, config, {
             hyprland: Object.assign({}, config.hyprland, { gapsPreset: 3, borderPreset: 0, windowAnimations: true }),
-            shell: Object.assign({}, config.shell, { animationPreset: 2, animationPack: "atomsk" })
+            shell: Object.assign({}, config.shell, { animationPreset: 2, animationPack: "atomsk", widgetLayout: Object.assign({}, config.shell.widgetLayout, { columns: Design.defaultWidgetColumns }) })
         })
         syncAnimation()
         updateWidgets(widgetNames, true)

@@ -9,7 +9,6 @@ Row {
     required property var theme
     readonly property int columnGap: Design.desktopWidgetColumnGap
     readonly property int cardGap: Design.desktopWidgetGap
-    readonly property bool hasClockRow: controller.widgetEnabled("clock") || controller.widgetEnabled("weather")
     readonly property bool hasSensors: controller.widgetEnabled("sensors") && controller.monitoring.sensors.available
     readonly property bool hasServices: controller.widgetEnabled("services") && controller.monitoring.services.available && (!controller.widgetConfig("services").problemOnly || !controller.monitoring.services.healthy)
     readonly property bool hasTasks: controller.widgetEnabled("tasks") && controller.tasks.length > 0
@@ -51,16 +50,32 @@ Row {
     height: logicalHeight
     spacing: columnGap
 
-    Column {
-        id: primaryColumn
-        width: board.cardWidth
-        spacing: board.cardGap
+    readonly property var columnSlots: [Design.widgetColumnSlots(controller.widgetColumns[0]), Design.widgetColumnSlots(controller.widgetColumns[1])]
+    readonly property var cardComponents: ({
+        time: timeCard,
+        system: systemCard,
+        network: networkCard,
+        storage: storageCard,
+        uptime: uptimeCard,
+        sensors: sensorsCard,
+        services: servicesCard,
+        tasks: tasksCard,
+        processes: processesCard,
+        media: mediaCard
+    })
+
+    Component {
+        id: timeCard
 
         Row {
+            id: timeRow
+            readonly property var slot: parent.slot
+            readonly property bool clockOn: slot.clock && controller.widgetEnabled("clock")
+            readonly property bool weatherOn: slot.weather && controller.widgetEnabled("weather")
+            readonly property bool shown: clockOn || weatherOn
             width: parent.width
-            height: visible ? 84 : 0
+            height: shown ? 84 : 0
             spacing: board.cardGap
-            visible: board.hasClockRow
 
             Behavior on height { NumberAnimation { duration: Design.animationMorph; easing.type: Design.easingMorph } }
 
@@ -68,25 +83,29 @@ Row {
                 id: clockCard
                 theme: board.theme
                 controller: board.controller
-                width: controller.widgetEnabled("clock") ? (controller.widgetEnabled("weather") ? (parent.width - parent.spacing) * .44 : parent.width) : 0
+                width: timeRow.clockOn ? (timeRow.weatherOn ? (parent.width - parent.spacing) * .44 : parent.width) : 0
                 height: parent.height
-                visible: controller.widgetEnabled("clock")
+                visible: timeRow.clockOn
             }
 
             WeatherCard {
                 theme: board.theme
                 controller: board.controller
-                width: controller.widgetEnabled("weather") ? parent.width - clockCard.width - (clockCard.visible ? parent.spacing : 0) : 0
+                width: timeRow.weatherOn ? parent.width - clockCard.width - (clockCard.visible ? parent.spacing : 0) : 0
                 height: parent.height
-                visible: controller.widgetEnabled("weather")
+                visible: timeRow.weatherOn
             }
         }
+    }
+
+    Component {
+        id: systemCard
 
         DesktopCard {
             theme: board.theme
             width: parent.width
-            visible: controller.widgetEnabled("system")
-            height: visible ? implicitHeight : 0
+            readonly property bool shown: controller.widgetEnabled("system")
+            height: shown ? implicitHeight : 0
             iconName: "performance"
             title: I18n.tr("widgets.performance")
             contentHeight: 82
@@ -143,12 +162,16 @@ Row {
                 }
             }
         }
+    }
+
+    Component {
+        id: networkCard
 
         DesktopCard {
             theme: board.theme
             width: parent.width
-            visible: controller.widgetEnabled("network")
-            height: visible ? implicitHeight : 0
+            readonly property bool shown: controller.widgetEnabled("network")
+            height: shown ? implicitHeight : 0
             iconName: "networkSpeed"
             title: I18n.tr("widgets.network")
             value: controller.networkLabel()
@@ -181,12 +204,16 @@ Row {
                 }
             }
         }
+    }
+
+    Component {
+        id: storageCard
 
         DesktopCard {
             theme: board.theme
             width: parent.width
-            visible: controller.widgetEnabled("storage") && controller.monitoring.storage.available
-            height: visible ? implicitHeight : 0
+            readonly property bool shown: controller.widgetEnabled("storage") && controller.monitoring.storage.available
+            height: shown ? implicitHeight : 0
             iconName: "storage"
             title: I18n.tr("widgets.storage")
             contentHeight: Math.max(46, storageRepeater.count * 50)
@@ -223,17 +250,15 @@ Row {
         }
     }
 
-    Column {
-        id: secondaryColumn
-        width: board.cardWidth
-        spacing: board.cardGap
+    Component {
+        id: uptimeCard
 
         DesktopCard {
             id: systemInfoCard
             theme: board.theme
             width: parent.width
-            visible: controller.widgetEnabled("uptime") && controller.monitoring.systemInfo.available
-            height: visible ? implicitHeight : 0
+            readonly property bool shown: controller.widgetEnabled("uptime") && controller.monitoring.systemInfo.available
+            height: shown ? implicitHeight : 0
             iconName: "uptime"
             title: I18n.tr("widgets.system")
             property var detailItems: controller.systemInfoDetails()
@@ -300,12 +325,16 @@ Row {
                 }
             }
         }
+    }
+
+    Component {
+        id: sensorsCard
 
         DesktopCard {
             theme: board.theme
             width: parent.width
-            visible: board.hasSensors
-            height: visible ? implicitHeight : 0
+            readonly property bool shown: board.hasSensors
+            height: shown ? implicitHeight : 0
             iconName: "temperature"
             title: I18n.tr("widgets.sensors")
             contentHeight: Math.max(Design.widgetDataRowHeight, board.visibleSensors.length * Design.widgetDataRowHeight)
@@ -329,12 +358,16 @@ Row {
                 }
             }
         }
+    }
+
+    Component {
+        id: servicesCard
 
         DesktopCard {
             theme: board.theme
             width: parent.width
-            visible: board.hasServices
-            height: visible ? implicitHeight : 0
+            readonly property bool shown: board.hasServices
+            height: shown ? implicitHeight : 0
             iconName: "services"
             title: I18n.tr("widgets.services")
             value: controller.monitoring.services.healthy
@@ -361,12 +394,16 @@ Row {
                 }
             }
         }
+    }
+
+    Component {
+        id: tasksCard
 
         DesktopCard {
             theme: board.theme
             width: parent.width
-            visible: board.hasTasks
-            height: visible ? implicitHeight : 0
+            readonly property bool shown: board.hasTasks
+            height: shown ? implicitHeight : 0
             iconName: "tasks"
             title: I18n.tr("widgets.tasks")
             value: controller.tasks.length === 1 ? I18n.tr("widgets.activeOne") : I18n.tr("widgets.activeMany", { count: controller.tasks.length })
@@ -399,12 +436,16 @@ Row {
                 }
             }
         }
+    }
+
+    Component {
+        id: processesCard
 
         DesktopCard {
             theme: board.theme
             width: parent.width
-            visible: controller.widgetEnabled("processes") && controller.monitoring.processes.available
-            height: visible ? implicitHeight : 0
+            readonly property bool shown: controller.widgetEnabled("processes") && controller.monitoring.processes.available
+            height: shown ? implicitHeight : 0
             iconName: "processes"
             title: I18n.tr("widgets.processes")
             value: controller.monitoring.uptime.processCount > 0 ? I18n.tr("widgets.activeMany", { count: controller.monitoring.uptime.processCount }) : ""
@@ -459,13 +500,53 @@ Row {
                 }
             }
         }
+    }
+
+    Component {
+        id: mediaCard
 
         MediaCard {
             theme: board.theme
             controller: board.controller
             width: parent.width
-            height: visible ? 112 : 0
-            visible: controller.widgetEnabled("media") && controller.mediaAvailable()
+            height: shown ? 112 : 0
+            readonly property bool shown: controller.widgetEnabled("media") && controller.mediaAvailable()
+        }
+    }
+
+    Column {
+        id: primaryColumn
+        width: board.cardWidth
+        spacing: board.cardGap
+
+        Repeater {
+            model: board.columnSlots[0]
+
+            Loader {
+                required property var modelData
+                readonly property var slot: modelData
+                sourceComponent: board.cardComponents[modelData.key]
+                visible: item ? item.shown : false
+                width: parent.width
+            }
+        }
+    }
+
+    Column {
+        id: secondaryColumn
+        width: board.cardWidth
+        spacing: board.cardGap
+
+        Repeater {
+            model: board.columnSlots[1]
+
+            Loader {
+                required property var modelData
+                readonly property var slot: modelData
+                sourceComponent: board.cardComponents[modelData.key]
+                visible: item ? item.shown : false
+                width: parent.width
+            }
         }
     }
 }

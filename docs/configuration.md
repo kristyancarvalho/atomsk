@@ -58,6 +58,7 @@ The opacity, corner radius, blur, white temperature, gap and border settings use
 | `shell.animationPack` | `"atomsk"` | Animation style for the shell and Hyprland: `atomsk`, `snappy`, `playful`, `fluid` or `minimal`; see [Animation packs](#animation-packs) |
 | `shell.animationPreset` | `2` | Animation speed, `0..3`: off, fast (0.6x), default, relaxed (1.6x); scales every shell and Hyprland animation, and off disables both |
 | `shell.widgetLayout.position` | `"center"` | Desktop widget board position: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right` |
+| `shell.widgetLayout.columns` | `[["clock", "weather", "system", "network", "storage"], ["uptime", "sensors", "services", "tasks", "processes", "media"]]` | Widgets of the first and second column, from top to bottom. Unknown or repeated names are ignored and missing ones return to their default column. A clock and a weather widget that are neighbors in a column share one row |
 
 ### Animation packs
 

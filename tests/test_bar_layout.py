@@ -162,6 +162,17 @@ class BarLayoutTests(unittest.TestCase):
         self.assertIn("readonly property bool zoned: controller.barFill", details)
         self.assertEqual(details.count("Layout.fillHeight: true"), 4)
 
+    def test_the_widget_board_draws_its_cards_from_the_column_layout(self):
+        board = self.read("widgets/WidgetBoard.qml")
+        self.assertIn("Design.widgetColumnSlots(controller.widgetColumns[0])", board)
+        self.assertIn("Design.widgetColumnSlots(controller.widgetColumns[1])", board)
+        self.assertEqual(board.count("model: board.columnSlots["), 2)
+        for key in ("time", "system", "network", "storage", "uptime", "sensors", "services", "tasks", "processes", "media"):
+            self.assertIn(f"{key}: ", board[board.index("cardComponents"):board.index("cardComponents") + 400])
+        controller = self.read("ShellController.qml")
+        for token in ("function moveWidget(name, column, index)", '"widgets", "move", name, "--column"', "Design.defaultWidgetColumns"):
+            self.assertIn(token, controller)
+
     def test_animation_packs_reach_the_shell(self):
         design = self.read("Design.qml")
         for token in ("property int easingEnter", "property int easingPanelMorph", "property real panelMorphOvershoot", "property real cardOvershoot", "function applyAnimationPack(pack)"):
