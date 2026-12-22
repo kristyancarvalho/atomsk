@@ -153,13 +153,13 @@ class BarLayoutTests(unittest.TestCase):
         self.assertIn("Math.round(110 * animationScale)", design)
         self.assertIn("function barEdgeMargin(shellConfig)", design)
 
-    def test_full_width_surfaces_are_square_on_the_edge_and_keep_the_bar_visible(self):
+    def test_full_width_surfaces_are_square_on_the_edge_and_replace_the_bar(self):
         overlay = self.read("panels/MorphOverlay.qml")
         self.assertIn("function cornerRadius(corner)", overlay)
         for corner in ("topLeftRadius", "topRightRadius", "bottomLeftRadius", "bottomRightRadius"):
             self.assertIn(corner, overlay)
-        self.assertIn("readonly property bool attachedStrip: fill && localMode !== \"compact\" && localMode !== \"hover\"", overlay)
-        self.assertIn("Region { item: barStrip }", overlay)
+        self.assertNotIn("barStrip", overlay)
+        self.assertIn("mask: Region { item: morphSurface }", overlay)
 
     def test_fill_label_depends_on_the_bar_orientation(self):
         panel = self.read("panels/SettingsPanel.qml")

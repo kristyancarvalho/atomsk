@@ -73,7 +73,7 @@ The bar is configured in Settings → Bar or with `hyprism-shell bar`. All field
 
 The Width and Height controls in Settings map to length and thickness depending on the edge: on a top or bottom bar, width is the length; on a left or right bar, width is the thickness. The preset sizes come from `config/theme/presets.json`.
 
-In full width mode (full height on a side bar) the bar sits flush against the edge and its corners are square. Menus open as a bulge of the bar: the strip stays visible on both sides, the menu is flush with the edge, and only its far corners are rounded. The expanded hover state spreads workspaces, time and status to both ends of the bar.
+In full width mode (full height on a side bar) the bar sits flush against the edge and its corners are square. Menus replace the bar while they are open, as they do for a floating bar, but they stay flush with the edge: the corners touching the edge are square and only the far corners are rounded. The expanded hover state spreads workspaces, time and status to both ends of the bar.
 
 A left or right bar shows only icons. Hovering it widens it to show the network name, connected Bluetooth device, battery percentage, time, date and weather, and a media card with the cover, title, progress and controls while something is playing. Menus open from the bar's edge, and the power menu, window switcher and recording selector switch to a vertical layout. The battery indicator only appears on machines with a system battery; batteries of peripherals such as wireless mice are ignored. The lock screen password prompt uses the same edge, alignment, size and full width setting, because it morphs into the bar at unlock.
 
