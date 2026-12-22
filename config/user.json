@@ -36,6 +36,7 @@
     "cornerRadiusPreset": 3,
     "blurPreset": 4,
     "animationPreset": 2,
+    "animationPack": "atomsk",
     "animationFast": 110,
     "animationNormal": 150,
     "bar": {

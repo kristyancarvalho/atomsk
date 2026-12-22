@@ -436,6 +436,50 @@ elif name == "satty":
         self.assertNotEqual(self.run_cli("animations", "speed", "set", "9").returncode, 0)
         self.assertNotEqual(self.run_cli("animations", "windows", "set", "maybe").returncode, 0)
 
+    def test_animation_packs_are_chosen_listed_and_applied(self):
+        self.use_fake_theme_runtime()
+        log = self.use_fake_hyprctl()
+        self.environment["HYPRLAND_INSTANCE_SIGNATURE"] = "test"
+        self.environment["ATOMSK_TEST_HYPRCTL_LOG"] = str(log)
+        generated = Path(self.environment["ATOMSK_CACHE_DIR"]) / "theme/animations.lua"
+        self.assertEqual(self.run_cli("animations", "pack", "list").stdout.split(), ["atomsk", "snappy", "playful", "fluid", "minimal"])
+        self.assertEqual(self.run_cli("animations", "pack", "get").stdout.strip(), "atomsk")
+
+        for name in ("snappy", "playful", "fluid", "minimal", "atomsk"):
+            with self.subTest(pack=name):
+                result = self.run_cli("animations", "pack", "set", name)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(self.read_config()["shell"]["animationPack"], name)
+                self.assertEqual(self.run_cli("animations", "pack", "get").stdout.strip(), name)
+                self.assertIn(f'hl.curve("{name}"', generated.read_text(encoding="utf-8"))
+        self.assertIn(json.dumps(f'loadfile("{generated}")()')[1:-1], log.read_text(encoding="utf-8"))
+
+        rejected = self.run_cli("animations", "pack", "set", "bouncy")
+        self.assertNotEqual(rejected.returncode, 0)
+        self.assertIn("atomsk, snappy, playful, fluid, minimal", rejected.stderr)
+        self.assertEqual(self.read_config()["shell"]["animationPack"], "atomsk")
+
+    def test_animation_speed_scales_the_hyprland_animations(self):
+        self.use_fake_theme_runtime()
+        log = self.use_fake_hyprctl()
+        self.environment["HYPRLAND_INSTANCE_SIGNATURE"] = "test"
+        self.environment["ATOMSK_TEST_HYPRCTL_LOG"] = str(log)
+        cache = Path(self.environment["ATOMSK_CACHE_DIR"]) / "theme"
+        for level, speed in ((1, "1.44"), (2, "2.4"), (3, "3.84")):
+            with self.subTest(level=level):
+                self.assertEqual(self.run_cli("animations", "speed", "set", str(level)).returncode, 0)
+                self.assertIn(f'leaf = "windows", enabled = true, speed = {speed}, bezier = "atomsk"', (cache / "animations.lua").read_text(encoding="utf-8"))
+                self.assertIn("animations = true,", (cache / "appearance.lua").read_text(encoding="utf-8"))
+        self.assertEqual(self.run_cli("animations", "speed", "set", "0").returncode, 0)
+        self.assertIn("animations = false,", (cache / "appearance.lua").read_text(encoding="utf-8"))
+        self.assertIn("animations = { enabled = false }", [line for line in log.read_text(encoding="utf-8").splitlines() if "gaps_in" in line][-1])
+
+    def test_settings_reset_restores_the_default_animation_pack(self):
+        self.use_fake_theme_runtime()
+        self.assertEqual(self.run_cli("animations", "pack", "set", "playful").returncode, 0)
+        self.assertEqual(self.run_cli("settings", "reset").returncode, 0)
+        self.assertEqual(self.read_config()["shell"]["animationPack"], "atomsk")
+
     def test_window_animations_stay_off_while_the_power_saver_is_active(self):
         self.use_fake_theme_runtime()
         log = self.use_fake_hyprctl()

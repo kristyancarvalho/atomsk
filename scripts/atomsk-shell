@@ -766,6 +766,7 @@ def reset_theme_settings(config):
     shell["cornerRadiusPreset"] = defaults["cornerRadius"]
     shell["blurPreset"] = defaults["blur"]
     shell["animationPreset"] = defaults.get("animationSpeed", 2)
+    shell["animationPack"] = defaults.get("animationPack", "atomsk")
     hyprland_appearance().set_hyprland_value(config, "gapsPreset", defaults.get("gaps", 2))
     hyprland_appearance().set_hyprland_value(config, "borderPreset", defaults.get("borders", 0))
     hyprland_appearance().set_hyprland_value(config, "windowAnimations", defaults.get("windowAnimations", True))
@@ -945,6 +946,23 @@ def animations_command(args):
                 return 0
             shell["animationPreset"] = args.value
             write_config(config)
+            hyprland_appearance().sync(config, root_dir())
+            print(args.value)
+            return 0
+        if args.animations_command == "pack":
+            definitions = hyprland_appearance().presets(root_dir())
+            identifiers = [pack["id"] for pack in definitions["animationPacks"]]
+            if args.animations_action == "list":
+                print("\n".join(identifiers))
+                return 0
+            if args.animations_action == "get":
+                print(hyprland_appearance().animation_pack(config, definitions)["id"])
+                return 0
+            if args.value not in identifiers:
+                raise SystemExit(f"Unknown animation pack: {args.value}. Available: {', '.join(identifiers)}")
+            shell["animationPack"] = args.value
+            write_config(config)
+            hyprland_appearance().sync(config, root_dir())
             print(args.value)
             return 0
         current = hyprland_appearance().window_animations(config)
@@ -1651,7 +1669,7 @@ def parser():
     animations = commands.add_parser("animations", help="manage shell and window animations")
     animations_commands = animations.add_subparsers(dest="animations_command", required=True)
     for name, help_text, kind, choices in (
-        ("speed", "shell animation speed preset: off, fast, default or relaxed", int, range(BAR_PRESET_LEVELS)),
+        ("speed", "animation speed preset for the shell and Hyprland: off, fast, default or relaxed", int, range(BAR_PRESET_LEVELS)),
         ("windows", "Hyprland window animations", str, ("on", "off")),
     ):
         group = animations_commands.add_parser(name, help=help_text)
@@ -1659,6 +1677,12 @@ def parser():
         group_commands.add_parser("get", help=f"print the {name} setting")
         group_set = group_commands.add_parser("set", help=f"set the {name} setting")
         group_set.add_argument("value", type=kind, choices=choices)
+    pack = animations_commands.add_parser("pack", help="animation pack applied to the shell and Hyprland")
+    pack_commands = pack.add_subparsers(dest="animations_action", required=True)
+    pack_commands.add_parser("get", help="print the active animation pack")
+    pack_commands.add_parser("list", help="print the available animation packs")
+    pack_set = pack_commands.add_parser("set", help="choose the animation pack")
+    pack_set.add_argument("value", type=str)
 
     bar = commands.add_parser("bar", help="configure the shell bar")
     bar_commands = bar.add_subparsers(dest="bar_command", required=True)

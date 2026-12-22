@@ -46,6 +46,73 @@ def legacy_config():
     }
 
 
+ANIMATIONS_MODULE = ROOT / "config/hypr/modules/animations.lua"
+PACK_IDS = ["atomsk", "snappy", "playful", "fluid", "minimal"]
+
+
+class AnimationPackTests(unittest.TestCase):
+    def pack(self, name):
+        return next(pack for pack in PRESETS["animationPacks"] if pack["id"] == name)
+
+    def test_packs_are_valid_and_the_default_comes_first(self):
+        APPEARANCE.validate_animation_packs(PRESETS)
+        self.assertEqual([pack["id"] for pack in PRESETS["animationPacks"]], PACK_IDS)
+        self.assertEqual(PRESETS["defaults"]["animationPack"], "atomsk")
+
+    def test_validation_rejects_broken_packs(self):
+        for mutate in (
+            lambda pack: pack["leaves"].pop("fadeIn"),
+            lambda pack: pack["leaves"]["fade"].update(curve="missing"),
+            lambda pack: pack["leaves"]["fade"].update(speed=0),
+            lambda pack: pack["shell"]["easing"].update(panel="Bounce"),
+            lambda pack: pack["shell"]["durations"].update(fast=0),
+            lambda pack: pack["shell"].update(morphStyle="spin"),
+            lambda pack: pack["curves"].update(other={"type": "bezier", "points": [[0, 0], [1, 1]]}),
+        ):
+            broken = copy.deepcopy(PRESETS)
+            mutate(broken["animationPacks"][1])
+            with self.subTest(mutation=mutate):
+                with self.assertRaises((ValueError, KeyError)):
+                    APPEARANCE.validate_animation_packs(broken)
+
+    def test_the_built_in_fallback_is_the_atomsk_pack(self):
+        rendered = APPEARANCE.render_animations(self.pack("atomsk"), 1)
+        module = ANIMATIONS_MODULE.read_text(encoding="utf-8")
+        self.assertTrue(module.endswith(rendered))
+        self.assertIn('loadfile(cache .. "/theme/animations.lua")', module)
+
+    def test_speed_scales_every_leaf_and_disables_nothing_by_itself(self):
+        pack = self.pack("atomsk")
+        rendered = APPEARANCE.render_animations(pack, 1.6)
+        self.assertIn('leaf = "windows", enabled = true, speed = 3.84, bezier = "atomsk"', rendered)
+        self.assertIn('leaf = "windowsIn", enabled = true, speed = 2.08, spring = "atomskWindow", style = "popin 93%"', rendered)
+        self.assertEqual(rendered.count("hl.animation("), 13)
+
+    def test_minimal_keeps_windows_from_moving_and_only_fades(self):
+        rendered = APPEARANCE.render_animations(self.pack("minimal"), 1)
+        self.assertIn('leaf = "windowsMove", enabled = false', rendered)
+        self.assertIn('style = "popin 100%"', rendered)
+        self.assertNotIn("slide", rendered)
+
+    def test_values_follow_the_chosen_pack_and_speed(self):
+        config = {"shell": {"animationPack": "fluid", "animationPreset": 3}, "hyprland": {}}
+        resolved = APPEARANCE.values(config, PRESETS)
+        self.assertEqual(resolved["animationPack"]["id"], "fluid")
+        self.assertEqual(resolved["animationScale"], 1.6)
+        self.assertIs(resolved["animationsEnabled"], True)
+        config["shell"]["animationPreset"] = 0
+        self.assertIs(APPEARANCE.values(config, PRESETS)["animationsEnabled"], False)
+        config["shell"]["animationPreset"] = 2
+        config["hyprland"]["windowAnimations"] = False
+        self.assertIs(APPEARANCE.values(config, PRESETS)["animationsEnabled"], False)
+
+    def test_unknown_or_missing_packs_fall_back_to_the_default(self):
+        for shell in ({}, {"animationPack": "bouncy"}, {"animationPack": 3}, {"animationPack": None}):
+            with self.subTest(shell=shell):
+                self.assertEqual(APPEARANCE.animation_pack({"shell": shell}, PRESETS)["id"], "atomsk")
+        self.assertEqual(APPEARANCE.animation_pack({}, PRESETS)["id"], "atomsk")
+
+
 class PresetTableTests(unittest.TestCase):
     def test_fine_presets_have_seven_levels_and_bar_presets_have_four(self):
         for name in FINE:

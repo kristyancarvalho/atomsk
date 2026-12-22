@@ -38,7 +38,8 @@ icon: terminal
 | `bar item list\|set NAME on\|off` | Show or hide a bar element |
 | `gaps get\|set 0-6` | Gaps between windows, from none to huge |
 | `borders get\|set 0-6` | Window border size: none, 1, 2, 3, 4, 6 or 8 px |
-| `animations speed get\|set 0-3` | Shell animation speed: off, fast, default, relaxed |
+| `animations speed get\|set 0-3` | Animation speed for the shell and Hyprland: off, fast, default, relaxed |
+| `animations pack get\|list\|set NAME` | Animation pack: `atomsk`, `snappy`, `playful`, `fluid` or `minimal` |
 | `animations windows get\|set on\|off` | Hyprland window animations |
 | `layout get\|set\|toggle` | Workspace layout, `dwindle` or `scrolling` |
 | `keyboard setup\|devices\|get\|set` | Keyboard layout overrides |

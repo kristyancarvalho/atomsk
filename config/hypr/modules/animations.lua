@@ -1,3 +1,11 @@
+local home = assert(os.getenv("HOME"), "HOME is required")
+local cache_home = os.getenv("XDG_CACHE_HOME") or home .. "/.cache"
+local cache = os.getenv("ATOMSK_CACHE_DIR") or cache_home .. "/atomsk"
+local loader = loadfile(cache .. "/theme/animations.lua")
+if loader and pcall(loader) then
+    return
+end
+
 hl.curve("atomsk", {
     type = "bezier",
     points = { { 0.2, 0.8 }, { 0.2, 1.0 } },
