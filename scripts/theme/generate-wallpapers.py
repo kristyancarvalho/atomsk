@@ -6,8 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 WIDTH, HEIGHT = 1920, 1080
-BADGE_DIAMETER = 150
-BADGE_CENTER = (960, 972)
+BADGE_DIAMETER = 116
+BADGE_CENTER = (960, 1004)
 MARK_CENTER = (256, 274)
 MARK_RADIUS = 214
 
