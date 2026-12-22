@@ -99,7 +99,7 @@ Preview the Astro documentation website locally with Docker Compose using `make 
 
 ## Contributing
 
-Use the [issue chooser](https://github.com/kristyancarvalho/atomsk-shell/issues/new/choose) for bugs and requests, and run `make check` before proposing a change. Details are in the [development guide](docs/development.md).
+Use the [issue chooser](https://github.com/kristyancarvalho/atomsk/issues/new/choose) for bugs and requests, and run `make check` before proposing a change. Details are in the [development guide](docs/development.md).
 
 ## License
 

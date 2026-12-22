@@ -51,7 +51,7 @@ The AUR web interface can lag a few minutes behind the Git repository. To build 
 
 The project was published as `hyprism-shell` and `hyprism-shell-git` before it became Atomsk Shell. The new recipes declare `replaces` and `conflicts` on the old names, so users upgrade by installing `atomsk-shell` or `atomsk-shell-git`.
 
-The first publish under each new name needs the AUR repository to exist: the workflows push to `ssh://aur@aur.archlinux.org/atomsk-shell.git` and `atomsk-shell-git.git`, and the push creates them when the SSH key's account is allowed to. Afterwards, mark `hyprism-shell` and `hyprism-shell-git` as obsolete on the AUR in favor of the new packages. The release tarball contains a top-level `atomsk-shell-<version>` directory, which requires the GitHub repository to be named `atomsk-shell`.
+The first publish under each new name needs the AUR repository to exist: the workflows push to `ssh://aur@aur.archlinux.org/atomsk-shell.git` and `atomsk-shell-git.git`, and the push creates them when the SSH key's account is allowed to. Afterwards, mark `hyprism-shell` and `hyprism-shell-git` as obsolete on the AUR in favor of the new packages. The release tarball contains a top-level `atomsk-<version>` directory, which requires the GitHub repository to be named `atomsk`; the AUR packages keep the `atomsk-shell` names.
 
 ## Continuous integration
 

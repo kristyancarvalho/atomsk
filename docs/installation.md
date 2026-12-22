@@ -29,7 +29,7 @@ atomsk-shell init
 For a repository-managed installation instead, clone Atomsk Shell and run the installer directly:
 
 ```bash
-git clone https://github.com/kristyancarvalho/atomsk-shell.git
+git clone https://github.com/kristyancarvalho/atomsk.git
 cd atomsk-shell
 make install
 ```

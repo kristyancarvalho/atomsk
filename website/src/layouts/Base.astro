@@ -11,7 +11,7 @@ interface Props {
   docsPage?: boolean;
 }
 
-const repository = 'https://github.com/kristyancarvalho/atomsk-shell';
+const repository = 'https://github.com/kristyancarvalho/atomsk';
 const { title = 'Atomsk Shell', description = 'A cohesive, wallpaper-driven Hyprland desktop built with Quickshell.', active = '', docsPage = false } = Astro.props;
 const docs = (await getCollection('docs')).sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999) || a.id.localeCompare(b.id));
 const groupedDocs = docs.reduce((groups, doc) => {

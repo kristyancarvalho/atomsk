@@ -11,9 +11,9 @@ import urllib.request
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-API = "https://api.github.com/repos/kristyancarvalho/atomsk-shell/releases/latest"
+API = "https://api.github.com/repos/kristyancarvalho/atomsk/releases/latest"
 UPSTREAM = re.compile(
-    r"^(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)kristyancarvalho/atomsk-shell(?:\.git)?/?$"
+    r"^(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)kristyancarvalho/atomsk(?:\.git)?/?$"
 )
 
 
@@ -101,5 +101,5 @@ print(json.dumps({
     "version": match.group(1),
     "tag_commit": tag_commit,
     "head": head,
-    "archive": f"https://github.com/kristyancarvalho/atomsk-shell/archive/refs/tags/{tag}.tar.gz",
+    "archive": f"https://github.com/kristyancarvalho/atomsk/archive/refs/tags/{tag}.tar.gz",
 }, separators=(",", ":")))

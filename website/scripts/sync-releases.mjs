@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 
-const api = 'https://api.github.com/repos/kristyancarvalho/atomsk-shell/releases?per_page=100';
+const api = 'https://api.github.com/repos/kristyancarvalho/atomsk/releases?per_page=100';
 const releases = [];
 let page = 1;
 
@@ -21,7 +21,7 @@ while (true) {
     title: release.name || `Atomsk Shell ${release.tag_name.replace(/^v/, '')}`,
     publishedAt: release.published_at,
     url: release.html_url,
-    tagUrl: `https://github.com/kristyancarvalho/atomsk-shell/tree/${encodeURIComponent(release.tag_name)}`,
+    tagUrl: `https://github.com/kristyancarvalho/atomsk/tree/${encodeURIComponent(release.tag_name)}`,
     body: release.body || '',
   })));
   if (batch.length < 100) break;

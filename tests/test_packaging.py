@@ -142,8 +142,8 @@ class PackagingTests(unittest.TestCase):
         self.assertIn(f"conflicts=('{former}-shell' '{former}-shell-git')", stable)
         self.assertIn(f"replaces=('{former}-shell')", stable)
         self.assertIn('source=("atomsk-shell-${pkgver}.tar.gz::', stable)
-        self.assertIn('cd "atomsk-shell-${pkgver}"', stable)
-        self.assertIn("  cd atomsk-shell\n", vcs)
+        self.assertIn('cd "atomsk-${pkgver}"', stable)
+        self.assertIn("  cd atomsk\n", vcs)
         record = "printf '%s\\n' \"$pkgver\" >\"$pkgdir/usr/share/atomsk/VERSION\""
         self.assertIn(record, stable)
         self.assertIn(record, vcs)

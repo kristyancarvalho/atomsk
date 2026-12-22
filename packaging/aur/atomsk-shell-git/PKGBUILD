@@ -3,7 +3,7 @@ pkgver=0.1.2
 pkgrel=1
 pkgdesc='Hyprland and Quickshell desktop environment with dynamic theming (development version)'
 arch=('any')
-url='https://github.com/kristyancarvalho/atomsk-shell'
+url='https://github.com/kristyancarvalho/atomsk'
 license=('MIT')
 depends=(
   'awww'
@@ -76,7 +76,7 @@ source=("git+${url}.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {
-  cd atomsk-shell
+  cd atomsk
   local tag version distance revision
   tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*')
   version=${tag#v}
@@ -90,7 +90,7 @@ pkgver() {
 }
 
 package() {
-  cd atomsk-shell
+  cd atomsk
   make install-system PREFIX=/usr DESTDIR="$pkgdir" PACKAGE_NAME="$pkgname"
   printf '%s\n' "$pkgver" >"$pkgdir/usr/share/atomsk/VERSION"
 }

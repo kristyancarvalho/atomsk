@@ -6,7 +6,7 @@ Security fixes target the latest stable Atomsk Shell release. Reports affecting 
 
 ## Reporting a vulnerability
 
-Please report suspected vulnerabilities privately through [GitHub's private vulnerability reporting form](https://github.com/kristyancarvalho/atomsk-shell/security/advisories/new). Do not open a public issue or pull request with exploit details before maintainers have had a chance to assess the report.
+Please report suspected vulnerabilities privately through [GitHub's private vulnerability reporting form](https://github.com/kristyancarvalho/atomsk/security/advisories/new). Do not open a public issue or pull request with exploit details before maintainers have had a chance to assess the report.
 
 If the private reporting form is unavailable, contact the repository owner through the [Atomsk Shell GitHub profile](https://github.com/kristyancarvalho) and ask for a private reporting channel. Avoid posting proof-of-concept details publicly.
 

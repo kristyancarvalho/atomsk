@@ -64,7 +64,7 @@ def seg_panels(p):
     wait(1.6)
     c.ipc("close")
     wait(1)
-    c.fill_clipboard(("atomsk-shell theme palette set gruvbox", "https://github.com/kristyancarvalho/atomsk-shell", "#82b1d3"))
+    c.fill_clipboard(("atomsk-shell theme palette set gruvbox", "https://github.com/kristyancarvalho/atomsk", "#82b1d3"))
     c.ipc("toggleClipboard")
     wait(2.4)
     c.ipc("close")

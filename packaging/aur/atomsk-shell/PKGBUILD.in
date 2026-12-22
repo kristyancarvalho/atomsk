@@ -3,7 +3,7 @@ pkgver=@PKGVER@
 pkgrel=@PKGREL@
 pkgdesc='Hyprland and Quickshell desktop environment with dynamic theming'
 arch=('any')
-url='https://github.com/kristyancarvalho/atomsk-shell'
+url='https://github.com/kristyancarvalho/atomsk'
 license=('MIT')
 depends=(
   'awww'
@@ -74,7 +74,7 @@ source=("atomsk-shell-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.
 sha256sums=('@SHA256@')
 
 package() {
-  cd "atomsk-shell-${pkgver}"
+  cd "atomsk-${pkgver}"
   make install-system PREFIX=/usr DESTDIR="$pkgdir" PACKAGE_NAME="$pkgname"
   printf '%s\n' "$pkgver" >"$pkgdir/usr/share/atomsk/VERSION"
 }

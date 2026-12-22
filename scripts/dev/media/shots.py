@@ -15,7 +15,7 @@ NOTIFICATIONS = (
 )
 CLIPBOARD = (
     "atomsk-shell theme palette set gruvbox",
-    "https://github.com/kristyancarvalho/atomsk-shell",
+    "https://github.com/kristyancarvalho/atomsk",
     "#82b1d3",
     "def greet(name):\n    return f\"Hello, {name}!\"",
     "Meeting notes: reorder the bar, pick the Fluid animation pack, enable shadows.",

@@ -11,7 +11,7 @@ This guide covers working on Atomsk Shell from a clone. The [architecture guide]
 ## Setup
 
 ```bash
-git clone https://github.com/kristyancarvalho/atomsk-shell.git
+git clone https://github.com/kristyancarvalho/atomsk.git
 cd atomsk-shell
 ```
 
@@ -79,7 +79,7 @@ Steps:
 
 ## Contributing
 
-Use the structured [issue chooser](https://github.com/kristyancarvalho/atomsk-shell/issues/new/choose) for reproducible bugs, feature requests, and installation problems. Remove credentials and personal data from logs or screenshots.
+Use the structured [issue chooser](https://github.com/kristyancarvalho/atomsk/issues/new/choose) for reproducible bugs, feature requests, and installation problems. Remove credentials and personal data from logs or screenshots.
 
 Before proposing a change:
 
@@ -97,7 +97,7 @@ Atomsk Shell integrates projects including [Hyprland](https://hypr.land/), [Quic
 
 Atomsk Shell's original code and documentation are available under the [MIT License](../LICENSE), copyright Atomsk Shell contributors.
 
-Vendored and adapted components retain their attribution and licenses in their respective directories, including the [Atomsk Shell Pixie SDDM fork](https://github.com/kristyancarvalho/atomsk-shell/tree/dev/themes/atomsk-pixie) and [NvChad](../config/nvim/LICENSE).
+Vendored and adapted components retain their attribution and licenses in their respective directories, including the [Atomsk Shell Pixie SDDM fork](https://github.com/kristyancarvalho/atomsk/tree/dev/themes/atomsk-pixie) and [NvChad](../config/nvim/LICENSE).
 
 ## Documentation website
 
