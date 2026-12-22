@@ -1,3 +1,4 @@
+import isolation
 from pathlib import Path
 import subprocess
 import unittest
@@ -16,6 +17,7 @@ CONTENT_ALLOWED = {
     "README.md",
     "docs/installation.md",
     "docs/maintenance.md",
+    "docs/website-design.md",
     "packaging/aur/atomsk-shell/PKGBUILD.in",
     "packaging/aur/atomsk-shell-git/PKGBUILD",
     "install.sh",

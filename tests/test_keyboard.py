@@ -1,3 +1,4 @@
+import isolation
 import importlib.util
 import json
 import os

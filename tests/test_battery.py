@@ -1,3 +1,4 @@
+import isolation
 import importlib.util
 import os
 from pathlib import Path
