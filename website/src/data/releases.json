@@ -1,5 +1,14 @@
 [
   {
+    "tag": "v0.6.0",
+    "version": "0.6.0",
+    "title": "Atomsk Shell 0.6.0",
+    "publishedAt": "2026-12-23T01:06:56Z",
+    "url": "https://github.com/kristyancarvalho/atomsk/releases/tag/v0.6.0",
+    "tagUrl": "https://github.com/kristyancarvalho/atomsk/tree/v0.6.0",
+    "body": "## Changes\n\n- **Corner hooks.** An optional setting draws concave curves where the bar, and the panels that open from it, meet the screen edge, so the bar seems to hug the windows. The curves use the window corner radius, work on every bar edge including a full height side bar, and follow the panel as it opens. They appear when the bar touches the edge (bar margin set to none). Turn them on in Settings, or with `atomsk-shell bar hooks set on`.\n- **Notification placement.** Put the notification popups on the left, center or right, at the top or the bottom of the screen, clear of the bar (`atomsk-shell notifications align` and `position`).\n- **Notification size.** Five sizes scale the popups from compact to huge (`atomsk-shell notifications size`).\n- **Bar fixes.** On a horizontal bar the media indicator now sits next to the workspaces instead of floating in the middle, and the clock stays visible beside the media when the bar expands.\n- **Neovim.** The bundled configuration loads nvim-tree at startup, so opening a directory shows the file tree again with Neovim 0.13.\n- **Website** moves to atomsk.kristyan.dev, and the gallery shows the new hooks.\n\nThe AUR packages are published separately; this release is available on GitHub first.\n"
+  },
+  {
     "tag": "v0.5.0",
     "version": "0.5.0",
     "title": "Atomsk Shell 0.5.0",
