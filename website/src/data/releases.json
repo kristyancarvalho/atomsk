@@ -1,5 +1,14 @@
 [
   {
+    "tag": "v0.7.1",
+    "version": "0.7.1",
+    "title": "v0.7.1",
+    "publishedAt": "2026-12-23T23:53:55Z",
+    "url": "https://github.com/kristyancarvalho/atomsk/releases/tag/v0.7.1",
+    "tagUrl": "https://github.com/kristyancarvalho/atomsk/tree/v0.7.1",
+    "body": "## Changes\n\n- Fixed the Bluetooth toggle in the Hub and in the Bluetooth panel. When the radio was soft-blocked by rfkill, BlueZ refused to power on and the shell showed \"Could not change state\". The toggle now unblocks the radio first and retries, so it works again after a reboot or an airplane-mode block.\n- The Bluetooth helper script now returns a failing exit status when `bluetoothctl` fails instead of always succeeding.\n- Added tests for the Bluetooth helper with fake `rfkill` and `bluetoothctl` commands.\n"
+  },
+  {
     "tag": "v0.7.0",
     "version": "0.7.0",
     "title": "Atomsk Shell 0.7.0",
