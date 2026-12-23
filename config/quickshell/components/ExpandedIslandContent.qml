@@ -188,10 +188,12 @@ Item {
                 readonly property string zone: modelData
                 readonly property var names: island.layout[zone]
                 readonly property bool elastic: zone === "center"
+                property real clockRoom: 0
+                readonly property real stageWidth: 410 + (elastic && island.mediaStage ? clockRoom : 0)
                 Layout.fillWidth: elastic ? !island.fill : island.fill
-                Layout.preferredWidth: elastic ? (island.fill ? 410 : -1) : (island.fill ? 1 : zoneRow.implicitWidth)
+                Layout.preferredWidth: elastic ? (island.fill ? stageWidth : -1) : (island.fill ? 1 : zoneRow.implicitWidth)
                 Layout.minimumWidth: elastic ? 80 : 0
-                Layout.maximumWidth: elastic ? 410 : Number.POSITIVE_INFINITY
+                Layout.maximumWidth: elastic ? stageWidth : Number.POSITIVE_INFINITY
                 Layout.preferredHeight: 60
                 clip: elastic
 
@@ -236,7 +238,9 @@ Item {
                         Loader {
                             required property string modelData
                             sourceComponent: island.itemComponents[modelData]
-                            visible: item ? item.shown && !(zoneItem.elastic && modelData === "clock" && (island.mediaStage || island.controller.recording)) : false
+                            readonly property real room: modelData === "clock" && item && item.shown ? item.implicitWidth + zoneRow.spacing : 0
+                            onRoomChanged: if (modelData === "clock") zoneItem.clockRoom = room
+                            visible: item ? item.shown && !(zoneItem.elastic && modelData === "clock" && island.controller.recording) : false
                             Layout.preferredWidth: item ? item.implicitWidth : 0
                             Layout.preferredHeight: item ? item.implicitHeight : 0
                             Layout.alignment: Qt.AlignVCenter

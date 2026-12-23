@@ -13,6 +13,10 @@ PanelWindow {
     property int overflowCount: 0
     property bool suppressed: false
     property bool removalPending: false
+    readonly property bool atBottom: controller.notificationPosition === "bottom"
+    readonly property string horizontalAlign: controller.notificationAlign
+    readonly property real sizeScale: Design.notificationScale(controller.notificationSize)
+    readonly property var barInsets: Design.barInsets(controller.config.shell)
     readonly property int fadeDuration: Design.reducedMotion ? 1 : Math.max(1, Design.animationFast)
     readonly property int motionDuration: Design.reducedMotion ? 1 : Math.max(fadeDuration, Design.animationMorph)
     signal dismissRequested(var notification)
@@ -20,10 +24,16 @@ PanelWindow {
 
     screen: shellScreen
     visible: shellScreen !== null && !suppressed && (notifications.count > 0 || removalPending)
-    anchors.top: true
-    margins.top: Design.barInsets(controller.config.shell).top + 6
-    implicitWidth: 360
-    implicitHeight: Math.min(stack.contentHeight + (overflow.visible ? overflow.height + Design.spacingSm : 0), Math.max(120, shellScreen ? shellScreen.height - margins.top - 16 : 600))
+    anchors.top: !atBottom
+    anchors.bottom: atBottom
+    anchors.left: horizontalAlign === "left"
+    anchors.right: horizontalAlign === "right"
+    margins.top: barInsets.top + 6
+    margins.bottom: barInsets.bottom + 6
+    margins.left: barInsets.left + 16
+    margins.right: barInsets.right + 16
+    implicitWidth: Math.round(Design.notificationWidth * sizeScale)
+    implicitHeight: Math.min(stack.contentHeight + (overflow.visible ? overflow.height + Design.spacingSm : 0), Math.max(120, shellScreen ? shellScreen.height - (atBottom ? margins.bottom : margins.top) - 16 : 600))
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
@@ -40,6 +50,7 @@ PanelWindow {
         width: parent.width
         height: parent.height - (overflow.visible ? overflow.height + Design.spacingSm : 0)
         spacing: Design.notificationSpacing
+        verticalLayoutDirection: popup.atBottom ? ListView.BottomToTop : ListView.TopToBottom
         clip: true
         interactive: false
         cacheBuffer: 1000
@@ -49,9 +60,9 @@ PanelWindow {
             id: popupDelegate
             required property var payload
             width: stack.width
-            height: card.height
+            height: Math.round(card.height * popup.sizeScale)
             opacity: 0
-            property real entranceOffset: -16
+            property real entranceOffset: popup.atBottom ? 16 : -16
             property real exitOffset: 0
             property bool positionAnimationReady: false
 
@@ -89,7 +100,9 @@ PanelWindow {
             NotificationCard {
                 id: card
                 notification: popupDelegate.payload
-                width: parent.width
+                width: Design.notificationWidth
+                scale: popup.sizeScale
+                transformOrigin: Item.TopLeft
                 controller: popup.controller
                 theme: popup.theme
                 onDismissed: popup.dismissRequested(notification)
@@ -104,7 +117,7 @@ PanelWindow {
         remove: Transition {
             ParallelAnimation {
                 NumberAnimation { property: "opacity"; to: 0; duration: popup.fadeDuration; easing.type: Design.easingExit }
-                NumberAnimation { property: "exitOffset"; to: 16; duration: popup.motionDuration; easing.type: Design.easingExit }
+                NumberAnimation { property: "exitOffset"; to: popup.horizontalAlign === "left" ? -16 : 16; duration: popup.motionDuration; easing.type: Design.easingExit }
             }
         }
     }

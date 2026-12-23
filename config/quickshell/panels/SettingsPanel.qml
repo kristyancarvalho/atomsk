@@ -77,7 +77,7 @@ FocusScope {
     }
 
     function initialFocusReady() {
-        return appearance.activeFocus || palette.activeFocus || temperature.activeFocus || opacity.activeFocus || corners.activeFocus || blur.activeFocus || layout.activeFocus || resetButton.activeFocus || barEdge.activeFocus || barAlign.activeFocus || barWidth.activeFocus || barHeight.activeFocus || barMargin.activeFocus || barFill.activeFocus || windowGaps.activeFocus || windowBorders.activeFocus || windowShadows.activeFocus || barShadow.activeFocus || shadowSpread.activeFocus || animationSpeed.activeFocus || windowAnimations.activeFocus || lightStart.inputActiveFocus || darkStart.inputActiveFocus
+        return appearance.activeFocus || palette.activeFocus || temperature.activeFocus || opacity.activeFocus || corners.activeFocus || blur.activeFocus || layout.activeFocus || resetButton.activeFocus || barEdge.activeFocus || barAlign.activeFocus || barWidth.activeFocus || barHeight.activeFocus || barMargin.activeFocus || barFill.activeFocus || windowGaps.activeFocus || windowBorders.activeFocus || windowShadows.activeFocus || barShadow.activeFocus || barHooks.activeFocus || notificationAlign.activeFocus || notificationPosition.activeFocus || notificationSize.activeFocus || shadowSpread.activeFocus || animationSpeed.activeFocus || windowAnimations.activeFocus || lightStart.inputActiveFocus || darkStart.inputActiveFocus
     }
 
     focus: true
@@ -411,6 +411,48 @@ FocusScope {
             SettingCard {
                 Layout.fillWidth: true
                 theme: panel.theme
+                title: I18n.tr("settings.sectionNotifications")
+
+                AppearanceChoice {
+                    id: notificationAlign
+                    width: parent.width
+                    inline: true
+                    theme: panel.theme
+                    label: I18n.tr("settings.notificationAlign")
+                    iconName: "alignCenter"
+                    options: [I18n.tr("settings.notificationLeft"), I18n.tr("settings.notificationCenter"), I18n.tr("settings.notificationRight")]
+                    value: Math.max(0, Design.notificationAlignments.indexOf(panel.controller.notificationAlign))
+                    onChanged: value => panel.controller.setNotificationAlign(Design.notificationAlignments[value])
+                }
+
+                AppearanceChoice {
+                    id: notificationPosition
+                    width: parent.width
+                    inline: true
+                    theme: panel.theme
+                    label: I18n.tr("settings.notificationPosition")
+                    iconName: "dockTop"
+                    options: [I18n.tr("settings.edgeTop"), I18n.tr("settings.edgeBottom")]
+                    value: Math.max(0, Design.notificationPositions.indexOf(panel.controller.notificationPosition))
+                    onChanged: value => panel.controller.setNotificationPosition(Design.notificationPositions[value])
+                }
+
+                DiscreteLevelPill {
+                    id: notificationSize
+                    width: parent.width
+                    color: "transparent"
+                    theme: panel.theme
+                    label: I18n.tr("settings.notificationSize")
+                    iconName: "expandHorizontal"
+                    options: [I18n.tr("settings.sizeCompact"), I18n.tr("settings.sizeSmall"), I18n.tr("settings.sizeDefault"), I18n.tr("settings.sizeLarge"), I18n.tr("settings.sizeHuge")]
+                    value: panel.controller.notificationSize
+                    onChanged: value => panel.controller.setNotificationSize(value)
+                }
+            }
+
+            SettingCard {
+                Layout.fillWidth: true
+                theme: panel.theme
                 title: I18n.tr("settings.sectionAnimations")
 
                 AppearanceChoice {
@@ -527,6 +569,26 @@ FocusScope {
                     iconName: "fullscreen"
                     checked: panel.controller.barFill
                     onToggled: panel.controller.setBarFill(!panel.controller.barFill)
+                }
+
+                SwitchRow {
+                    id: barHooks
+                    width: parent.width
+                    theme: panel.theme
+                    label: I18n.tr("settings.barHooks")
+                    iconName: "roundedCorner"
+                    checked: panel.controller.barHooks
+                    onToggled: panel.controller.setBarHooks(!panel.controller.barHooks)
+                }
+
+                Text {
+                    x: Design.spacingMd
+                    width: parent.width - Design.spacingMd * 2
+                    text: I18n.tr("settings.barHooksHint")
+                    color: panel.theme.colors.mutedForeground
+                    font.family: Design.fontFamily
+                    font.pixelSize: Design.fontSizeXs
+                    wrapMode: Text.WordWrap
                 }
 
                 Text {

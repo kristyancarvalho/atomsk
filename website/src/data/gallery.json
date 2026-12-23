@@ -68,6 +68,22 @@
       "split": true
     },
     {
+      "src": "/media/screenshots/bar-hooks.webp",
+      "alt": "Dark and light bar flush with the top edge, with concave corner hooks hugging the terminal windows below",
+      "caption": "Corner hooks",
+      "description": "Optional curves, sized by the window corner radius, make a full width bar hug the windows.",
+      "category": "Desktop",
+      "split": true
+    },
+    {
+      "src": "/media/screenshots/bar-hooks-panel.webp",
+      "alt": "Dark and light Hub panel opened from a flush bar, joined to the screen edge by corner hooks",
+      "caption": "Hooks on panels",
+      "description": "Panels that open from the bar join the screen edge with the same hooks, on any bar edge.",
+      "category": "Shell",
+      "split": true
+    },
+    {
       "src": "/media/screenshots/launcher.webp",
       "alt": "Dark and light App Launcher",
       "caption": "App Launcher",

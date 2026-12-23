@@ -73,7 +73,7 @@ media-tour:
 	@python3 scripts/dev/media/edit.py
 
 media-publish:
-	@python3 scripts/dev/media/publish.py
+	@python3 scripts/dev/media/publish.py $(PUBLISH)
 
 dev-session-stop:
 	./scripts/dev/session stop

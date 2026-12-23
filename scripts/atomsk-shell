@@ -56,9 +56,13 @@ BAR_DEFAULTS = {
     "lengthPreset": 1,
     "thicknessPreset": 1,
     "marginPreset": 2,
+    "hooks": False,
     "items": {name: True for name in BAR_ITEMS},
     "layout": copy.deepcopy(BAR_LAYOUT_DEFAULTS),
 }
+NOTIFICATION_ALIGNMENTS = ("left", "center", "right")
+NOTIFICATION_POSITIONS = ("top", "bottom")
+NOTIFICATION_SIZE_LEVELS = 5
 THEME_MODES = ("dark", "light")
 FALLBACK_PALETTES = ("wallpaper", "nord", "tokyo-night", "catppuccin", "gruvbox", "everforest", "rose-pine", "monochrome")
 SYSTEMD_UNIT_SUFFIXES = (
@@ -835,6 +839,9 @@ def reset_theme_settings(config):
     shell["animationPack"] = defaults.get("animationPack", "atomsk")
     shell["shadowPreset"] = defaults["shadowSpread"]
     shell["barShadow"] = defaults["barShadow"]
+    shell["notificationAlign"] = defaults["notificationAlign"]
+    shell["notificationPosition"] = defaults["notificationPosition"]
+    shell["notificationSize"] = defaults["notificationSize"]
     hyprland_appearance().set_hyprland_value(config, "windowShadows", defaults["windowShadows"])
     hyprland_appearance().set_hyprland_value(config, "gapsPreset", defaults.get("gaps", 2))
     hyprland_appearance().set_hyprland_value(config, "borderPreset", defaults.get("borders", 0))
@@ -964,6 +971,7 @@ def bar_state(config):
         "lengthPreset": stored["lengthPreset"] if valid_bar_preset(stored.get("lengthPreset")) else BAR_DEFAULTS["lengthPreset"],
         "thicknessPreset": stored["thicknessPreset"] if valid_bar_preset(stored.get("thicknessPreset")) else BAR_DEFAULTS["thicknessPreset"],
         "marginPreset": stored["marginPreset"] if valid_bar_preset(stored.get("marginPreset")) else BAR_DEFAULTS["marginPreset"],
+        "hooks": stored["hooks"] if isinstance(stored.get("hooks"), bool) else BAR_DEFAULTS["hooks"],
         "items": {name: items[name] if isinstance(items.get(name), bool) else True for name in BAR_ITEMS},
         "layout": normalize_bar_layout(stored.get("layout")),
     }
@@ -1065,6 +1073,27 @@ def shadows_command(args):
     return 0
 
 
+def notifications_command(args):
+    with config_lock():
+        config = configuration()
+        shell = config.setdefault("shell", {})
+        defaults = hyprland_appearance().presets(root_dir())["defaults"]
+        key = {"align": "notificationAlign", "position": "notificationPosition", "size": "notificationSize"}[args.notifications_command]
+        valid = {
+            "align": lambda value: value in NOTIFICATION_ALIGNMENTS,
+            "position": lambda value: value in NOTIFICATION_POSITIONS,
+            "size": lambda value: isinstance(value, int) and not isinstance(value, bool) and 0 <= value < NOTIFICATION_SIZE_LEVELS,
+        }[args.notifications_command]
+        if args.notifications_action == "get":
+            current = shell.get(key)
+            print(current if valid(current) else defaults[key])
+            return 0
+        shell[key] = args.value
+        write_config(config)
+        print(args.value)
+    return 0
+
+
 def animations_command(args):
     with config_lock():
         config = configuration()
@@ -1136,12 +1165,12 @@ def apply_bar_command(args):
         save_bar(config, state)
         print(f"{args.name}\t{args.state}")
         return 0
-    key = {"edge": "edge", "align": "align", "fill": "fill", "length": "lengthPreset", "thickness": "thicknessPreset", "margin": "marginPreset"}[args.bar_command]
+    key = {"edge": "edge", "align": "align", "fill": "fill", "length": "lengthPreset", "thickness": "thicknessPreset", "margin": "marginPreset", "hooks": "hooks"}[args.bar_command]
     if args.bar_action == "get":
         value = state[key]
         print("on" if value is True else "off" if value is False else value)
         return 0
-    state[key] = args.value == "on" if key == "fill" else args.value
+    state[key] = args.value == "on" if key in ("fill", "hooks") else args.value
     save_bar(config, state)
     print(args.value)
     return 0
@@ -1817,6 +1846,19 @@ def parser():
     borders_set = borders_commands.add_parser("set", help="set the border preset, from none to thick")
     borders_set.add_argument("level", type=int, choices=range(PRESET_LEVELS))
 
+    notifications = commands.add_parser("notifications", help="place and size the notification popups")
+    notifications_commands = notifications.add_subparsers(dest="notifications_command", required=True)
+    for name, help_text, kind, choices in (
+        ("align", "horizontal alignment of the popups", str, NOTIFICATION_ALIGNMENTS),
+        ("position", "screen edge that holds the popups", str, NOTIFICATION_POSITIONS),
+        ("size", "popup size level, from compact to huge", int, range(NOTIFICATION_SIZE_LEVELS)),
+    ):
+        group = notifications_commands.add_parser(name, help=help_text)
+        group_commands = group.add_subparsers(dest="notifications_action", required=True)
+        group_commands.add_parser("get", help=f"print the {name} setting")
+        group_set = group_commands.add_parser("set", help=f"set the {name} setting")
+        group_set.add_argument("value", type=kind, choices=choices)
+
     shadows = commands.add_parser("shadows", help="manage window and bar shadows")
     shadows_commands = shadows.add_subparsers(dest="shadows_command", required=True)
     for name, help_text, kind, choices in (
@@ -1856,6 +1898,7 @@ def parser():
         ("edge", "screen edge that holds the bar", BAR_EDGES, str),
         ("align", "bar alignment along the edge", BAR_ALIGNMENTS, str),
         ("fill", "stretch the bar across the whole edge", ("on", "off"), str),
+        ("hooks", "draw concave hooks where the bar and its panels meet the screen edge", ("on", "off"), str),
         ("length", "bar length preset along the edge", range(BAR_PRESET_LEVELS), int),
         ("thickness", "bar thickness preset", range(BAR_PRESET_LEVELS), int),
         ("margin", "gap between the bar and the screen edge", range(BAR_PRESET_LEVELS), int),
@@ -1965,6 +2008,8 @@ def main():
         return borders_command(args)
     if args.command == "shadows":
         return shadows_command(args)
+    if args.command == "notifications":
+        return notifications_command(args)
     if args.command == "animations":
         return animations_command(args)
     if args.command == "bar":

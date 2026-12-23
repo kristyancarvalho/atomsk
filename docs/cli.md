@@ -37,6 +37,7 @@ icon: terminal
 | `bar get\|reset` | Print or restore the bar configuration |
 | `bar edge\|align\|fill\|length\|thickness get\|set VALUE` | Bar edge, alignment, full width and size presets; see [Bar](configuration.md#bar) |
 | `bar margin get\|set 0-3` | Gap between the bar and the screen edge |
+| `bar hooks get\|set on\|off` | Concave hooks where the bar and its panels meet the screen edge |
 | `bar item list\|set NAME on\|off` | Show or hide a bar element |
 | `bar item move NAME --zone start\|center\|end [--index N]` | Move a bar element to a zone, at a position counted from 0 (the end of the zone by default) |
 | `bar layout get\|reset` | Print the elements of each zone, or restore the default order |
@@ -45,6 +46,9 @@ icon: terminal
 | `shadows windows get\|set on\|off` | Hyprland window shadows |
 | `shadows bar get\|set on\|off` | Shadow under the bar and the panels that open from it |
 | `shadows spread get\|set 0-6` | How far every shadow spreads, from tight to huge; applies to windows, the bar and panels |
+| `notifications align get\|set left\|center\|right` | Horizontal place of the notification popups |
+| `notifications position get\|set top\|bottom` | Screen edge of the notification popups |
+| `notifications size get\|set 0-4` | Popup size, from compact to huge |
 | `animations speed get\|set 0-3` | Animation speed for the shell and Hyprland: off, fast, default, relaxed |
 | `animations pack get\|list\|set NAME` | Animation pack: `atomsk`, `snappy`, `playful`, `fluid` or `minimal` |
 | `animations windows get\|set on\|off` | Hyprland window animations |

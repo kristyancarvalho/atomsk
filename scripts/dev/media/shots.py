@@ -95,6 +95,27 @@ def scene_vertical(pointer):
     c.settle(1.8)
 
 
+def hooks_setup():
+    c.cli("widgets", "disable", "--all")
+    c.cli("gaps", "set", "0")
+    c.cli("bar", "fill", "set", "on")
+    c.cli("bar", "margin", "set", "0")
+    c.cli("bar", "hooks", "set", "on")
+    c.settle(2.4)
+
+
+def scene_hooks(pointer):
+    hooks_setup()
+    desk_windows()
+    c.park(pointer)
+
+
+def scene_hooks_panel(pointer):
+    hooks_setup()
+    c.park(pointer)
+    c.open_panel("openHub", 1.8)
+
+
 def scene_switcher(pointer):
     c.cli("widgets", "disable", "--all")
     desk_windows()
@@ -125,6 +146,8 @@ SCENES = {
     "settings-shadows": settings_scene(14),
     "settings-bar": settings_scene(26),
     "bar-vertical": scene_vertical,
+    "bar-hooks": scene_hooks,
+    "bar-hooks-panel": scene_hooks_panel,
     "window-switcher": scene_switcher,
 }
 

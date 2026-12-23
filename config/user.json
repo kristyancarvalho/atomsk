@@ -43,6 +43,7 @@
       "lengthPreset": 1,
       "thicknessPreset": 1,
       "marginPreset": 2,
+      "hooks": false,
       "items": {
         "workspaces": true,
         "media": true,

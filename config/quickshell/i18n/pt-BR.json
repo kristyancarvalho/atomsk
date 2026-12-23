@@ -265,7 +265,21 @@
     "spreadDefault": "Padrão",
     "spreadWide": "Ampla",
     "spreadBroad": "Larga",
-    "spreadHuge": "Enorme"
+    "spreadHuge": "Enorme",
+    "barHooks": "Ganchos nos cantos",
+    "barHooksHint": "Curvas que ligam a barra e os painéis à borda da tela, com o tamanho dos cantos das janelas. Aparecem quando a barra encosta na borda (margem da barra em nenhuma).",
+    "sectionNotifications": "Notificações",
+    "notificationAlign": "Alinhamento",
+    "notificationLeft": "Esquerda",
+    "notificationCenter": "Centro",
+    "notificationRight": "Direita",
+    "notificationPosition": "Posição",
+    "notificationSize": "Tamanho",
+    "sizeCompact": "Compacto",
+    "sizeSmall": "Pequeno",
+    "sizeDefault": "Padrão",
+    "sizeLarge": "Grande",
+    "sizeHuge": "Enorme"
   },
   "notifications": {
     "notification": "Notificação",

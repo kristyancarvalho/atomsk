@@ -18,7 +18,7 @@
   ],
   "build": {
     "env": {
-      "SITE_URL": "https://hyprism.kristyan.dev"
+      "SITE_URL": "https://atomsk.kristyan.dev"
     }
   }
 }

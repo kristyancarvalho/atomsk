@@ -87,6 +87,10 @@ Item {
     readonly property string barEdge: bar.edge
     readonly property string barAlign: bar.align
     readonly property bool barFill: bar.fill
+    readonly property bool barHooks: bar.hooks
+    readonly property string notificationAlign: config.shell && Design.notificationAlignments.indexOf(config.shell.notificationAlign) >= 0 ? config.shell.notificationAlign : "center"
+    readonly property string notificationPosition: config.shell && Design.notificationPositions.indexOf(config.shell.notificationPosition) >= 0 ? config.shell.notificationPosition : "top"
+    readonly property int notificationSize: config.shell ? Design.notificationSize(config.shell.notificationSize) : 2
     readonly property var barItems: bar.items
     readonly property var barLayout: bar.layout
     readonly property bool barVertical: barEdge === "left" || barEdge === "right"
@@ -492,6 +496,35 @@ Item {
         barCommand(["fill", "set", enabled ? "on" : "off"])
     }
 
+    function setBarHooks(enabled) {
+        if (enabled === bar.hooks) return
+        updateBar({ hooks: enabled })
+        barCommand(["hooks", "set", enabled ? "on" : "off"])
+    }
+
+    function notificationCommand(name, value) {
+        Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "notifications", name, "set", String(value)])
+    }
+
+    function setNotificationAlign(align) {
+        if (Design.notificationAlignments.indexOf(align) < 0 || align === notificationAlign) return
+        config = Object.assign({}, config, { shell: Object.assign({}, config.shell, { notificationAlign: align }) })
+        notificationCommand("align", align)
+    }
+
+    function setNotificationPosition(position) {
+        if (Design.notificationPositions.indexOf(position) < 0 || position === notificationPosition) return
+        config = Object.assign({}, config, { shell: Object.assign({}, config.shell, { notificationPosition: position }) })
+        notificationCommand("position", position)
+    }
+
+    function setNotificationSize(level) {
+        const size = Design.notificationSize(level)
+        if (size === notificationSize) return
+        config = Object.assign({}, config, { shell: Object.assign({}, config.shell, { notificationSize: size }) })
+        notificationCommand("size", size)
+    }
+
     function setBarLength(level) {
         const preset = Design.barPreset(level, -1)
         if (preset < 0 || preset === bar.lengthPreset) return
@@ -585,7 +618,7 @@ Item {
         updateBar(Design.barConfig(null))
         config = Object.assign({}, config, {
             hyprland: Object.assign({}, config.hyprland, { gapsPreset: 3, borderPreset: 0, windowAnimations: true, windowShadows: true }),
-            shell: Object.assign({}, config.shell, { shadowPreset: 3, barShadow: true, animationPreset: 2, animationPack: "atomsk", widgetLayout: Object.assign({}, config.shell.widgetLayout, { columns: Design.defaultWidgetColumns }) })
+            shell: Object.assign({}, config.shell, { shadowPreset: 3, barShadow: true, notificationAlign: "center", notificationPosition: "top", notificationSize: 2, animationPreset: 2, animationPack: "atomsk", widgetLayout: Object.assign({}, config.shell.widgetLayout, { columns: Design.defaultWidgetColumns }) })
         })
         syncAnimation()
         updateWidgets(widgetNames, true)

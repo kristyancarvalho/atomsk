@@ -164,7 +164,7 @@ class BarLayoutTests(unittest.TestCase):
     def test_settings_controls_use_distinct_icons_within_each_card(self):
         panel = self.read("panels/SettingsPanel.qml")
         cards = panel.split("SettingCard {")[1:]
-        self.assertEqual(len(cards), 7)
+        self.assertEqual(len(cards), 8)
         for card in cards[1:]:
             icons = re.findall(r'iconName: "([A-Za-z0-9]+)"', card)
             with self.subTest(card=card[:80]):
@@ -179,7 +179,9 @@ class BarLayoutTests(unittest.TestCase):
         overlay = self.read("panels/MorphOverlay.qml")
         expanded = self.read("components/ExpandedIslandContent.qml")
         self.assertIn("Layout.fillWidth: elastic ? !island.fill : island.fill", expanded)
-        self.assertIn("Layout.preferredWidth: elastic ? (island.fill ? 410 : -1)", expanded)
+        self.assertIn("Layout.preferredWidth: elastic ? (island.fill ? stageWidth : -1)", expanded)
+        self.assertIn("readonly property real stageWidth: 410 + (elastic && island.mediaStage ? clockRoom : 0)", expanded)
+        self.assertNotIn("island.mediaStage || island.controller.recording", expanded)
         self.assertIn('zoneItem.zone === "end" || zoneItem.elastic && island.mediaStage ? parent.right : undefined', expanded)
         self.assertIn("height = fill ? compactHeight : Math.min(compactHeight, detailsHeight())", overlay)
         details = self.read("components/VerticalIslandDetails.qml")

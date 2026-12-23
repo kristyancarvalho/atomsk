@@ -7,7 +7,7 @@ Glass {
     required property var notification
     required property var controller
     signal dismissed()
-    width: 360
+    width: Design.notificationWidth
     height: Math.min(136, Math.max(Design.notificationCardMinimumHeight, content.implicitHeight + Design.notificationPaddingY * 2))
     radius: Design.radiusMd
     surfaceOpacity: Math.min(1, Design.shellSurfaceOpacity + .06)

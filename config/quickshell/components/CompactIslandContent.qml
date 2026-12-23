@@ -51,6 +51,7 @@ Item {
             readonly property bool shown: compact.items.media && compact.controller.mediaAvailable()
             readonly property bool stretch: parent && parent.stretch === true
             width: stretch ? parent.width : implicitWidth
+            leading: stretch
             theme: compact.theme
             iconName: "media"
             label: compact.controller.mediaArtist() + " — " + compact.controller.mediaTitle()
