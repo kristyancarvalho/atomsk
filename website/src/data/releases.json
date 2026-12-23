@@ -1,5 +1,14 @@
 [
   {
+    "tag": "v0.7.0",
+    "version": "0.7.0",
+    "title": "Atomsk Shell 0.7.0",
+    "publishedAt": "2026-12-23T02:29:49Z",
+    "url": "https://github.com/kristyancarvalho/atomsk/releases/tag/v0.7.0",
+    "tagUrl": "https://github.com/kristyancarvalho/atomsk/tree/v0.7.0",
+    "body": "## Changes\n\n- **Every panel has a shortcut.** `Super+N` opens or closes the Hub, `Super+,` opens Settings, `Super+Shift+B` opens the Bluetooth panel and `Super+Shift+D` toggles Do Not Disturb, next to the shortcuts for the launcher, clipboard, network, wallpapers, emoji, power menu and recording.\n- **Your own shortcuts.** Add, replace or remove shortcuts in `~/.config/atomsk/keybindings.lua`, which loads after the defaults and survives updates. A helper table gives you `bind`, `dispatch`, `unbind` and the shell commands. A broken file shows a notification and keeps the defaults.\n- **`atomsk-shell keybindings`** lists the active shortcuts with their descriptions, filters them by keys or text, and prints JSON with `--json`. Every built-in shortcut now has a description.\n- **A complete shortcut reference.** The Keybindings guide documents every default shortcut by area and explains custom bindings, and a test keeps it in step with the configuration.\n- **Reliable CI.** The test job fetches the release tags, and the bar item drag handlers and their tests work on Qt 6.10 as well as 6.12.\n"
+  },
+  {
     "tag": "v0.6.0",
     "version": "0.6.0",
     "title": "Atomsk Shell 0.6.0",
