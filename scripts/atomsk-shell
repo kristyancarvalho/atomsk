@@ -358,6 +358,45 @@ def hyprland_json(endpoint):
         raise SystemExit(f"Invalid Hyprland {endpoint} response: {error}")
 
 
+KEYBINDING_MODIFIERS = ((64, "Super"), (4, "Ctrl"), (8, "Alt"), (1, "Shift"))
+
+
+def keybinding_entry(raw):
+    modifiers = [name for bit, name in KEYBINDING_MODIFIERS if raw.get("modmask", 0) & bit]
+    keys = "+".join([*modifiers, str(raw.get("key", ""))])
+    dispatcher = str(raw.get("dispatcher", ""))
+    if dispatcher.startswith("HL.Dispatcher(") and dispatcher.endswith(")"):
+        dispatcher = dispatcher[len("HL.Dispatcher("):-1]
+    argument = str(raw.get("arg", ""))
+    description = str(raw.get("description", "")).strip()
+    return {
+        "keys": keys,
+        "description": description or " ".join(part for part in (dispatcher, argument) if part),
+        "described": bool(description),
+        "dispatcher": dispatcher,
+        "argument": argument,
+        "release": bool(raw.get("release")),
+        "locked": bool(raw.get("locked")),
+        "mouse": bool(raw.get("mouse")),
+    }
+
+
+def keybindings_command(args):
+    raw = hyprland_json("binds")
+    entries = [keybinding_entry(item) for item in raw if isinstance(item, dict)]
+    term = (args.search or "").lower()
+    if term:
+        entries = [entry for entry in entries if term in entry["keys"].lower() or term in entry["description"].lower()]
+    entries.sort(key=lambda entry: (not entry["described"], entry["description"].lower(), entry["keys"]))
+    if args.json:
+        print(json.dumps([{key: entry[key] for key in ("keys", "description", "dispatcher", "argument", "release", "locked", "mouse")} for entry in entries], indent=2))
+        return 0
+    width = max((len(entry["keys"]) for entry in entries), default=0)
+    for entry in entries:
+        print(f"{entry['keys']:<{width}}  {entry['description']}")
+    return 0
+
+
 def screenshot_command(mode):
     for command in ("grim", "satty"):
         if not shutil.which(command):
@@ -1968,6 +2007,10 @@ def parser():
     power_saver.add_argument("action", choices=("status", "on", "off", "toggle", "sync"), nargs="?", default="status")
     night_mode = commands.add_parser("night-mode", help="set the night mode")
     night_mode.add_argument("state", choices=("on", "off", "toggle"), nargs="?", default="toggle")
+    keybindings = commands.add_parser("keybindings", help="list the active Hyprland shortcuts")
+    keybindings.add_argument("search", nargs="?", help="only show shortcuts whose keys or description contain this text")
+    keybindings.add_argument("--json", action="store_true", help="print structured JSON")
+
     panel = commands.add_parser("open", help="open a shell panel")
     panel.add_argument("panel", choices=tuple(PANELS))
 
@@ -2039,6 +2082,8 @@ def main():
         return internal("scripts/system/action", "night-mode", args.state, replace=True)
     if args.command == "recording":
         return internal("scripts/system/shell-ipc", "shell", "toggleRecording", replace=True)
+    if args.command == "keybindings":
+        return keybindings_command(args)
     if args.command == "open":
         return internal("scripts/system/shell-ipc", "shell", PANELS[args.panel], replace=True)
     return 2
