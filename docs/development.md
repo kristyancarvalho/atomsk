@@ -75,7 +75,7 @@ Steps:
 1. `make media-session`, then place the window on the capture monitor.
 2. `make media-shots` captures every dark and light pair and the Gruvbox set into `~/.cache/atomsk-media/shots`; pass `SHOTS="launcher desktop"` for a subset. The lock screen shot ends the session because it cannot be unlocked, so start it again afterward.
 3. `make media-tour` records the tour in clips (`SEGMENTS="themes bar"` for a subset) and assembles `atomsk-tour.mp4` and its teaser, with an intro made of the logo over a blurred first frame. The pointer and the keyboard are small virtual input clients (`scripts/dev/media/pointer` and `scripts/dev/media/keyboard`, built by `make media-session`), so no input tool needs to be installed.
-4. `make media-publish` converts the screenshots to WebP and copies the video into `assets/`; then update `website/src/data/gallery.json` and `docs/gallery.md` for new images.
+4. `make media-publish` converts the screenshots to WebP and copies the video into `assets/` (`PUBLISH="bar-hooks"` converts only some screenshots and leaves the video alone); then update `website/src/data/gallery.json` and `docs/gallery.md` for new images.
 
 ## Contributing
 

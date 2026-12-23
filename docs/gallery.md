@@ -48,6 +48,18 @@ Clock, weather, performance, network, storage, system, sensors, services, proces
 
 The bar can sit on any edge, and the side layout expands into a detail column.
 
+#### Corner hooks
+
+![Dark and light bar flush with the top edge, with concave corner hooks hugging the terminal windows below](../assets/screenshots/bar-hooks.webp)
+
+Optional curves, sized by the window corner radius, make a full width bar hug the windows.
+
+#### Hooks on panels
+
+![Dark and light Hub panel opened from a flush bar, joined to the screen edge by corner hooks](../assets/screenshots/bar-hooks-panel.webp)
+
+Panels that open from the bar join the screen edge with the same hooks, on any bar edge.
+
 #### App Launcher
 
 ![Dark and light App Launcher](../assets/screenshots/launcher.webp)

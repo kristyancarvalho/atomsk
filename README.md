@@ -66,6 +66,8 @@ It is opinionated: it manages a complete session rather than acting as a compone
 | ![Dark and light Atomsk Shell Hub with notifications](assets/screenshots/control-center.webp) | ![Dark and light App Launcher](assets/screenshots/launcher.webp) |
 | **Style, windows and shadows** | **Bar and widget order** |
 | ![Dark and light Settings panel with shadows and animation styles](assets/screenshots/settings-shadows.webp) | ![Dark and light Settings panel with the draggable bar item zones](assets/screenshots/settings-bar.webp) |
+| **Corner hooks** | **Hooks on panels** |
+| ![Dark and light bar with corner hooks hugging the windows](assets/screenshots/bar-hooks.webp) | ![Dark and light Hub panel joined to the screen edge by corner hooks](assets/screenshots/bar-hooks-panel.webp) |
 
 More in the [gallery](docs/gallery.md).
 
