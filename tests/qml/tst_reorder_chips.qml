@@ -52,8 +52,8 @@ TestCase {
     function drag(name, target) {
         const start = center(name)
         mousePress(chips, start.x, start.y)
-        const steps = 12
-        for (let step = 1; step <= steps; step++) mouseMove(chips, start.x + (target.x - start.x) * step / steps, start.y + (target.y - start.y) * step / steps)
+        const steps = Math.max(12, Math.ceil(Math.hypot(target.x - start.x, target.y - start.y) / 3))
+        for (let step = 1; step <= steps; step++) mouseMove(chips, start.x + (target.x - start.x) * step / steps, start.y + (target.y - start.y) * step / steps, -1, Qt.LeftButton)
         mouseRelease(chips, target.x, target.y)
     }
 

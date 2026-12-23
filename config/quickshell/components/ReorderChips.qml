@@ -197,6 +197,7 @@ Item {
                                 DragHandler {
                                     target: null
                                     acceptedButtons: Qt.LeftButton
+                                    dragThreshold: 6
                                     onActiveChanged: {
                                         if (active) {
                                             reorder.dragName = slot.modelData
