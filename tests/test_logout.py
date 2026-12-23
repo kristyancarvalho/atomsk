@@ -89,7 +89,7 @@ class LogoutHelperTests(unittest.TestCase):
 class LogoutIntegrationTests(unittest.TestCase):
     def test_keybinding_and_power_menu_share_the_same_helper(self):
         keybindings = (ROOT / "config/hypr/modules/keybindings.lua").read_text(encoding="utf-8")
-        self.assertIn('bind(mod .. " + M", script("system/logout"))', keybindings)
+        self.assertIn('bind(mod .. " + M", script("system/logout"),', keybindings)
         self.assertNotIn("hyprshutdown", keybindings)
         controller = (ROOT / "config/quickshell/ShellController.qml").read_text(encoding="utf-8")
         self.assertIn('logoutRunner.exec([rootDir + "/scripts/system/logout"])', controller)

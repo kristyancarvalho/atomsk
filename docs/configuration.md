@@ -8,6 +8,8 @@ icon: sliders-horizontal
 
 Every personal preference lives in one JSON file, `~/.config/atomsk/user.json`. `atomsk-shell init` creates it from the defaults in `config/user.json` and later merges new defaults without replacing values you set. The repository installer does the same during `make install` and `make update`.
 
+Your own Hyprland shortcuts live next to it in `~/.config/atomsk/keybindings.lua`; see [Keybindings](keybindings.md#adding-and-replacing-shortcuts).
+
 ## How changes are applied
 
 `atomsk-shell` validates every change, preserves unrelated values, and replaces the file atomically. The running shell watches the file and applies new preferences without a restart. Commands that also affect Hyprland, such as `layout`, `theme radius`, and `theme blur`, apply the value to the running compositor too, and palette or appearance changes regenerate the theme files. Prefer the CLI for anything it exposes; edit the file by hand only for options it does not cover, such as storage mounts or widget limits.
