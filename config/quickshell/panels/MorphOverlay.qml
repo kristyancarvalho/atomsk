@@ -60,8 +60,37 @@ PanelWindow {
     readonly property real morphHeight: Design.clamp(morphFrom.height + (morphTarget.height - morphFrom.height) * morphProgress, minimumHeight, implicitHeight)
     readonly property alias surfaceItem: morphSurface
     readonly property real morphRadius: morphFrom.radius + (morphTarget.radius - morphFrom.radius) * morphProgress
+    readonly property int hookRadius: controller.barHooks ? Design.windowRadius : 0
+    readonly property int hookRoom: hookRadius
+    readonly property real windowLeft: anchorLeft ? margins.left : anchorRight ? availableWidth - width - margins.right : (availableWidth - width) / 2
+    readonly property real windowTop: anchorTop ? margins.top : anchorBottom ? availableHeight - height - margins.bottom : (availableHeight - height) / 2
+    readonly property real surfaceLeft: windowLeft + morphSurface.x
+    readonly property real surfaceTop: windowTop + morphSurface.y
+    readonly property real surfaceRight: surfaceLeft + morphSurface.width
+    readonly property real surfaceBottom: surfaceTop + morphSurface.height
+    readonly property bool touchesTop: hookRadius > 0 && surfaceTop <= .5
+    readonly property bool touchesBottom: hookRadius > 0 && surfaceBottom >= availableHeight - .5
+    readonly property bool touchesLeft: hookRadius > 0 && surfaceLeft <= .5
+    readonly property bool touchesRight: hookRadius > 0 && surfaceRight >= availableWidth - .5
+    readonly property var hookSpecs: [
+        { corner: "tr", x: surfaceLeft - hookRadius, y: surfaceTop, shown: touchesTop && surfaceLeft >= hookRadius },
+        { corner: "tl", x: surfaceRight, y: surfaceTop, shown: touchesTop && availableWidth - surfaceRight >= hookRadius },
+        { corner: "br", x: surfaceLeft - hookRadius, y: surfaceBottom - hookRadius, shown: touchesBottom && surfaceLeft >= hookRadius },
+        { corner: "bl", x: surfaceRight, y: surfaceBottom - hookRadius, shown: touchesBottom && availableWidth - surfaceRight >= hookRadius },
+        { corner: "bl", x: surfaceLeft, y: surfaceTop - hookRadius, shown: touchesLeft && surfaceTop >= hookRadius },
+        { corner: "tl", x: surfaceLeft, y: surfaceBottom, shown: touchesLeft && availableHeight - surfaceBottom >= hookRadius },
+        { corner: "br", x: surfaceRight - hookRadius, y: surfaceTop - hookRadius, shown: touchesRight && surfaceTop >= hookRadius },
+        { corner: "tr", x: surfaceRight - hookRadius, y: surfaceBottom, shown: touchesRight && availableHeight - surfaceBottom >= hookRadius }
+    ]
 
     function cornerRadius(corner) {
+        if (hookRadius > 0) {
+            const flushTop = touchesTop && (corner === "tl" || corner === "tr")
+            const flushBottom = touchesBottom && (corner === "bl" || corner === "br")
+            const flushLeft = touchesLeft && (corner === "tl" || corner === "bl")
+            const flushRight = touchesRight && (corner === "tr" || corner === "br")
+            return flushTop || flushBottom || flushLeft || flushRight ? 0 : morphRadius
+        }
         if (!fill) return morphRadius
         const onEdge = edge === "top" && (corner === "tl" || corner === "tr") || edge === "bottom" && (corner === "bl" || corner === "br") || edge === "left" && (corner === "tl" || corner === "bl") || edge === "right" && (corner === "tr" || corner === "br")
         return onEdge || spansAlong ? 0 : morphRadius
@@ -184,8 +213,8 @@ PanelWindow {
     margins.bottom: anchorBottom ? (edge === "bottom" ? edgeMargin - shadowInset : alongMargin - alongInset) : 0
     margins.left: anchorLeft ? (edge === "left" ? edgeMargin - shadowInset : alongMargin - alongInset) : 0
     margins.right: anchorRight ? (edge === "right" ? edgeMargin - shadowInset : alongMargin - alongInset) : 0
-    implicitWidth: fill && !vertical ? availableWidth : Math.min(safeWidth, Design.morphSurfaceMaxWidth + Design.morphOvershootMargin) + Design.surfaceShadowExtent * 2
-    implicitHeight: fill && vertical ? availableHeight : Math.min(safeHeight, Design.morphSurfaceMaxHeight + Design.morphOvershootMargin) + Design.surfaceShadowExtent * 2
+    implicitWidth: fill && !vertical ? availableWidth : Math.min(safeWidth, Design.morphSurfaceMaxWidth + Design.morphOvershootMargin) + Design.surfaceShadowExtent * 2 + hookRoom * 2
+    implicitHeight: fill && vertical ? availableHeight : Math.min(safeHeight, Design.morphSurfaceMaxHeight + Design.morphOvershootMargin) + Design.surfaceShadowExtent * 2 + hookRoom * 2
     color: "transparent"
     surfaceFormat.opaque: false
     exclusionMode: ExclusionMode.Ignore
@@ -247,6 +276,27 @@ PanelWindow {
             opacity: 1
             sourceComponent: window.localMode === "launcher" ? launcher : window.localMode === "wallpaper" ? wallpaper : window.localMode === "clipboard" ? clipboardPanel : window.localMode === "control" ? control : window.localMode === "network" ? network : window.localMode === "bluetooth" ? bluetooth : window.localMode === "settings" ? settingsPanel : window.localMode === "power" ? power : window.localMode === "emoji" ? emoji : window.localMode === "switcher" ? switcher : window.localMode === "recordingSelector" ? recordingSelector : window.localMode === "hover" ? (window.vertical ? verticalExpanded : expanded) : (window.vertical ? verticalCompact : compactContent)
             onLoaded: focusTimer.restart()
+        }
+    }
+
+    Repeater {
+        model: 8
+
+        SurfaceHook {
+            required property int index
+            readonly property var spec: window.hookSpecs[index]
+            corner: spec.corner
+            radius: window.hookRadius
+            color: morphSurface.color
+            x: Math.round(spec.x - window.windowLeft)
+            y: Math.round(spec.y - window.windowTop)
+            opacity: spec.shown ? 1 : 0
+            visible: opacity > 0
+            z: 1
+
+            Behavior on opacity {
+                NumberAnimation { duration: Design.reducedMotion ? 1 : Math.max(1, Design.animationFast); easing.type: Design.easingMorph }
+            }
         }
     }
 

@@ -265,7 +265,21 @@
     "spreadDefault": "Default",
     "spreadWide": "Wide",
     "spreadBroad": "Broad",
-    "spreadHuge": "Huge"
+    "spreadHuge": "Huge",
+    "barHooks": "Corner hooks",
+    "barHooksHint": "Curves that join the bar and its panels to the screen edge, sized by the window corners. They show when the bar touches the edge (bar margin set to none).",
+    "sectionNotifications": "Notifications",
+    "notificationAlign": "Alignment",
+    "notificationLeft": "Left",
+    "notificationCenter": "Center",
+    "notificationRight": "Right",
+    "notificationPosition": "Position",
+    "notificationSize": "Size",
+    "sizeCompact": "Compact",
+    "sizeSmall": "Small",
+    "sizeDefault": "Default",
+    "sizeLarge": "Large",
+    "sizeHuge": "Huge"
   },
   "notifications": {
     "notification": "Notification",

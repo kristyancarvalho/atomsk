@@ -314,6 +314,9 @@ ShellRoot {
                 bar: shellController.barFromShell(incomingShell),
                 shadowPreset: Design.finePreset(incomingShell.shadowPreset, 3),
                 barShadow: incomingShell.barShadow !== false,
+                notificationAlign: Design.notificationAlignments.indexOf(incomingShell.notificationAlign) >= 0 ? incomingShell.notificationAlign : "center",
+                notificationPosition: Design.notificationPositions.indexOf(incomingShell.notificationPosition) >= 0 ? incomingShell.notificationPosition : "top",
+                notificationSize: Design.notificationSize(incomingShell.notificationSize),
                 animationPreset: Design.barPreset(incomingShell.animationPreset, 2),
                 animationPack: Design.safeText(incomingShell.animationPack, "atomsk"),
                 widgetLayout: Object.assign({}, defaultShell.widgetLayout, incomingShell.widgetLayout || {}),
@@ -335,6 +338,9 @@ ShellRoot {
         if (!Array.isArray(parsed.animationPacks) || !parsed.animationPacks.length) throw new Error("invalid animation packs")
         shellController.themePresets = parsed
         Design.radiusScales = parsed.cornerRadius.map(preset => preset.scale)
+        Design.windowRadii = parsed.cornerRadius.map(preset => preset.window)
+        const notificationScales = Array.isArray(parsed.notificationSize) ? parsed.notificationSize.map(preset => Number(preset.scale)) : []
+        if (notificationScales.length === Design.notificationSizeLevels && notificationScales.every(value => Number.isFinite(value) && value > 0)) Design.notificationScales = notificationScales
         Design.shadowExtents = parsed.shadows.map(preset => preset.extent)
         shellController.syncAnimation()
         presetError = ""

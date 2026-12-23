@@ -41,6 +41,8 @@ QtObject {
     property int cornerRadiusPreset: 1
     property real shellSurfaceOpacity: .9
     property var radiusScales: []
+    property var windowRadii: []
+    property var notificationScales: [0.8, 0.9, 1, 1.15, 1.3]
     property var barLengths: [520, 620, 740, 860]
     property var barThicknesses: [36, 44, 52, 60]
     property var barMargins: [0, 4, 8, 14]
@@ -59,6 +61,7 @@ QtObject {
     readonly property int presetVersion: 2
     readonly property int barMediaCardHeight: 112
     readonly property real radiusScale: radiusScales[cornerRadiusPreset] || 1
+    readonly property int windowRadius: Math.max(0, Math.round(safeNumber(windowRadii[cornerRadiusPreset], 14)))
     readonly property int radiusSmall: Math.max(2, Math.round(6 * radiusScale))
     readonly property int radiusDefault: Math.max(3, Math.round(9 * radiusScale))
     readonly property int radiusLarge: Math.max(5, Math.round(16 * radiusScale))
@@ -174,6 +177,7 @@ QtObject {
     readonly property int notificationCardMinimumHeight: 76
     readonly property int notificationHistoryRowHeight: 68
     readonly property int notificationSpacing: 7
+    readonly property int notificationWidth: 360
     readonly property int notificationPaddingY: 9
     readonly property int hubPillSectionSpacing: spacingXs
     readonly property int hubNotificationSectionSpacing: spacingSm
@@ -473,6 +477,7 @@ QtObject {
             lengthPreset: barPreset(stored.lengthPreset, 1),
             thicknessPreset: barPreset(stored.thicknessPreset, 1),
             marginPreset: barPreset(stored.marginPreset, 2),
+            hooks: stored.hooks === true,
             items: items,
             layout: normalizeBarLayout(stored.layout)
         }
@@ -496,6 +501,19 @@ QtObject {
             lengthPreset: Number.isFinite(width) ? nearestPreset(barLengths, clamp(width, compactWidthMin, compactWidthMax)) : 1,
             thicknessPreset: Number.isFinite(height) ? nearestPreset(barThicknesses, Math.max(compactBarHeight, height)) : 1
         }
+    }
+
+    readonly property var notificationAlignments: ["left", "center", "right"]
+    readonly property var notificationPositions: ["top", "bottom"]
+    readonly property int notificationSizeLevels: 5
+
+    function notificationSize(level) {
+        const value = Number(level)
+        return Number.isInteger(value) && value >= 0 && value < notificationSizeLevels ? value : 2
+    }
+
+    function notificationScale(level) {
+        return safeNumber(notificationScales[notificationSize(level)], 1)
     }
 
     function barVertical(shellConfig) {
