@@ -43,6 +43,9 @@ Every personal preference lives in one JSON file, `~/.config/atomsk/user.json`. 
 | `shell.cornerRadiusPreset` | `3` | Corner radius preset `0..6`, also applied to windows (0 to 30 px) |
 | `shell.blurPreset` | `4` | Compositor blur preset `0..6`, from off to heavy; `0` disables blur |
 | `shell.barShadow` | `true` | Shadow under the bar and the panels that open from it |
+| `shell.notificationAlign` | `"center"` | Horizontal place of the notification popups: `left`, `center` or `right` |
+| `shell.notificationPosition` | `"top"` | Screen edge of the popups: `top` or `bottom`; they stay clear of the bar |
+| `shell.notificationSize` | `2` | Popup size, `0..4`, scaling the whole card by 0.8, 0.9, 1, 1.15 or 1.3 |
 | `shell.shadowPreset` | `3` | How far every shadow spreads, `0..6`, from tight to huge; sets the Hyprland shadow range (6, 14, 22, 30, 40, 52, 66) and the size of the bar and panel shadows together |
 
 See [Theming](theming.md) for how these values reach each application.
@@ -88,6 +91,7 @@ The bar is configured in Settings → Bar or with `atomsk-shell bar`. All fields
 | `shell.bar.lengthPreset` | `1` | Size along the edge, `0..3`: 520, 620, 740, 860 px (ignored when `fill` is on) |
 | `shell.bar.thicknessPreset` | `1` | Size across the edge, `0..3`: 36, 44, 52, 60 px |
 | `shell.bar.marginPreset` | `2` | Gap between the bar and the screen edge, `0..3`: 0, 4, 8, 14 px (always 0 when `fill` is on). Windows keep the same distance from the bar: the space reserved for them is this gap minus the outer window gap, so the two add up to this value unless the outer window gap is larger |
+| `shell.bar.hooks` | `false` | Concave hooks where the bar and the panels that open from it meet the screen edge, so the bar seems to hug the windows. Their radius is the window corner radius from `shell.cornerRadiusPreset`; they only appear where the surface touches an edge, which needs `marginPreset` `0`, and they match a window corner exactly when the outer window gap is 0 |
 | `shell.bar.items.<name>` | `true` | Show `workspaces`, `media`, `clock`, `weather`, `network`, `bluetooth` or `battery` |
 | `shell.bar.layout` | `{"start": ["workspaces", "media"], "center": ["clock", "weather"], "end": ["network", "bluetooth", "battery"]}` | Zone and order of each element, from the start of the bar to its end (top to bottom on a side bar). Unknown or repeated names are ignored, missing ones return to their default zone, and `media` cannot be in the center |
 

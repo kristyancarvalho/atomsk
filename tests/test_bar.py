@@ -63,6 +63,8 @@ class BarConfigurationTests(unittest.TestCase):
             (("align", "set", "start"), "align", "start"),
             (("fill", "set", "on"), "fill", True),
             (("fill", "set", "off"), "fill", False),
+            (("hooks", "set", "on"), "hooks", True),
+            (("hooks", "set", "off"), "hooks", False),
             (("length", "set", "3"), "lengthPreset", 3),
             (("thickness", "set", "0"), "thicknessPreset", 0),
             (("margin", "set", "0"), "marginPreset", 0),

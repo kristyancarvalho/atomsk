@@ -164,7 +164,7 @@ class BarLayoutTests(unittest.TestCase):
     def test_settings_controls_use_distinct_icons_within_each_card(self):
         panel = self.read("panels/SettingsPanel.qml")
         cards = panel.split("SettingCard {")[1:]
-        self.assertEqual(len(cards), 7)
+        self.assertEqual(len(cards), 8)
         for card in cards[1:]:
             icons = re.findall(r'iconName: "([A-Za-z0-9]+)"', card)
             with self.subTest(card=card[:80]):

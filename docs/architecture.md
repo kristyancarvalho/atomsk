@@ -132,6 +132,10 @@ The shell runs on Qt Quick's software renderer, which does not draw shader effec
 
 Shadows live in their own layer-shell windows with the namespace `atomsk-shadow`: `BarShadow.qml` on the Bottom layer, behind application windows, and `PanelShadow.qml` on the Overlay layer, above them while a panel is open. The Hyprland layer rule that blurs the `quickshell` namespace does not match this namespace, so compositor blur never softens the shadows. Keep any custom blur rule from matching `atomsk-shadow`.
 
+### Corner hooks
+
+With `shell.bar.hooks` on, `MorphOverlay.qml` draws up to eight `SurfaceHook.qml` items around the morphing surface. Each one joins a side of the surface to a screen edge it touches: the bar's two ends along a full width bar, the two sides of a panel where it meets the bar edge, or the ends of a full height side bar. They are computed from the surface rectangle in screen coordinates, so they follow the morph and fade in and out as the surface starts or stops touching an edge. A hook is a ring (a transparent rounded rectangle with a thick border) clipped to a square, which gives a concave quarter circle with antialiasing and no shader, matching the surface color and opacity. The radius is `cornerRadius[].window` from `presets.json`, read as `Design.windowRadius`, and the corners of the surface on a touched edge are drawn square so the curve continues them. The window grows by the hook radius on every side so a centered panel never clips a hook.
+
 ### Scripts
 
 | Path | Responsibility |
