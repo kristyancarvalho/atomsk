@@ -158,7 +158,7 @@ class PackagingTests(unittest.TestCase):
 
     def test_focused_monitor_shortcut_does_not_capture_full_desktop(self):
         keybindings = (ROOT / "config/hypr/modules/keybindings.lua").read_text(encoding="utf-8")
-        self.assertIn('bind(mod .. " + SHIFT + F", cli .. " screenshot monitor")', keybindings)
+        self.assertIn('bind(mod .. " + SHIFT + F", cli .. " screenshot monitor",', keybindings)
         self.assertNotIn('cli .. " screenshot full")', keybindings)
 
 

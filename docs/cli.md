@@ -61,9 +61,10 @@ icon: terminal
 | `color` | Pick a color from the screen |
 | `night-mode [on\|off\|toggle]` | Warm screen filter through hyprsunset |
 | `power-saver [status\|on\|off\|toggle\|sync]` | [Power saver mode](configuration.md#power-saver); `sync` follows the power source |
+| `keybindings [SEARCH] [--json]` | List the active Hyprland shortcuts with their descriptions; see [Keybindings](keybindings.md#listing-the-active-shortcuts) |
 | `lock [--hyprlock]` | Lock with the Quickshell lock screen, or Hyprlock |
 | `reload` | Reload the running shell |
-| `open PANEL` | Open `hub`, `launcher`, `clipboard`, `wallpapers`, `network`, `bluetooth`, `power`, `emoji`, or `recording` |
+| `open PANEL` | Open `hub`, `launcher`, `clipboard`, `wallpapers`, `network`, `bluetooth`, `power`, `settings`, `emoji` or `recording` |
 
 Run `atomsk-shell COMMAND --help` for the exact arguments of any command.
 

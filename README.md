@@ -92,7 +92,7 @@ Use `atomsk-shell init --lang pt-BR` for Brazilian Portuguese. `atomsk-shell-git
 | Clock, weather, system cards | [Desktop widgets](docs/desktop-widgets.md) |
 | Native lock screen | [Lock screen](docs/lockscreen.md) |
 | Palettes and presets | [Theming](docs/theming.md) |
-| Default shortcuts | [Keybindings](docs/keybindings.md) |
+| Shortcuts and your own bindings | [Keybindings](docs/keybindings.md) |
 | English and PT-BR | [Localization](docs/localization.md) |
 | Layout, contributing, credits | [Development](docs/development.md) |
 | Screenshots and video | [Gallery](docs/gallery.md) |
