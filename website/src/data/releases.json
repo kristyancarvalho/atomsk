@@ -1,5 +1,14 @@
 [
   {
+    "tag": "v0.7.2",
+    "version": "0.7.2",
+    "title": "v0.7.2",
+    "publishedAt": "2026-12-24T01:09:46Z",
+    "url": "https://github.com/kristyancarvalho/atomsk/releases/tag/v0.7.2",
+    "tagUrl": "https://github.com/kristyancarvalho/atomsk/tree/v0.7.2",
+    "body": "## Changes\n\n- Added a \"Send test notification\" button to the Notifications card in the settings, so you can preview the position, alignment and size you picked.\n- The test notification is shown even while the settings panel is open and when Do Not Disturb is on. Regular notifications are still held back as before.\n- Added `atomsk-shell notifications test [--title T] [--body B]`, which sends a test notification through the notification service.\n"
+  },
+  {
     "tag": "v0.7.1",
     "version": "0.7.1",
     "title": "v0.7.1",
