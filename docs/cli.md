@@ -49,6 +49,7 @@ icon: terminal
 | `notifications align get\|set left\|center\|right` | Horizontal place of the notification popups |
 | `notifications position get\|set top\|bottom` | Screen edge of the notification popups |
 | `notifications size get\|set 0-4` | Popup size, from compact to huge |
+| `notifications test [--title T] [--body B]` | Sends a test notification through the notification service |
 | `animations speed get\|set 0-3` | Animation speed for the shell and Hyprland: off, fast, default, relaxed |
 | `animations pack get\|list\|set NAME` | Animation pack: `atomsk`, `snappy`, `playful`, `fluid` or `minimal` |
 | `animations windows get\|set on\|off` | Hyprland window animations |

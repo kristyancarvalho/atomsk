@@ -1112,7 +1112,20 @@ def shadows_command(args):
     return 0
 
 
+def send_test_notification(title, body):
+    result = subprocess.run(
+        ["busctl", "--user", "call", "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
+         "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", "Atomsk Shell", "0", "", title, body, "0", "0", "6000"],
+        capture_output=True, text=True,
+    )
+    if result.returncode != 0:
+        print(result.stderr.strip() or "could not reach the notification service", file=sys.stderr)
+    return result.returncode
+
+
 def notifications_command(args):
+    if args.notifications_command == "test":
+        return send_test_notification(args.title, args.body)
     with config_lock():
         config = configuration()
         shell = config.setdefault("shell", {})
@@ -1897,6 +1910,10 @@ def parser():
         group_commands.add_parser("get", help=f"print the {name} setting")
         group_set = group_commands.add_parser("set", help=f"set the {name} setting")
         group_set.add_argument("value", type=kind, choices=choices)
+
+    notifications_test = notifications_commands.add_parser("test", help="send a test notification")
+    notifications_test.add_argument("--title", default="Test notification")
+    notifications_test.add_argument("--body", default="This is how your notifications look.")
 
     shadows = commands.add_parser("shadows", help="manage window and bar shadows")
     shadows_commands = shadows.add_subparsers(dest="shadows_command", required=True)

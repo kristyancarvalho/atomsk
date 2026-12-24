@@ -98,6 +98,50 @@ class NotificationOptionTests(unittest.TestCase):
         options = next(line for line in panel[start:panel.index("value:", start)].splitlines() if line.strip().startswith("options:"))
         self.assertEqual(options.count("I18n.tr("), 5)
 
+    def test_settings_expose_the_test_button(self):
+        panel = self.read("panels/SettingsPanel.qml")
+        self.assertIn("id: notificationTest\n", panel)
+        self.assertIn("notificationTest.activeFocus", panel)
+        self.assertIn("onClicked: panel.controller.sendTestNotification()", panel)
+        self.assertLess(panel.index("id: notificationTest\n"), panel.index("id: animationPack\n"))
+        controller = self.read("ShellController.qml")
+        self.assertIn('"notifications", "test"', controller)
+
+    def test_the_test_notification_is_not_hidden_by_open_panels_or_do_not_disturb(self):
+        controller = self.read("ShellController.qml")
+        self.assertIn("readonly property bool popupsHidden: floatingSurfacesSuppressed && !notificationPreview", controller)
+        self.assertIn("notificationPreview = true", controller)
+        self.assertIn("id: notificationPreviewTimer", controller)
+        shell = self.read("shell.qml")
+        self.assertIn("notificationServer.doNotDisturb && !shellController.notificationPreview", shell)
+        self.assertIn("if (shellController.popupsHidden) {", shell)
+        self.assertIn("suppressed: shellController.popupsHidden ||", shell)
+        self.assertNotIn("shellController.floatingSurfacesSuppressed)", shell.replace("floatingSurfacesSuppressed: shellController.floatingSurfacesSuppressed,", ""))
+
+    def test_test_command_sends_the_given_text_through_the_notification_service(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            log = Path(temporary) / "log"
+            busctl = Path(temporary) / "busctl"
+            busctl.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "$FAKE_LOG"\n', encoding="utf-8")
+            busctl.chmod(0o755)
+            environment = dict(self.environment, PATH=f"{temporary}:{os.environ['PATH']}", FAKE_LOG=str(log))
+            result = subprocess.run([str(CLI), "notifications", "test", "--title", "Hello", "--body", "World"], env=environment, text=True, capture_output=True, check=False)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            call = log.read_text(encoding="utf-8")
+            self.assertIn("org.freedesktop.Notifications", call)
+            self.assertIn("Hello World", call)
+            self.assertEqual(self.saved(), json.loads((ROOT / "config/user.json").read_text(encoding="utf-8"))["shell"])
+
+    def test_test_command_reports_a_missing_service(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            busctl = Path(temporary) / "busctl"
+            busctl.write_text('#!/bin/sh\necho unreachable >&2\nexit 1\n', encoding="utf-8")
+            busctl.chmod(0o755)
+            environment = dict(self.environment, PATH=f"{temporary}:{os.environ['PATH']}")
+            result = subprocess.run([str(CLI), "notifications", "test"], env=environment, text=True, capture_output=True, check=False)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("unreachable", result.stderr)
+
 
 class BarHookTests(unittest.TestCase):
     def read(self, relative):
