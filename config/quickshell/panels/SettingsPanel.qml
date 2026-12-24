@@ -77,7 +77,7 @@ FocusScope {
     }
 
     function initialFocusReady() {
-        return appearance.activeFocus || palette.activeFocus || temperature.activeFocus || opacity.activeFocus || corners.activeFocus || blur.activeFocus || layout.activeFocus || resetButton.activeFocus || barEdge.activeFocus || barAlign.activeFocus || barWidth.activeFocus || barHeight.activeFocus || barMargin.activeFocus || barFill.activeFocus || windowGaps.activeFocus || windowBorders.activeFocus || windowShadows.activeFocus || barShadow.activeFocus || barHooks.activeFocus || notificationAlign.activeFocus || notificationPosition.activeFocus || notificationSize.activeFocus || shadowSpread.activeFocus || animationSpeed.activeFocus || windowAnimations.activeFocus || lightStart.inputActiveFocus || darkStart.inputActiveFocus
+        return appearance.activeFocus || palette.activeFocus || temperature.activeFocus || opacity.activeFocus || corners.activeFocus || blur.activeFocus || layout.activeFocus || resetButton.activeFocus || barEdge.activeFocus || barAlign.activeFocus || barWidth.activeFocus || barHeight.activeFocus || barMargin.activeFocus || barFill.activeFocus || windowGaps.activeFocus || windowBorders.activeFocus || windowShadows.activeFocus || barShadow.activeFocus || barHooks.activeFocus || notificationAlign.activeFocus || notificationPosition.activeFocus || notificationSize.activeFocus || notificationTest.activeFocus || shadowSpread.activeFocus || animationSpeed.activeFocus || windowAnimations.activeFocus || lightStart.inputActiveFocus || darkStart.inputActiveFocus
     }
 
     focus: true
@@ -447,6 +447,15 @@ FocusScope {
                     options: [I18n.tr("settings.sizeCompact"), I18n.tr("settings.sizeSmall"), I18n.tr("settings.sizeDefault"), I18n.tr("settings.sizeLarge"), I18n.tr("settings.sizeHuge")]
                     value: panel.controller.notificationSize
                     onChanged: value => panel.controller.setNotificationSize(value)
+                }
+
+                ShellButton {
+                    id: notificationTest
+                    width: parent.width
+                    theme: panel.theme
+                    text: I18n.tr("settings.notificationTest")
+                    iconName: "notification"
+                    onClicked: panel.controller.sendTestNotification()
                 }
             }
 

@@ -153,9 +153,9 @@ ShellRoot {
     }
 
     function showPopup(notification): void {
-        if (notificationServer.doNotDisturb) return
+        if (notificationServer.doNotDisturb && !shellController.notificationPreview) return
         if (shellController.sessionLocked) return
-        if (shellController.floatingSurfacesSuppressed) {
+        if (shellController.popupsHidden) {
             concealPopup(notification, Date.now() + popupDuration(notification))
             return
         }
@@ -733,8 +733,8 @@ ShellRoot {
     Timer { interval: 250; repeat: true; running: popupNotifications.count > 0 || root.concealedPopups.length > 0; onTriggered: root.expireDuePopups() }
     Connections {
         target: shellController
-        function onFloatingSurfacesSuppressedChanged(): void {
-            if (shellController.floatingSurfacesSuppressed) root.concealVisiblePopups()
+        function onPopupsHiddenChanged(): void {
+            if (shellController.popupsHidden) root.concealVisiblePopups()
         }
         function onSessionLockedChanged(): void {
             if (!shellController.sessionLocked) return
@@ -844,7 +844,7 @@ ShellRoot {
             shellScreen: root.notificationScreen
             notifications: popupNotifications
             overflowCount: root.popupOverflowCount
-            suppressed: shellController.floatingSurfacesSuppressed || notificationServer.doNotDisturb
+            suppressed: shellController.popupsHidden || (notificationServer.doNotDisturb && !shellController.notificationPreview)
             controller: shellController
             theme: shellTheme
             onDismissRequested: notification => root.dismissPopup(notification)

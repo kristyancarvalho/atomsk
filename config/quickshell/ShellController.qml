@@ -15,6 +15,8 @@ Item {
     readonly property var hubSurfaceModes: ["control", "network", "bluetooth", "settings"]
     readonly property bool hubSurfaceOpen: hubSurfaceModes.indexOf(mode) >= 0
     property bool floatingSurfacesSuppressed: false
+    property bool notificationPreview: false
+    readonly property bool popupsHidden: floatingSurfacesSuppressed && !notificationPreview
     property bool sessionLocked: false
     property int switcherIndex: 0
     property alias switcherWindows: switcherWindowModel
@@ -504,6 +506,12 @@ Item {
 
     function notificationCommand(name, value) {
         Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "notifications", name, "set", String(value)])
+    }
+
+    function sendTestNotification() {
+        notificationPreview = true
+        notificationPreviewTimer.restart()
+        Quickshell.execDetached([rootDir + "/scripts/atomsk-shell", "notifications", "test", "--title", I18n.tr("settings.notificationTestTitle"), "--body", I18n.tr("settings.notificationTestBody")])
     }
 
     function setNotificationAlign(align) {
@@ -1217,6 +1225,7 @@ Item {
         }
     }
     SystemClock { id: systemClock; precision: SystemClock.Seconds }
+    Timer { id: notificationPreviewTimer; interval: 8000; onTriggered: controller.notificationPreview = false }
     Timer { id: osdTimer; interval: 1600; onTriggered: controller.hideOsd() }
     Timer {
         id: floatingRelease

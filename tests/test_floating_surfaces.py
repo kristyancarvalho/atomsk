@@ -20,7 +20,7 @@ class FloatingSurfaceTests(unittest.TestCase):
 
     def test_floating_windows_observe_the_shared_policy(self):
         shell = self.read("shell.qml")
-        self.assertIn("suppressed: shellController.floatingSurfacesSuppressed || notificationServer.doNotDisturb", shell)
+        self.assertIn("suppressed: shellController.popupsHidden || (notificationServer.doNotDisturb && !shellController.notificationPreview)", shell)
         self.assertIn("!controller.floatingSurfacesSuppressed", self.read("osd/OsdWindow.qml"))
         self.assertNotIn('mode === "control"', shell)
 
