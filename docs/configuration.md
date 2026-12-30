@@ -144,13 +144,13 @@ These are independent of the desktop widgets. See [Lock screen](lockscreen.md).
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `powerSaver.autoOnBattery` | `true` | Turn the mode on when the charger is unplugged and off when it returns |
-| `powerSaver.reduceEffects` | `true` | Disable compositor animations, blur and shadows, shorten shell animations, poll the system less often and stop querying the NVIDIA GPU |
+| `powerSaver.reduceEffects` | `true` | Disable compositor animations, blur and shadows, shorten shell animations, and poll the system less often |
 | `powerSaver.onEnable` | `[]` | Commands run when the mode turns on |
 | `powerSaver.onDisable` | `[]` | Commands run when the mode turns off |
 
 Toggle it from the Hub, with `Super+Shift+I`, or with `atomsk-shell power-saver on|off|toggle`. A manual choice lasts until the power source changes. With `power-profiles-daemon` installed, the mode also selects the `power-saver` profile and restores the previous one afterwards.
 
-Commands run in order through `sh -c`, only when the mode actually changes, so restarting the shell does not repeat them. Each one has 30 seconds; a failure does not stop the next. Their output goes to `~/.cache/atomsk/state/power-saver.log`. They run as your user, so anything that needs root must be granted to your user beforehand.
+Commands run in order through `sh -c` when the mode changes, so restarting the shell does not repeat them. When a new session starts with the mode already on, the `onEnable` commands run once more, because settings such as device power states do not survive a reboot. Each one has 30 seconds; a failure does not stop the next. Their output goes to `~/.cache/atomsk/state/power-saver.log`. They run as your user, so anything that needs root must be granted to your user beforehand.
 
 ```json
 "powerSaver": {

@@ -73,6 +73,16 @@ class PowerSaverTests(unittest.TestCase):
     def effects(self):
         return self.cache / "theme/power.lua"
 
+    def test_a_new_session_reapplies_the_enable_commands_while_active(self):
+        self.power_saver("on")
+        self.power_saver("sync")
+        self.assertEqual(self.recorded(), ["enable"])
+        self.environment["HYPRLAND_INSTANCE_SIGNATURE"] = "after-reboot"
+        self.power_saver("sync")
+        self.power_saver("sync")
+        self.assertEqual(self.recorded(), ["enable", "enable"])
+        self.assertEqual(self.profile.read_text().strip(), "power-saver")
+
     def test_transitions_run_commands_once_and_restore_the_profile(self):
         self.assertEqual(self.power_saver("status"), "off")
         self.assertEqual(self.power_saver("on"), "on")
