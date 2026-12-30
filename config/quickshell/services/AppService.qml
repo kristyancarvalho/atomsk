@@ -7,6 +7,7 @@ Item {
     visible: false
     required property var controller
     readonly property string rootDir: controller.rootDir
+    property var scannedWallpapers: []
     function refreshApps() { if (!apps.running) apps.running = true }
     function refreshWallpapers() {
         wallpapers.running = false
@@ -30,8 +31,30 @@ Item {
     Timer { id: clientsRestart; interval: 1000; onTriggered: { if (!clients.running) clients.running = true } }
     Process {
         id: wallpapers; command: [service.rootDir + "/scripts/wallpaper", "list"]
-        stdout: SplitParser { splitMarker: "\n"; onRead: data => { if (data.length) { let next = service.controller.wallpaperEntries.slice(); next.push(data); service.controller.wallpaperEntries = next } } }
-        onStarted: service.controller.wallpaperEntries = []
+        stdout: SplitParser { splitMarker: "\n"; onRead: data => { if (data.length) service.scannedWallpapers.push(data) } }
+        onStarted: service.scannedWallpapers = []
+        onExited: exitCode => {
+            if (exitCode !== 0) return
+            if (JSON.stringify(service.scannedWallpapers) !== JSON.stringify(service.controller.wallpaperEntries)) service.controller.wallpaperEntries = service.scannedWallpapers
+            thumbnails.running = false
+            thumbnails.command = ["python3", service.rootDir + "/scripts/system/thumbnails.py"].concat(service.scannedWallpapers)
+            thumbnails.running = true
+        }
+    }
+    Process {
+        id: thumbnails
+        stdout: SplitParser {
+            splitMarker: "\n"
+            onRead: data => {
+                try {
+                    const entry = JSON.parse(data)
+                    if (service.controller.wallpaperThumbnails[entry.path] === entry.thumbnail) return
+                    service.controller.wallpaperThumbnails = Object.assign({}, service.controller.wallpaperThumbnails, { [entry.path]: entry.thumbnail })
+                } catch (error) {
+                    console.warn("invalid wallpaper thumbnail", error)
+                }
+            }
+        }
     }
     Process {
         id: currentWallpaper; command: [service.rootDir + "/scripts/wallpaper", "current"]

@@ -104,6 +104,7 @@ Item {
     property var clientIndex: ({})
     property var wallpaperEntries: []
     property string wallpaperCurrent: ""
+    property var wallpaperThumbnails: ({})
     property string wallpaperQuery: ""
     property int wallpaperResultCount: 0
     property int wallpaperSelectedIndex: 0

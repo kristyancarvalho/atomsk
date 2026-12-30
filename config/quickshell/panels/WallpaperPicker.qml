@@ -228,7 +228,8 @@ FocusScope {
                     RoundedImage {
                         id: thumbnail
                         anchors.fill: parent
-                        source: "file://" + Design.safeText(modelData, "")
+                        readonly property string preview: Design.safeText(panel.controller.wallpaperThumbnails[modelData], "")
+                        source: preview.length ? "file://" + preview : ""
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                         cache: true
