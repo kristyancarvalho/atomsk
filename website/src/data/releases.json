@@ -1,5 +1,14 @@
 [
   {
+    "tag": "v0.7.3",
+    "version": "0.7.3",
+    "title": "v0.7.3",
+    "publishedAt": "2026-12-30T08:41:06Z",
+    "url": "https://github.com/kristyancarvalho/atomsk/releases/tag/v0.7.3",
+    "tagUrl": "https://github.com/kristyancarvalho/atomsk/tree/v0.7.3",
+    "body": "## Changes\n\n- The wallpaper picker uses far less memory and opens more smoothly: it now shows small cached previews instead of decoding every full wallpaper. With 24 wallpapers up to 8K, the shell's peak memory in a test session fell from 470 MB to about 110 MB.\n- Panels lay out their content once at its final size, so opening and closing them drops fewer frames.\n- The shell no longer runs `nvidia-smi` every few seconds. Nothing displayed that reading, and it could keep the graphics card awake.\n- No widget window is created while every desktop widget is turned off.\n- When a session starts with power saver already on, your `powerSaver.onEnable` commands run again.\n"
+  },
+  {
     "tag": "v0.7.2",
     "version": "0.7.2",
     "title": "v0.7.2",
