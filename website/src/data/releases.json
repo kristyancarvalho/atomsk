@@ -1,5 +1,14 @@
 [
   {
+    "tag": "v1.0.0",
+    "version": "1.0.0",
+    "title": "v1.0.0",
+    "publishedAt": "2026-12-30T09:33:58Z",
+    "url": "https://github.com/kristyancarvalho/atomsk/releases/tag/v1.0.0",
+    "tagUrl": "https://github.com/kristyancarvalho/atomsk/tree/v1.0.0",
+    "body": "## Changes\n\n- First major release. From now on, incompatible changes to the `atomsk-shell` commands, `user.json` or your override files only come with a new major version. Your settings and shortcuts carry over.\n- The programs that feed the bar, Hub, launcher, window switcher and desktop widgets are now one compiled program, `atomskd`. In a test on one laptop, reading the system state went from about 12% of a processor core to under 1%.\n- Panel shortcuts open the panel directly instead of starting the command line tool first.\n- `atomsk-shell` commands, including the ones the Settings panel runs, start faster: about 150 ms instead of 240 ms on the same laptop.\n\n## Upgrading\n\n- With the AUR packages there is nothing to do. They are now built for `x86_64` and `aarch64` and need `go` while building. `aarch64` compiles but has not been run on real hardware.\n- From a repository checkout, install `go` first (`sudo pacman -S go`), then run `sudo make update`. Without `go` the shell keeps working with the previous providers.\n- If the shell shows a wrong value after upgrading, start the session with `ATOMSK_BACKEND=python` to use the previous providers, and please report it.\n"
+  },
+  {
     "tag": "v0.7.3",
     "version": "0.7.3",
     "title": "v0.7.3",
