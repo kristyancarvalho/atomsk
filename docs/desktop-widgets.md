@@ -15,7 +15,7 @@ Desktop widgets are optional cards on the desktop, behind your windows. They are
 | `clock` | Time and date | Quickshell system clock |
 | `weather` | Current conditions for the configured location | `weather.py`, querying Open-Meteo |
 | `media` | Track, artist, artwork, seek bar, and playback controls | MPRIS players through Quickshell |
-| `system` | CPU, memory, and GPU usage | `state-daemon.py` (`/proc`, `nvidia-smi` when present) |
+| `system` | CPU and memory usage | `state-daemon.py` (`/proc`) |
 | `network` | Connection name and a traffic graph | NetworkManager (`nmcli`) and `/proc/net/dev` |
 | `storage` | Usage of the configured mount points | `statvfs` in `monitoring-daemon.py` |
 | `sensors` | Up to four temperatures, CPU and GPU first | `/sys/class/hwmon` and thermal zones |

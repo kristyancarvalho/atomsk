@@ -50,7 +50,7 @@ PanelWindow {
         theme: widgetWindow.theme
         scale: widgetWindow.effectiveScale
         transformOrigin: Item.TopLeft
-        layer.enabled: true
+        layer.enabled: widgetWindow.effectiveScale !== 1
         layer.smooth: true
         layer.textureSize: Qt.size(Math.ceil(width * scale * 2), Math.ceil(height * scale * 2))
     }
