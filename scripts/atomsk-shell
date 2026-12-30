@@ -2110,10 +2110,14 @@ def main():
     return 2
 
 
-if __name__ == "__main__":
+def run():
     try:
         raise SystemExit(main())
     except KeyboardInterrupt:
         raise SystemExit(130)
     except OSError as error:
         raise SystemExit(str(error))
+
+
+if __name__ == "__main__":
+    run()

@@ -29,10 +29,11 @@ install-system: bin/atomskd
 	install -d "$(DESTDIR)$(PREFIX)/bin" "$(DESTDIR)$(PREFIX)/share/atomsk" "$(DESTDIR)$(PREFIX)/share/applications" "$(DESTDIR)$(PREFIX)/share/licenses/$(PACKAGE_NAME)"
 	cp -a config themes wallpapers "$(DESTDIR)$(PREFIX)/share/atomsk/"
 	install -d "$(DESTDIR)$(PREFIX)/share/atomsk/scripts"
-	cp -a scripts/atomsk-shell scripts/hyprism-shell scripts/wallpaper scripts/system scripts/theme "$(DESTDIR)$(PREFIX)/share/atomsk/scripts/"
+	cp -a scripts/atomsk-shell scripts/atomsk-launcher scripts/hyprism-shell scripts/wallpaper scripts/system scripts/theme "$(DESTDIR)$(PREFIX)/share/atomsk/scripts/"
 	find "$(DESTDIR)$(PREFIX)/share/atomsk" -type d -name __pycache__ -prune -exec rm -rf -- {} +
 	install -D -m 0755 bin/atomskd "$(DESTDIR)$(PREFIX)/share/atomsk/bin/atomskd"
-	install -m 0755 scripts/atomsk-shell "$(DESTDIR)$(PREFIX)/bin/atomsk-shell"
+	scripts/system/install-cli "$(DESTDIR)$(PREFIX)/share/atomsk/scripts" "$(PREFIX)/share/atomsk/scripts"
+	install -m 0755 scripts/atomsk-launcher "$(DESTDIR)$(PREFIX)/bin/atomsk-shell"
 	ln -sf atomsk-shell "$(DESTDIR)$(PREFIX)/bin/hyprism-shell"
 	install -m 0755 scripts/system/media-lock-indicator.py "$(DESTDIR)$(PREFIX)/bin/atomsk-media-lock-indicator"
 	install -m 0644 config/applications/atomsk-keyboard-setup.desktop "$(DESTDIR)$(PREFIX)/share/applications/atomsk-keyboard-setup.desktop"
@@ -54,8 +55,8 @@ test: build
 	@home="$$(mktemp -d)"; trap 'rm -rf "$$home"' EXIT; HOME="$$home" env -u XDG_DATA_HOME -u XDG_STATE_HOME -u XDG_CACHE_HOME -u XDG_CONFIG_HOME -u HYPRLAND_INSTANCE_SIGNATURE -u WAYLAND_DISPLAY python3 -m unittest discover -s tests -v
 
 lint:
-	bash -n install.sh uninstall.sh scripts/wallpaper scripts/atomsk-shell scripts/hyprism-shell scripts/aur/publish scripts/system/action scripts/system/backend scripts/system/brightness-ddc scripts/system/install-colloid-theme scripts/system/install-google-sans-flex scripts/system/lock scripts/system/lock-hyprlock scripts/system/lockscreen scripts/system/logout scripts/system/move-or-scroll scripts/system/publish-json scripts/system/recording-backend scripts/system/reload-shell scripts/system/shell-ipc scripts/system/start-shell scripts/system/validate-hyprlock scripts/dev/session
-	python3 -m py_compile scripts/atomsk-shell scripts/aur/release-info scripts/theme/generate-theme.py scripts/system/*.py
+	bash -n install.sh uninstall.sh scripts/wallpaper scripts/atomsk-shell scripts/hyprism-shell scripts/aur/publish scripts/system/action scripts/system/backend scripts/system/brightness-ddc scripts/system/install-cli scripts/system/install-colloid-theme scripts/system/install-google-sans-flex scripts/system/lock scripts/system/lock-hyprlock scripts/system/lockscreen scripts/system/logout scripts/system/move-or-scroll scripts/system/publish-json scripts/system/recording-backend scripts/system/reload-shell scripts/system/shell-ipc scripts/system/start-shell scripts/system/validate-hyprlock scripts/dev/session
+	python3 -m py_compile scripts/atomsk-shell scripts/atomsk-launcher scripts/aur/release-info scripts/theme/generate-theme.py scripts/system/*.py
 	@test -z "$$(gofmt -l cmd internal)" || { gofmt -l cmd internal; exit 1; }
 	$(GO) vet $(GO_PACKAGES)
 	python3 -m json.tool config/user.json >/dev/null

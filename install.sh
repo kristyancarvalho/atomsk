@@ -207,6 +207,7 @@ fi
 if ((dry_run == 0)); then
   chown -R "$target_user:$target_group" "$runtime_root"
   chmod +x "$runtime_root/scripts/atomsk-shell" "$runtime_root/scripts/wallpaper" "$runtime_root"/scripts/theme/*.py "$runtime_root"/scripts/system/*
+  as_user "$runtime_root/scripts/system/install-cli" "$runtime_root/scripts"
 fi
 if ((dry_run == 0)); then
   migrate_arguments=(_migrate --language "$install_language")
