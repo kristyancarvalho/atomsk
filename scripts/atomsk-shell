@@ -17,8 +17,6 @@ import sys
 import tempfile
 import termios
 import tty
-import urllib.parse
-import urllib.request
 
 SUPPORTED_LANGUAGES = ("en", "pt-BR")
 WIDGETS = ("clock", "weather", "media", "system", "network", "storage", "sensors", "uptime", "services", "tasks", "processes")
@@ -1265,6 +1263,10 @@ def layout_command(args):
 
 
 def geocode(location):
+    # Imported here: it costs more than the rest of the startup and only this command needs it.
+    import urllib.parse
+    import urllib.request
+
     query = urllib.parse.urlencode({"name": location, "count": 1, "language": "en", "format": "json"})
     try:
         with urllib.request.urlopen(f"https://geocoding-api.open-meteo.com/v1/search?{query}", timeout=10) as response:
@@ -1795,6 +1797,8 @@ def add_widget_target(parser):
 
 
 def parser():
+    # argparse looks up a translation for every subparser it builds, and Python ships none.
+    argparse._ = lambda message: message
     result = argparse.ArgumentParser(prog="atomsk-shell", description="Configure and control Atomsk Shell")
     result.add_argument("-v", "-V", "--version", action=VersionAction, help="print the installed Atomsk Shell version and exit")
     commands = result.add_subparsers(dest="command", required=True)
