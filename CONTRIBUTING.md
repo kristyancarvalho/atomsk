@@ -27,7 +27,7 @@ Common types are `feat`, `fix`, `docs`, `test`, `refactor`, `style`, and `chore`
 
 ## Versions and releases
 
-Stable versions use Git tags in the form `vX.Y.Z`. Atomsk Shell is in the `0.x` series: additive features increment the minor number and reset the patch number; compatible fixes and documentation-only updates increment the patch number. The `0.x` series does not promise a stable compatibility contract. See [Releases and packaging](docs/maintenance.md) for the release and AUR workflow.
+Stable versions use Git tags in the form `vX.Y.Z`. From `1.0.0` on, incompatible changes increment the major number, additive features the minor number, and compatible fixes and documentation-only updates the patch number. The compatibility contract covers the `atomsk-shell` commands, the `user.json` format and the user override files. See [Releases and packaging](docs/maintenance.md) for the release and AUR workflow.
 
 Do not bump a version in source files. The latest published GitHub Release is the stable version source used by the AUR publisher.
 
@@ -37,6 +37,7 @@ Do not bump a version in source files. The latest published GitHub Release is th
 | --- | --- |
 | `config/` | User defaults, Hyprland Lua, Quickshell QML, application configuration, and theme templates |
 | `scripts/` | CLI, system helpers, theme generation, and development tools |
+| `cmd/`, `internal/` | `atomskd`, the Go program that feeds the shell system data |
 | `themes/` | Login-screen themes and their assets |
 | `wallpapers/` | Bundled wallpapers |
 | `assets/` | Project images, screenshots, fonts, and demonstrations |

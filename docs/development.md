@@ -15,15 +15,16 @@ git clone https://github.com/kristyancarvalho/atomsk.git
 cd atomsk-shell
 ```
 
-Nothing has to be compiled. QML, Python, Lua, and shell scripts run directly from the checkout. Running the tests needs `python3` with Pillow; the QML focus test also needs `qmltestrunner` from Qt 6 and is skipped when it is missing. The development session needs a running Hyprland desktop.
+QML, Python, Lua, and shell scripts run directly from the checkout. `atomskd` is the only compiled part: `make build` puts it in `bin/`, and `make dev-session` and `make test` build it for you, which needs `go`. Running the tests also needs `python3` with Pillow; the QML focus test also needs `qmltestrunner` from Qt 6 and is skipped when it is missing. The development session needs a running Hyprland desktop.
 
 ## Makefile targets
 
 | Target | Purpose |
 | --- | --- |
 | `make check` | Run `lint` and `test`; run this before proposing a change |
-| `make lint` | Syntax-check shell scripts, byte-compile Python, and validate the bundled JSON files |
-| `make test` | Run the `unittest` suite in `tests/` |
+| `make build` | Compile `atomskd` into `bin/` |
+| `make lint` | Syntax-check shell scripts, byte-compile Python, check Go formatting and vet it, and validate the bundled JSON files |
+| `make test` | Run the Go tests and the `unittest` suite in `tests/` |
 | `make dev-session` | Run the checkout in a nested Hyprland window |
 | `make dev-session-stop` | Stop a running development session |
 | `make reload` | Reload the installed shell (`atomsk-shell reload`) |
@@ -41,7 +42,7 @@ The suite in `tests/` checks the CLI against temporary configuration files, vali
 
 `make dev-session` opens a nested Hyprland window inside your running Hyprland desktop and runs the current checkout in it. Nothing is installed and the parent session is not touched. Close the window, press `Ctrl+C`, or run `make dev-session-stop` to end it.
 
-Requirements: `Hyprland`, `quickshell`, `awww`, `dbus`, `jq` and `python3`, and a running Wayland session. Missing commands are listed with exit status 127.
+Requirements: `Hyprland`, `quickshell`, `awww`, `dbus`, `jq`, `python3` and `go`, and a running Wayland session. Missing commands are listed with exit status 127.
 
 How it works:
 

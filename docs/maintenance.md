@@ -12,7 +12,7 @@ This page describes the release pipeline as it exists in the repository. It is m
 
 Work happens on `dev`. A release merges `dev` into `main` with a `merge: <summary>` commit, then a GitHub Release is published on `main` with a `vX.Y.Z` tag. Versions are not written in any source file: the AUR scripts read the version from the latest GitHub Release, and the VCS package derives its version from the distance to that tag. At build time the AUR packages and `install.sh` record the resulting version in a `VERSION` file next to the runtime files, which `atomsk-shell --version` prints; a plain checkout reports `git describe` instead.
 
-Atomsk Shell uses semantic version tags in the form `vX.Y.Z`. While the project is in the `0.x` series, additive features and incompatible changes increment the minor number and reset the patch number; compatible fixes and documentation-only updates increment the patch number. The `0.x` series does not promise a stable compatibility contract. The release from `0.1.24` to `0.2.0` starts the next feature series. Release notes use a short `## Changes` list written for users. After `1.0.0`, incompatible changes use the major number.
+Atomsk Shell uses semantic version tags in the form `vX.Y.Z`. From `1.0.0` on, incompatible changes increment the major number, additive features the minor number, and compatible fixes and documentation-only updates the patch number. The compatibility contract covers the `atomsk-shell` commands, the `user.json` format and the user override files; the helper scripts, `atomskd` and the JSON it exchanges with the shell are internal. Release notes use a short `## Changes` list written for users.
 
 ## Release flow
 
