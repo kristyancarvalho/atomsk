@@ -62,11 +62,11 @@ The QML shell keeps its data providers small and delegates system access to help
 
 | Provider | Implementation | Data |
 | --- | --- | --- |
-| `SystemService` | `scripts/system/state-daemon.py` | CPU, memory, volume, brightness, battery, Bluetooth, NetworkManager state, power profile, night mode |
+| `SystemService` | `atomskd state` | CPU, memory, volume, brightness, battery, Bluetooth, NetworkManager state, power profile, night mode |
 | `SystemService` | `scripts/system/weather.py` | Current weather from Open-Meteo for the configured coordinates |
-| `MonitoringService` | `scripts/system/monitoring-daemon.py` | Storage, sensors, uptime, system identity, pending updates, Snapper snapshots, monitored units, top processes |
+| `MonitoringService` | `atomskd monitoring` | Storage, sensors, uptime, system identity, pending updates, Snapper snapshots, monitored units, top processes |
 | `MediaService` | Quickshell `Mpris` module | Active media player and its controls |
-| `AppService` | `scripts/system/desktop-index.py` | Native and Flatpak application entries for the launcher |
+| `AppService` | `atomskd apps`, `atomskd clients` | Native and Flatpak application entries for the launcher |
 | `ClipboardService` | `scripts/system/clipboard-history.py` | Clipboard history |
 | `AppService` | `scripts/system/thumbnails.py` | Small wallpaper previews for the picker, cached in `~/.cache/atomsk/thumbnails` |
 | `RecordingService` | `scripts/system/recording-backend` | Screen recording state |

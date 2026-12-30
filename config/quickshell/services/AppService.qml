@@ -15,7 +15,7 @@ Item {
     }
     Process {
         id: apps
-        command: ["python3", service.rootDir + "/scripts/system/desktop-index.py", "watch"]
+        command: [service.rootDir + "/scripts/system/backend", "apps"]
         running: true
         stdout: SplitParser { splitMarker: "\n"; onRead: data => { try { service.controller.setApplicationEntries(JSON.parse(data)) } catch (error) { console.warn("invalid application index", error) } } }
         onExited: appsRestart.restart()
@@ -23,7 +23,7 @@ Item {
     Timer { id: appsRestart; interval: 1000; onTriggered: service.refreshApps() }
     Process {
         id: clients
-        command: ["python3", service.rootDir + "/scripts/system/desktop-index.py", "clients-watch"]
+        command: [service.rootDir + "/scripts/system/backend", "clients"]
         running: true
         stdout: SplitParser { splitMarker: "\n"; onRead: data => { try { service.controller.setClientEntries(JSON.parse(data)) } catch (error) { console.warn("invalid window index", error) } } }
         onExited: clientsRestart.restart()

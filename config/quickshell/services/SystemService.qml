@@ -21,7 +21,7 @@ Item {
     onReducedEffectsChanged: synchronize()
     Process {
         id: stream
-        command: ["python3", service.rootDir + "/scripts/system/state-daemon.py", service.networkInterface].concat(service.reducedEffects ? ["--power-saver"] : [])
+        command: [service.rootDir + "/scripts/system/backend", "state", service.networkInterface].concat(service.reducedEffects ? ["--power-saver"] : [])
         stdout: SplitParser { splitMarker: "\n"; onRead: data => { try { service.controller.updateSystem(JSON.parse(data)); service.controller.systemServiceAvailable = true } catch (error) { console.warn("atomsk state parse", error) } } }
         onExited: { service.controller.systemServiceAvailable = false; restart.start() }
     }
