@@ -49,5 +49,17 @@ class BatteryTests(unittest.TestCase):
         self.assertEqual(DAEMON.battery(), {"available": True, "percent": 91, "status": "Full"})
 
 
+class PowerProfileTests(unittest.TestCase):
+    def reply(self, text):
+        with mock.patch.object(DAEMON.shutil, "which", return_value="/usr/bin/busctl"), mock.patch.object(DAEMON, "command", return_value=text):
+            return DAEMON.power_profile()
+
+    def test_the_profile_is_read_from_the_bus_reply(self):
+        self.assertEqual(self.reply('s "power-saver"'), {"available": True, "mode": "power-saver"})
+
+    def test_a_missing_service_reports_no_profile(self):
+        self.assertEqual(self.reply(""), {"available": False, "mode": ""})
+
+
 if __name__ == "__main__":
     unittest.main()

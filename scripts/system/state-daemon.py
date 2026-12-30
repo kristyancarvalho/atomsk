@@ -160,9 +160,11 @@ def night_mode():
 
 
 def power_profile():
-    if not shutil.which("powerprofilesctl"):
+    # Asked over D-Bus directly: powerprofilesctl is a Python program and costs far more than the answer.
+    if not shutil.which("busctl"):
         return {"available": False, "mode": ""}
-    mode = command(["powerprofilesctl", "get"])
+    reply = command(["busctl", "--system", "get-property", "net.hadess.PowerProfiles", "/net/hadess/PowerProfiles", "net.hadess.PowerProfiles", "ActiveProfile"])
+    mode = reply.partition(" ")[2].strip().strip('"')
     return {"available": bool(mode), "mode": mode if mode in ("power-saver", "balanced", "performance") else ""}
 
 
@@ -209,16 +211,19 @@ if __name__ == "__main__":
     power_saver = "--power-saver" in sys.argv[2:]
     interval = 3 if power_saver else 1
     probe_ticks = 1 if power_saver else 3
+    # Kept under the shell's 4.5 s wait for a Wi-Fi toggle to be confirmed.
+    network_ticks = 1 if power_saver else 4
     slow_ticks = 2 if power_saver else 5
     while True:
         if tick % probe_ticks == 0:
             cached["audio"] = volume()
             cached["microphone"] = volume("@DEFAULT_AUDIO_SOURCE@")
-            cached["networkIdentity"] = network_identity(preferred_interface)
             cached["battery"] = battery()
             cached["brightness"] = brightness()
             cached["nightMode"] = night_mode()
             cached["powerProfile"] = power_profile()
+        if tick % network_ticks == 0:
+            cached["networkIdentity"] = network_identity(preferred_interface)
         if tick % slow_ticks == 0:
             cached["bluetooth"] = bluetooth()
             cached["temperature"] = temperature()
