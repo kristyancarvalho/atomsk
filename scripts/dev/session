@@ -87,7 +87,11 @@ printf '  backend:       nested on %s\n' "$parent_name"
 printf '  runtime dir:   %s\n' "$dev_runtime"
 printf '  data dir:      %s\n' "$dev_base"
 printf '  log:           %s\n' "$log"
-printf '  build:         none required (QML and scripts run from source)\n'
+if [[ -x $root_dir/bin/atomskd ]]; then
+  printf '  providers:     %s\n' "$root_dir/bin/atomskd"
+else
+  printf '  providers:     Python (run "make build" for atomskd)\n'
+fi
 
 env_args=(
   "ATOMSK_ROOT=$root_dir"

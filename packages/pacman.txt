@@ -45,6 +45,7 @@ hyprpolkitagent
 python
 python-pillow
 python-gobject
+go
 jq
 curl
 fontconfig

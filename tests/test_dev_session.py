@@ -19,7 +19,7 @@ class DevSessionTests(unittest.TestCase):
         self.assertIn("dev-session ", help_text)
         self.assertIn("dev-session-stop", help_text)
         dry = subprocess.run(["make", "--no-print-directory", "-C", str(ROOT), "-n", "dev-session"], text=True, capture_output=True, check=True).stdout
-        self.assertEqual(dry.strip(), "./scripts/dev/session start")
+        self.assertEqual(dry.strip().splitlines()[-1], "./scripts/dev/session start")
 
     def test_unknown_action_is_rejected(self):
         result = self.run_session("bogus")
