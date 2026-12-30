@@ -7,22 +7,33 @@ PREFIX ?= /usr/local
 DESTDIR ?=
 PACKAGE_NAME ?= atomsk-shell
 WEBSITE_PORT ?= 4321
+GO ?= go
+GOFLAGS ?= -trimpath
+GO_PACKAGES := ./cmd/... ./internal/...
+GO_SOURCES := go.mod go.sum $(shell find cmd internal -name '*.go' ! -name '*_test.go')
 
-.PHONY: install install-ptbr install-system update uninstall check test lint reload dev-session dev-session-stop media-session media-session-stop media-shots media-tour media-publish website website-up website-down website-logs website-build website-releases-sync help
+.PHONY: build install install-ptbr install-system update uninstall check test lint reload dev-session dev-session-stop media-session media-session-stop media-shots media-tour media-publish website website-up website-down website-logs website-build website-releases-sync help
 
 install:
 	$(SUDO) ./install.sh --user "$(USER_NAME)" --lang "$(LANG)"
 
+build: bin/atomskd
+
+bin/atomskd: $(GO_SOURCES)
+	CGO_ENABLED=0 $(GO) build $(GOFLAGS) -ldflags='-s -w' -o $@ ./cmd/atomskd
+
 install-ptbr:
 	$(MAKE) install LANG=pt-BR
 
-install-system:
+install-system: bin/atomskd
 	install -d "$(DESTDIR)$(PREFIX)/bin" "$(DESTDIR)$(PREFIX)/share/atomsk" "$(DESTDIR)$(PREFIX)/share/applications" "$(DESTDIR)$(PREFIX)/share/licenses/$(PACKAGE_NAME)"
 	cp -a config themes wallpapers "$(DESTDIR)$(PREFIX)/share/atomsk/"
 	install -d "$(DESTDIR)$(PREFIX)/share/atomsk/scripts"
-	cp -a scripts/atomsk-shell scripts/hyprism-shell scripts/wallpaper scripts/system scripts/theme "$(DESTDIR)$(PREFIX)/share/atomsk/scripts/"
+	cp -a scripts/atomsk-shell scripts/atomsk-launcher scripts/hyprism-shell scripts/wallpaper scripts/system scripts/theme "$(DESTDIR)$(PREFIX)/share/atomsk/scripts/"
 	find "$(DESTDIR)$(PREFIX)/share/atomsk" -type d -name __pycache__ -prune -exec rm -rf -- {} +
-	install -m 0755 scripts/atomsk-shell "$(DESTDIR)$(PREFIX)/bin/atomsk-shell"
+	install -D -m 0755 bin/atomskd "$(DESTDIR)$(PREFIX)/share/atomsk/bin/atomskd"
+	scripts/system/install-cli "$(DESTDIR)$(PREFIX)/share/atomsk/scripts" "$(PREFIX)/share/atomsk/scripts"
+	install -m 0755 scripts/atomsk-launcher "$(DESTDIR)$(PREFIX)/bin/atomsk-shell"
 	ln -sf atomsk-shell "$(DESTDIR)$(PREFIX)/bin/hyprism-shell"
 	install -m 0755 scripts/system/media-lock-indicator.py "$(DESTDIR)$(PREFIX)/bin/atomsk-media-lock-indicator"
 	install -m 0644 config/applications/atomsk-keyboard-setup.desktop "$(DESTDIR)$(PREFIX)/share/applications/atomsk-keyboard-setup.desktop"
@@ -39,12 +50,15 @@ uninstall:
 
 check: lint test
 
-test:
+test: build
+	$(GO) test $(GO_PACKAGES)
 	@home="$$(mktemp -d)"; trap 'rm -rf "$$home"' EXIT; HOME="$$home" env -u XDG_DATA_HOME -u XDG_STATE_HOME -u XDG_CACHE_HOME -u XDG_CONFIG_HOME -u HYPRLAND_INSTANCE_SIGNATURE -u WAYLAND_DISPLAY python3 -m unittest discover -s tests -v
 
 lint:
-	bash -n install.sh uninstall.sh scripts/wallpaper scripts/atomsk-shell scripts/hyprism-shell scripts/aur/publish scripts/system/action scripts/system/brightness-ddc scripts/system/install-colloid-theme scripts/system/install-google-sans-flex scripts/system/lock scripts/system/lock-hyprlock scripts/system/lockscreen scripts/system/logout scripts/system/move-or-scroll scripts/system/publish-json scripts/system/recording-backend scripts/system/reload-shell scripts/system/shell-ipc scripts/system/start-shell scripts/system/validate-hyprlock scripts/dev/session
-	python3 -m py_compile scripts/atomsk-shell scripts/aur/release-info scripts/theme/generate-theme.py scripts/system/*.py
+	bash -n install.sh uninstall.sh scripts/wallpaper scripts/atomsk-shell scripts/hyprism-shell scripts/aur/publish scripts/system/action scripts/system/backend scripts/system/brightness-ddc scripts/system/install-cli scripts/system/install-colloid-theme scripts/system/install-google-sans-flex scripts/system/lock scripts/system/lock-hyprlock scripts/system/lockscreen scripts/system/logout scripts/system/move-or-scroll scripts/system/publish-json scripts/system/recording-backend scripts/system/reload-shell scripts/system/shell-ipc scripts/system/start-shell scripts/system/validate-hyprlock scripts/dev/session
+	python3 -m py_compile scripts/atomsk-shell scripts/atomsk-launcher scripts/aur/release-info scripts/theme/generate-theme.py scripts/system/*.py
+	@test -z "$$(gofmt -l cmd internal)" || { gofmt -l cmd internal; exit 1; }
+	$(GO) vet $(GO_PACKAGES)
 	python3 -m json.tool config/user.json >/dev/null
 	python3 -m json.tool config/theme/palettes.json >/dev/null
 	python3 -m json.tool config/lockscreen/widgets.json >/dev/null
@@ -54,7 +68,7 @@ lint:
 reload:
 	atomsk-shell reload
 
-dev-session:
+dev-session: build
 	./scripts/dev/session start
 
 media-session:
@@ -98,6 +112,7 @@ website-releases-sync:
 
 help:
 	@printf '%s\n' \
+	  'build         Compile atomskd into bin/' \
 	  'install       Install Atomsk Shell in English (LANG may override)' \
 	  'install-ptbr  Install Atomsk Shell in Brazilian Portuguese' \
 	  'install-system Install immutable files under PREFIX with optional DESTDIR' \

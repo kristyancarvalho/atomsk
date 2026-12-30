@@ -56,7 +56,7 @@ class PackagingTests(unittest.TestCase):
             pam = stage / "etc/pam.d/atomsk-lock"
             self.assertEqual(pam.stat().st_mode & 0o777, 0o644)
             self.assertIn("auth       include      system-auth", pam.read_text(encoding="utf-8"))
-            self.assertFalse(any(stage.rglob("__pycache__")))
+            self.assertEqual([path.name.split(".")[0] for path in stage.rglob("*.pyc")], ["atomsk_cli"])
             self.assertFalse((stage / "home").exists())
 
     def test_lock_pam_service_is_a_protected_backup_file_in_every_package(self):
@@ -160,6 +160,24 @@ class PackagingTests(unittest.TestCase):
         keybindings = (ROOT / "config/hypr/modules/keybindings.lua").read_text(encoding="utf-8")
         self.assertIn('bind(mod .. " + SHIFT + F", cli .. " screenshot monitor",', keybindings)
         self.assertNotIn('cli .. " screenshot full")', keybindings)
+
+
+class InstalledCliTests(unittest.TestCase):
+    def test_the_installed_cli_is_a_compiled_module_behind_a_launcher(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            stage = Path(temporary) / "stage"
+            subprocess.run(["make", "install-system", "PREFIX=/usr", f"DESTDIR={stage}"], cwd=ROOT, stdout=subprocess.DEVNULL, check=True)
+            scripts = stage / "usr/share/atomsk/scripts"
+            self.assertTrue(list((scripts / "__pycache__").glob("atomsk_cli.*.pyc")))
+            for command in (stage / "usr/bin/atomsk-shell", scripts / "atomsk-shell"):
+                with self.subTest(command=command.name):
+                    result = subprocess.run(
+                        [str(command), "--help"],
+                        env={"PATH": "/usr/bin:/bin", "HOME": temporary, "PYTHONDONTWRITEBYTECODE": "1"},
+                        text=True, capture_output=True, check=False,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("usage: atomsk-shell", result.stdout)
 
 
 if __name__ == "__main__":

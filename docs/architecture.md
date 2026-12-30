@@ -62,16 +62,18 @@ The QML shell keeps its data providers small and delegates system access to help
 
 | Provider | Implementation | Data |
 | --- | --- | --- |
-| `SystemService` | `scripts/system/state-daemon.py` | CPU, memory, volume, brightness, battery, Bluetooth, NetworkManager state, power profile, night mode |
+| `SystemService` | `atomskd state` | CPU, memory, volume, brightness, battery, Bluetooth, NetworkManager state, power profile, night mode |
 | `SystemService` | `scripts/system/weather.py` | Current weather from Open-Meteo for the configured coordinates |
-| `MonitoringService` | `scripts/system/monitoring-daemon.py` | Storage, sensors, uptime, system identity, pending updates, Snapper snapshots, monitored units, top processes |
+| `MonitoringService` | `atomskd monitoring` | Storage, sensors, uptime, system identity, pending updates, Snapper snapshots, monitored units, top processes |
 | `MediaService` | Quickshell `Mpris` module | Active media player and its controls |
-| `AppService` | `scripts/system/desktop-index.py` | Native and Flatpak application entries for the launcher |
+| `AppService` | `atomskd apps`, `atomskd clients` | Native and Flatpak application entries for the launcher |
 | `ClipboardService` | `scripts/system/clipboard-history.py` | Clipboard history |
 | `AppService` | `scripts/system/thumbnails.py` | Small wallpaper previews for the picker, cached in `~/.cache/atomsk/thumbnails` |
 | `RecordingService` | `scripts/system/recording-backend` | Screen recording state |
 
 `MonitoringService` runs its helper only while at least one widget that needs it is enabled.
+
+`atomskd` is built from `cmd/atomskd` and `internal/`. It reads NetworkManager, BlueZ, the power profile and systemd over D-Bus, volume over the PulseAudio protocol of `pipewire-pulse`, and hardware values from `/sys` and `/proc`, so routine polling starts no processes. The shell starts it through `scripts/system/backend`, which runs the Python providers instead when the binary is missing or `ATOMSK_BACKEND=python` is set. The Python providers are kept for the `1.x` transition and will be removed in a later release.
 
 ## Repository layout
 
@@ -81,6 +83,7 @@ The QML shell keeps its data providers small and delegates system access to help
 | --- | --- |
 | `config/` | Everything installed as configuration: Hyprland, Quickshell, terminals, toolkits, PAM, SDDM, and defaults |
 | `scripts/` | The `atomsk-shell` CLI, wallpaper and theme tools, and session helpers |
+| `cmd/`, `internal/` | The Go sources of `atomskd` |
 | `themes/` | Vendored themes, including the Qt 6 Atomsk Shell fork of Pixie SDDM and its upstream license |
 | `wallpapers/` | Built-in wallpapers, as PNG with SVG sources, copied when the user has none |
 | `packages/` | Package lists read by `install.sh`: `pacman.txt` and `aur.txt` |

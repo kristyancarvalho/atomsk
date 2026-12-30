@@ -23,7 +23,7 @@ Item {
 
     Process {
         id: monitor
-        command: ["python3", service.rootDir + "/scripts/system/monitoring-daemon.py", service.configuration]
+        command: [service.rootDir + "/scripts/system/backend", "monitoring", service.configuration]
         stdout: SplitParser {
             splitMarker: "\n"
             onRead: data => {

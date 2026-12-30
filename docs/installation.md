@@ -78,6 +78,12 @@ With the AUR packages, `atomsk-shell` replaces `hyprism-shell` and `atomsk-shell
 
 To go back, restore the archived paths from the backup directory; the previous release is still available at the `v0.4.0` tag.
 
+## Upgrading to 1.0
+
+Settings and shortcuts carry over. Atomsk Shell now includes a compiled program, `atomskd`, so the AUR packages are built for `x86_64` or `aarch64` and need `go` while building. From a repository checkout, `sudo make update` does not install packages: install `go` first (`sudo pacman -S go`), otherwise the shell keeps using the slower Python providers and the installer says so. Building downloads the Go modules the first time.
+
+If a value shown by the shell is wrong after the upgrade, start the session with `ATOMSK_BACKEND=python` to use the previous providers, and please report it.
+
 ## Requirements and support
 
 - Arch Linux with internet access during initial package provisioning.

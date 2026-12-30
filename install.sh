@@ -192,15 +192,22 @@ fi
 
 run install -d -o "$target_user" -g "$target_group" "$target_home/.config" "$target_home/.cache" "$target_home/.cache/atomsk" "$target_home/.local/bin" "$target_home/.local/share"
 backup_path "$runtime_root"
-run install -d -o "$target_user" -g "$target_group" "$runtime_root/config" "$runtime_root/scripts"
+run install -d -o "$target_user" -g "$target_group" "$runtime_root/config" "$runtime_root/scripts" "$runtime_root/bin"
 run cp -a "$repo_dir/config/." "$runtime_root/config/"
 run cp -a "$repo_dir/scripts/." "$runtime_root/scripts/"
+if command -v go >/dev/null; then
+  as_user env CGO_ENABLED=0 go build -C "$repo_dir" -trimpath -buildvcs=false -ldflags='-s -w' -o "$runtime_root/bin/atomskd" ./cmd/atomskd \
+    || printf 'atomskd could not be built; the shell will use the Python providers.\n' >&2
+else
+  printf 'go is not installed; the shell will use the Python providers. Install go and update again.\n' >&2
+fi
 if ((dry_run == 0)) && installed_version=$(git -c safe.directory='*' -C "$repo_dir" describe --tags --always --dirty 2>/dev/null); then
   printf '%s\n' "${installed_version#v}" >"$runtime_root/VERSION"
 fi
 if ((dry_run == 0)); then
   chown -R "$target_user:$target_group" "$runtime_root"
   chmod +x "$runtime_root/scripts/atomsk-shell" "$runtime_root/scripts/wallpaper" "$runtime_root"/scripts/theme/*.py "$runtime_root"/scripts/system/*
+  as_user "$runtime_root/scripts/system/install-cli" "$runtime_root/scripts"
 fi
 if ((dry_run == 0)); then
   migrate_arguments=(_migrate --language "$install_language")

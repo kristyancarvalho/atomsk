@@ -15,14 +15,14 @@ Desktop widgets are optional cards on the desktop, behind your windows. They are
 | `clock` | Time and date | Quickshell system clock |
 | `weather` | Current conditions for the configured location | `weather.py`, querying Open-Meteo |
 | `media` | Track, artist, artwork, seek bar, and playback controls | MPRIS players through Quickshell |
-| `system` | CPU and memory usage | `state-daemon.py` (`/proc`) |
+| `system` | CPU and memory usage | `atomskd state` (`/proc`) |
 | `network` | Connection name and a traffic graph | NetworkManager (`nmcli`) and `/proc/net/dev` |
-| `storage` | Usage of the configured mount points | `statvfs` in `monitoring-daemon.py` |
+| `storage` | Usage of the configured mount points | `statvfs` in `atomskd monitoring` |
 | `sensors` | Up to four temperatures, CPU and GPU first | `/sys/class/hwmon` and thermal zones |
-| `uptime` | Uptime, process count, and system identity such as the kernel | `/proc` and `monitoring-daemon.py` |
+| `uptime` | Uptime, process count, and system identity such as the kernel | `/proc` and `atomskd monitoring` |
 | `services` | Health of monitored systemd units | `systemctl` queries, read-only |
 | `tasks` | Progress of Atomsk Shell background work, such as theme generation; hidden while there is none | The shell's own task list |
-| `processes` | Top processes by CPU and by memory | `monitoring-daemon.py` |
+| `processes` | Top processes by CPU and by memory | `atomskd monitoring` |
 
 Per-widget options, such as storage mounts and list limits, are listed in the [configuration reference](configuration.md#desktop-widgets). Widgets whose data is unavailable on the current machine hide their missing parts instead of showing errors.
 

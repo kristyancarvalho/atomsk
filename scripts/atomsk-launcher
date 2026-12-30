@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+# What an installation runs as atomsk-shell. Python does not cache the compiled form of a
+# script, only of a module, so the CLI is installed as atomsk_cli.py and imported from here.
+import os
+import sys
+
+here = os.path.dirname(os.path.realpath(__file__))
+installed = os.path.join(here, "..", "share", "atomsk", "scripts")
+sys.path.insert(0, here if os.path.isfile(os.path.join(here, "atomsk_cli.py")) else os.path.normpath(installed))
+
+import atomsk_cli
+
+atomsk_cli.run()

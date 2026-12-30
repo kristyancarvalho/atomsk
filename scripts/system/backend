@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Starts one of the shell's background data providers: the compiled atomskd when it is
+# there, otherwise the Python script it replaces. ATOMSK_BACKEND=python forces the latter.
+set -euo pipefail
+
+scripts=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)
+binary=${scripts%/scripts/system}/bin/atomskd
+if [[ ${ATOMSK_BACKEND:-} != python && -x $binary ]]; then
+  exec "$binary" "$@"
+fi
+
+provider=${1:-}
+(($# == 0)) || shift
+case $provider in
+  state) exec python3 "$scripts/state-daemon.py" "$@" ;;
+  apps) exec python3 "$scripts/desktop-index.py" watch ;;
+  clients) exec python3 "$scripts/desktop-index.py" clients-watch ;;
+  monitoring) exec python3 "$scripts/monitoring-daemon.py" "$@" ;;
+  *) printf 'usage: backend {state|apps|clients|monitoring} [args]\n' >&2; exit 2 ;;
+esac

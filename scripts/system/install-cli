@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Turns an installed copy of the scripts into its fast form: the CLI becomes a compiled
+# module and atomsk-shell the launcher that imports it.
+# usage: install-cli <installed scripts directory> [path it will have at run time]
+set -euo pipefail
+
+scripts=$1
+runtime=${2:-$scripts}
+mv -f "$scripts/atomsk-shell" "$scripts/atomsk_cli.py"
+install -m 0755 "$scripts/atomsk-launcher" "$scripts/atomsk-shell"
+# Checked by content, because makepkg rewrites file times.
+python3 -m compileall -q --invalidation-mode checked-hash -d "$runtime" "$scripts/atomsk_cli.py" >/dev/null
