@@ -494,7 +494,7 @@ ShellRoot {
                 themeError: root.themeError,
                 presetError: root.presetError,
                 islandLoaded: root.islandLoaded,
-                widgetsLoaded: root.widgetsLoaded,
+                widgetsLoaded: root.widgetsLoaded || !shellController.anyWidgetEnabled,
                 notificationServer: root.notificationServerReady,
                 systemService: shellController.systemServiceAvailable,
                 applicationCount: shellController.appEntries.length,
@@ -804,7 +804,7 @@ ShellRoot {
     }
 
     Variants {
-        model: Quickshell.screens
+        model: shellController.anyWidgetEnabled ? Quickshell.screens : []
 
         DesktopWidgets {
             required property var modelData

@@ -104,6 +104,7 @@ Item {
     property var clientIndex: ({})
     property var wallpaperEntries: []
     property string wallpaperCurrent: ""
+    property var wallpaperThumbnails: ({})
     property string wallpaperQuery: ""
     property int wallpaperResultCount: 0
     property int wallpaperSelectedIndex: 0
@@ -111,14 +112,13 @@ Item {
     property var clipboardEntries: []
     property var cpuHistory: []
     property var memoryHistory: []
-    property var gpuHistory: []
     property var temperatureHistory: []
     property var networkHistory: []
     property var downloadHistory: []
     property var uploadHistory: []
     property var tasks: []
     property var weather: ({ city: "", condition: "", temperature: null, apparentTemperature: null, minimum: null, maximum: null, weatherCode: -1 })
-    property var system: ({ audio: { available: false, percent: 0, muted: false }, microphone: { available: false, percent: 0, muted: false }, network: { available: false, kind: "disconnected", name: "", enabled: false, signal: 0, receiveKib: 0, transmitKib: 0, wifiAvailable: false, wifiEnabled: false, virtualized: false }, bluetooth: { available: false, powered: false, connected: false, devices: [] }, battery: { available: false, percent: 0, status: "" }, brightness: { available: false, percent: 0 }, nightMode: { available: false, enabled: false }, powerProfile: { available: false, mode: "" }, memory: { percent: 0, used: 0, total: 0 }, cpu: { percent: 0 }, gpu: { available: false, percent: 0 }, temperature: { available: false, celsius: 0 } })
+    property var system: ({ audio: { available: false, percent: 0, muted: false }, microphone: { available: false, percent: 0, muted: false }, network: { available: false, kind: "disconnected", name: "", enabled: false, signal: 0, receiveKib: 0, transmitKib: 0, wifiAvailable: false, wifiEnabled: false, virtualized: false }, bluetooth: { available: false, powered: false, connected: false, devices: [] }, battery: { available: false, percent: 0, status: "" }, brightness: { available: false, percent: 0 }, nightMode: { available: false, enabled: false }, powerProfile: { available: false, mode: "" }, memory: { percent: 0, used: 0, total: 0 }, cpu: { percent: 0 }, temperature: { available: false, celsius: 0 } })
     property var monitoring: ({ storage: { available: false, mounts: [] }, sensors: { available: false, items: [] }, uptime: { available: false, uptimeSeconds: 0, processCount: 0 }, systemInfo: { available: false, kernel: "", session: "", snapshotStatus: "unavailable", snapshotTimestamp: 0, updatesKnown: false, updateCount: 0 }, services: { available: false, healthy: false, items: [] }, processes: { available: false, cpu: [], memory: [], limit: 3 } })
     readonly property var widgetDefaults: ({
         clock: { enabled: true },
@@ -185,6 +185,7 @@ Item {
 
     readonly property var widgetNames: Object.keys(widgetDefaults)
     readonly property bool allWidgetsEnabled: widgetNames.every(name => widgetEnabled(name))
+    readonly property bool anyWidgetEnabled: widgetNames.some(name => widgetEnabled(name))
 
     function updateWidgets(names, enabled) {
         const widgets = Object.assign({}, mergedWidgetConfig(config.shell.widgets))
@@ -695,12 +696,10 @@ Item {
             powerProfile: Object.assign({}, system.powerProfile, next.powerProfile || {}),
             memory: Object.assign({}, system.memory, next.memory || {}),
             cpu: Object.assign({}, system.cpu, next.cpu || {}),
-            gpu: Object.assign({}, system.gpu, next.gpu || {}),
             temperature: Object.assign({}, system.temperature, next.temperature || {})
         }
         cpuHistory = appendHistory(cpuHistory, system.cpu.percent)
         memoryHistory = appendHistory(memoryHistory, system.memory.percent)
-        if (system.gpu.available) gpuHistory = appendHistory(gpuHistory, system.gpu.percent)
         if (system.temperature.available) temperatureHistory = appendHistory(temperatureHistory, system.temperature.celsius)
         networkHistory = appendHistory(networkHistory, Math.min(100, Math.log2(1 + Design.safeNumber(system.network.receiveKib, 0) + Design.safeNumber(system.network.transmitKib, 0)) * 8))
         if (widgetEnabled("network")) {

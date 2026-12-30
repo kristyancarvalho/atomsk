@@ -272,7 +272,10 @@ PanelWindow {
 
         Loader {
             id: content
-            anchors.fill: parent
+            width: window.interactive ? Math.round(window.morphTarget.width) : parent.width
+            height: window.interactive ? Math.round(window.morphTarget.height) : parent.height
+            x: window.glassLeft ? 0 : window.glassRight ? parent.width - width : Math.round((parent.width - width) / 2)
+            y: window.glassTop ? 0 : window.glassBottom ? parent.height - height : Math.round((parent.height - height) / 2)
             opacity: 1
             sourceComponent: window.localMode === "launcher" ? launcher : window.localMode === "wallpaper" ? wallpaper : window.localMode === "clipboard" ? clipboardPanel : window.localMode === "control" ? control : window.localMode === "network" ? network : window.localMode === "bluetooth" ? bluetooth : window.localMode === "settings" ? settingsPanel : window.localMode === "power" ? power : window.localMode === "emoji" ? emoji : window.localMode === "switcher" ? switcher : window.localMode === "recordingSelector" ? recordingSelector : window.localMode === "hover" ? (window.vertical ? verticalExpanded : expanded) : (window.vertical ? verticalCompact : compactContent)
             onLoaded: focusTimer.restart()

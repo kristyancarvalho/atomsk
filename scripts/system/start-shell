@@ -34,6 +34,7 @@ if [[ -n ${XDG_RUNTIME_DIR:-} && -d $XDG_RUNTIME_DIR ]]; then
   [[ -f $XDG_RUNTIME_DIR/atomsk/lockscreen.state ]] || printf 'unlocked\n' >"$XDG_RUNTIME_DIR/atomsk/lockscreen.state"
 fi
 export ATOMSK_ROOT="$root_dir"
+export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}"
 if [[ $root_dir == /usr/* && -x $root_dir/scripts/system/migrate-legacy ]]; then
   "$root_dir/scripts/system/migrate-legacy" --quiet || true
 fi

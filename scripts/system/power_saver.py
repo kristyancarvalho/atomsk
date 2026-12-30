@@ -72,6 +72,7 @@ def read_state(appearance):
         "reduceEffects": value.get("reduceEffects") is not False,
         "previousProfile": value.get("previousProfile") or "",
         "lastSource": value.get("lastSource"),
+        "session": value.get("session") or "",
     }
 
 
@@ -144,6 +145,9 @@ def run_commands(appearance, commands):
 
 def switch(appearance, state, options, active):
     changed = state["active"] != active
+    session = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE", "")
+    restored = active and not changed and bool(session) and state["session"] != session
+    state["session"] = session
     if changed and active:
         state["previousProfile"] = power_profile("get")
         power_profile("set", "power-saver")
@@ -154,7 +158,7 @@ def switch(appearance, state, options, active):
     state["reduceEffects"] = options["reduceEffects"]
     write_state(appearance, state)
     apply_effects(appearance, active and options["reduceEffects"])
-    if changed:
+    if changed or restored:
         run_commands(appearance, options["onEnable" if active else "onDisable"])
 
 

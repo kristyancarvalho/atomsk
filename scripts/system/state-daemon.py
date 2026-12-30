@@ -190,14 +190,6 @@ def cpu():
         return {"percent": 0}
 
 
-def gpu():
-    text = command(["nvidia-smi", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"]) if shutil.which("nvidia-smi") else ""
-    try:
-        return {"available": True, "percent": round(float(text.splitlines()[0]))}
-    except (IndexError, ValueError):
-        return {"available": False, "percent": 0}
-
-
 def temperature():
     values = []
     for path in pathlib.Path("/sys/class/thermal").glob("thermal_zone*/temp"):
@@ -227,8 +219,6 @@ if __name__ == "__main__":
             cached["brightness"] = brightness()
             cached["nightMode"] = night_mode()
             cached["powerProfile"] = power_profile()
-            if not power_saver:
-                cached["gpu"] = gpu()
         if tick % slow_ticks == 0:
             cached["bluetooth"] = bluetooth()
             cached["temperature"] = temperature()
@@ -243,7 +233,6 @@ if __name__ == "__main__":
             "powerProfile": cached.get("powerProfile", {"available": False, "mode": ""}),
             "memory": memory(),
             "cpu": cpu(),
-            "gpu": cached.get("gpu", {"available": False, "percent": 0}),
             "temperature": cached.get("temperature", {"available": False, "celsius": 0}),
         }
         print(json.dumps(state), flush=True)

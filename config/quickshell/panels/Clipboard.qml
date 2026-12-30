@@ -195,6 +195,7 @@ Item {
                         anchors.margins: 5
                         visible: Design.safeText(modelData.thumbnail, "").length > 0
                         source: Design.safeText(modelData.thumbnail, "")
+                        sourceSize: Qt.size(Math.ceil(164 * Screen.devicePixelRatio), Math.ceil(164 * Screen.devicePixelRatio))
                         fillMode: Image.PreserveAspectFit
                         asynchronous: true
                         cache: true
