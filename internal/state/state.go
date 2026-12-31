@@ -1,5 +1,3 @@
-// Package state reports the live system state the shell draws in the bar and the Hub.
-// It prints the same JSON lines as scripts/system/state-daemon.py, without starting a process per reading.
 package state
 
 import (
@@ -96,7 +94,6 @@ type Options struct {
 	PowerSaver bool
 }
 
-// Run writes one snapshot per interval until writing fails.
 func Run(output io.Writer, options Options) error {
 	interval, probeTicks, slowTicks := time.Second, 3, 5
 	if options.PowerSaver {

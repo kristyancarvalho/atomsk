@@ -21,10 +21,9 @@ Item {
         var hours = date.getHours();
         var minutes = date.getMinutes();
 
-        // If 24-hour is not strictly "true", convert to 12-hour format
         if (config.use24HourClock !== "true") {
             hours = hours % 12;
-            if (hours === 0) hours = 12; // Midnight becomes 12
+            if (hours === 0) hours = 12;
         }
 
         var hStr = hours < 10 ? "0" + hours : "" + hours;

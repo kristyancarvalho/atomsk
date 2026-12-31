@@ -207,7 +207,6 @@ func serviceState(load, active string) string {
 	return "unknown"
 }
 
-// serviceReader asks systemd over D-Bus instead of running systemctl for each unit.
 type serviceReader struct {
 	system  *dbus.Conn
 	session *dbus.Conn
@@ -259,7 +258,6 @@ func (r *serviceReader) report(raw json.RawMessage) serviceReport {
 	return report
 }
 
-// clockTicks is USER_HZ, fixed at 100 on the architectures the package builds for.
 const clockTicks = 100.0
 
 type process struct {
@@ -300,7 +298,6 @@ type processReader struct {
 
 func newProcessReader() *processReader { return &processReader{ticks: map[int]int{}, at: time.Now()} }
 
-// statTicks reads user plus system time; the fields are counted after the command name, which may contain spaces.
 func statTicks(stat string) (int, bool) {
 	fields := strings.Fields(stat[strings.LastIndex(stat, ")")+1:])
 	if len(fields) < 13 {

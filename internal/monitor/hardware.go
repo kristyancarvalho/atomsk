@@ -67,7 +67,6 @@ func mountSources() map[string]string {
 	return result
 }
 
-// storage reports each configured filesystem once, even when two mounts share it.
 func storage(requested json.RawMessage, home string) storageState {
 	mounts := []string{"/", "/home"}
 	var configured []string

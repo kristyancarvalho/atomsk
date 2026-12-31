@@ -12,7 +12,6 @@ import (
 	"time"
 )
 
-// Client is one mapped Hyprland window.
 type Client struct {
 	Address        string `json:"address"`
 	Class          string `json:"class"`
@@ -89,7 +88,6 @@ func index(reply []byte) map[string]Client {
 	return result
 }
 
-// Clients asks Hyprland for its windows over the control socket.
 func Clients() map[string]Client {
 	connection, err := net.DialTimeout("unix", hyprlandSocket(".socket.sock"), time.Second)
 	if err != nil {
@@ -118,7 +116,6 @@ func relevant(line string) bool {
 	return false
 }
 
-// follow forwards relevant Hyprland events until the connection drops.
 func follow(changes chan<- struct{}) {
 	for {
 		connection, err := net.Dial("unix", hyprlandSocket(".socket2.sock"))
@@ -143,7 +140,6 @@ func follow(changes chan<- struct{}) {
 	}
 }
 
-// WatchClients prints the window index after window events and every 15 seconds.
 func WatchClients(output io.Writer) error {
 	changes := make(chan struct{}, 1)
 	go follow(changes)
@@ -155,7 +151,6 @@ func WatchClients(output io.Writer) error {
 		}
 		select {
 		case <-changes:
-			// Group the burst of events that one window action produces.
 			time.Sleep(80 * time.Millisecond)
 			select {
 			case <-changes:

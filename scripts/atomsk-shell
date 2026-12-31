@@ -1263,7 +1263,6 @@ def layout_command(args):
 
 
 def geocode(location):
-    # Imported here: it costs more than the rest of the startup and only this command needs it.
     import urllib.parse
     import urllib.request
 
@@ -1797,7 +1796,6 @@ def add_widget_target(parser):
 
 
 def parser():
-    # argparse looks up a translation for every subparser it builds, and Python ships none.
     argparse._ = lambda message: message
     result = argparse.ArgumentParser(prog="atomsk-shell", description="Configure and control Atomsk Shell")
     result.add_argument("-v", "-V", "--version", action=VersionAction, help="print the installed Atomsk Shell version and exit")

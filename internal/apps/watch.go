@@ -18,7 +18,6 @@ func watchRoots(watcher *fsnotify.Watcher) {
 	for _, root := range Roots() {
 		resolved, err := filepath.EvalSymlinks(root)
 		if err != nil {
-			// Watch the parent so the directory is picked up once it appears.
 			watcher.Add(filepath.Dir(root))
 			continue
 		}
@@ -31,7 +30,6 @@ func watchRoots(watcher *fsnotify.Watcher) {
 	}
 }
 
-// Watch prints the application index, then prints it again after every relevant change.
 func Watch(output io.Writer) error {
 	watcher, err := fsnotify.NewWatcher()
 	if err != nil {

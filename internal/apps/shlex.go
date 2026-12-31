@@ -7,8 +7,6 @@ import (
 
 var errUnclosed = errors.New("no closing quotation")
 
-// split breaks a command line into words with the POSIX rules of Python's shlex.split,
-// which the Python indexer uses, so both produce the same entries.
 func split(line string) ([]string, error) {
 	var words []string
 	var word strings.Builder

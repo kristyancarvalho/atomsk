@@ -1,4 +1,3 @@
-// Package apps indexes desktop entries and Hyprland windows for the launcher and the switcher.
 package apps
 
 import (
@@ -11,7 +10,6 @@ import (
 	"unicode"
 )
 
-// Entry is one application, with the same JSON fields as scripts/system/desktop-index.py.
 type Entry struct {
 	ID               string   `json:"id"`
 	Name             string   `json:"name"`
@@ -47,7 +45,6 @@ func home() string {
 	return directory
 }
 
-// Roots lists the application directories in precedence order.
 func Roots() []string {
 	dataHome := os.Getenv("XDG_DATA_HOME")
 	if dataHome == "" {
@@ -76,7 +73,6 @@ func Roots() []string {
 	return unique
 }
 
-// section reads the [Desktop Entry] group; a repeated key keeps its last value.
 func section(path string) (map[string]string, bool) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -184,7 +180,6 @@ func available(tryExec string) bool {
 	return err == nil
 }
 
-// commandDetails returns the command without field codes, the program it runs and its Flatpak ID.
 func commandDetails(command string) (string, string, string) {
 	words, err := split(command)
 	if err != nil {
@@ -275,7 +270,6 @@ func parse(path, id string) (Entry, bool) {
 	}, true
 }
 
-// Entries returns the visible applications; the first root that has an ID wins.
 func Entries(roots []string) []Entry {
 	entries := []Entry{}
 	seen := map[string]bool{}
@@ -296,7 +290,6 @@ func Entries(roots []string) []Entry {
 			if id == "" || seen[id] {
 				return nil
 			}
-			// An unreadable or invalid file does not shadow a later root.
 			if _, ok := section(path); !ok {
 				return nil
 			}
