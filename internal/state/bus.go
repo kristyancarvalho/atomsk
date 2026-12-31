@@ -57,7 +57,6 @@ type activeConnection struct {
 	device string
 }
 
-// selectConnection prefers Wi-Fi over Ethernet, and the configured interface over both.
 func selectConnection(active []activeConnection, preferred string) (activeConnection, bool) {
 	if preferred != "" && preferred != "auto" {
 		for _, connection := range active {
@@ -143,7 +142,6 @@ func (b *busClients) bluetooth() Bluetooth {
 	}
 	var objects map[dbus.ObjectPath]map[string]map[string]dbus.Variant
 	object := connection.Object("org.bluez", "/")
-	// NoAutoStart keeps a stopped Bluetooth service stopped.
 	if err := object.Call("org.freedesktop.DBus.ObjectManager.GetManagedObjects", dbus.FlagNoAutoStart).Store(&objects); err != nil {
 		return result
 	}

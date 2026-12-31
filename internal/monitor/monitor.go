@@ -1,4 +1,3 @@
-// Package monitor feeds the desktop widgets, with the same JSON as scripts/system/monitoring-daemon.py.
 package monitor
 
 import (
@@ -37,7 +36,6 @@ func parseConfiguration(raw string) configuration {
 	return result
 }
 
-// enabled accepts both the boolean and the object form of a widget setting.
 func (c configuration) enabled(name string) bool {
 	raw, present := c[name]
 	if !present {
@@ -74,7 +72,6 @@ func (c configuration) option(name, key string) json.RawMessage {
 	return object[key]
 }
 
-// Run prints the widget data whenever one of the enabled sections is refreshed.
 func Run(output io.Writer, rawConfiguration string) error {
 	config := parseConfiguration(rawConfiguration)
 	interval := 60

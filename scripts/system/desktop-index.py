@@ -239,8 +239,6 @@ def launch_desktop_entry(desktop_id):
                 return 1
         else:
             launch = ['gio', 'launch', entry['path']]
-        # Quickshell closes this helper's pipes when it exits.  Launched
-        # applications must not inherit them or later writes can abort.
         try:
             subprocess.Popen(
                 launch,

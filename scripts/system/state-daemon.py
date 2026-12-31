@@ -160,7 +160,6 @@ def night_mode():
 
 
 def power_profile():
-    # Asked over D-Bus directly: powerprofilesctl is a Python program and costs far more than the answer.
     if not shutil.which("busctl"):
         return {"available": False, "mode": ""}
     reply = command(["busctl", "--system", "get-property", "net.hadess.PowerProfiles", "/net/hadess/PowerProfiles", "net.hadess.PowerProfiles", "ActiveProfile"])
@@ -211,7 +210,6 @@ if __name__ == "__main__":
     power_saver = "--power-saver" in sys.argv[2:]
     interval = 3 if power_saver else 1
     probe_ticks = 1 if power_saver else 3
-    # Kept under the shell's 4.5 s wait for a Wi-Fi toggle to be confirmed.
     network_ticks = 1 if power_saver else 4
     slow_ticks = 2 if power_saver else 5
     while True:

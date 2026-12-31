@@ -7,7 +7,6 @@ import (
 	"github.com/jfreymuth/pulse/proto"
 )
 
-// audioClient talks to pipewire-pulse (or PulseAudio) and reconnects when the server restarts.
 type audioClient struct {
 	client     *proto.Client
 	connection net.Conn
@@ -28,7 +27,6 @@ func (a *audioClient) request(arguments proto.RequestArgs, reply proto.Reply) bo
 		a.client, a.connection = client, connection
 	}
 	if err := a.client.Request(arguments, reply); err != nil {
-		// A server error such as "no such device" leaves the connection usable.
 		if _, ok := err.(proto.Error); !ok {
 			a.connection.Close()
 			a.client = nil

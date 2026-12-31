@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# What an installation runs as atomsk-shell. Python does not cache the compiled form of a
-# script, only of a module, so the CLI is installed as atomsk_cli.py and imported from here.
 import os
 import sys
 

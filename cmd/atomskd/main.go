@@ -1,4 +1,3 @@
-// Command atomskd is the background data provider of Atomsk Shell.
 package main
 
 import (

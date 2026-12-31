@@ -131,7 +131,6 @@ func battery() Battery {
 	return Battery{}
 }
 
-// brightness reports the panel backlight, the same device the brightness keys change.
 func brightness() Brightness {
 	if !installed("brightnessctl") {
 		return Brightness{}
